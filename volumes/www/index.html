@@ -1,13 +1,56 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="./output.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeScript Demo App</title>
+	<link href="./output.css" rel="stylesheet">
 </head>
-<body>
-  <h1 class="text-red-200 text-3xl font-bold underline">
-    Hello world!
-  </h1>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">TypeScript Demo App</h1>
+            <p class="text-gray-600">A simple todo app built with TypeScript</p>
+        </header>
+
+        <div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-6">
+            <div class="mb-6">
+                <div class="flex gap-2">
+                    <input 
+                        type="text" 
+                        id="todoInput" 
+                        placeholder="Add a new task..."
+                        class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                    >
+                    <button 
+                        id="addBtn"
+                        class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+                    >
+                        Add
+                    </button>
+                </div>
+            </div>
+
+            <div id="todoList" class="space-y-2">
+                <!-- Todos will be added here dynamically -->
+            </div>
+
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-500">
+                    Total tasks: <span id="taskCount" class="font-semibold">0</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="max-w-md mx-auto mt-8 bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">User Info</h2>
+            <div id="userInfo" class="text-gray-600">
+                Loading user info...
+            </div>
+        </div>
+    </div>
+
+    <!-- Load the compiled JavaScript -->
+    <script src="./dist/app.js"></script>
 </body>
 </html>
