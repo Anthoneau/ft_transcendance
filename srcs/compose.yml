@@ -1,0 +1,33 @@
+services:
+  nginx:
+    build: nginx/.
+    container_name: nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ../volumes/www:/var/www/html
+    networks:
+        - transcendance
+    depends_on:
+      - webpage
+    restart: always
+  webpage:
+    build: webpage/.
+    container_name: webpage
+    tty: true
+    volumes:
+        - ../volumes/www/:/usr/src/app/ 
+    networks:
+        - transcendance
+  users:
+    build: users/.
+    container_name: users
+    tty: true
+    volumes:
+        - ../volumes/users/:/usr/src/app/ 
+    networks:
+        - transcendance
+
+networks:
+  transcendance:
+    driver: bridge
