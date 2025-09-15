@@ -1,4 +1,10 @@
 services:
+  elasticSearch:
+    build: elasticSearch/.
+    container_name: elasticSearch
+    mem_limit: 2g
+    networks:
+        - transcendance
   nginx:
     build: nginx/.
     container_name: nginx
