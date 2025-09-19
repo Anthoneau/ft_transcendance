@@ -5,6 +5,7 @@ services:
     mem_limit: 2g
     networks:
         - transcendance
+
   nginx:
     build: nginx/.
     container_name: nginx
@@ -17,6 +18,7 @@ services:
     depends_on:
       - webpage
     restart: always
+
   webpage:
     build: webpage/.
     container_name: webpage
@@ -25,6 +27,7 @@ services:
         - ../volumes/www/:/usr/src/app/ 
     networks:
         - transcendance
+
   users:
     build: users/.
     container_name: users
@@ -33,6 +36,17 @@ services:
         - ../volumes/users/:/usr/src/app/ 
     networks:
         - transcendance
+
+  blockchain:
+  build: blockchain/.
+  container_name: blockchain
+  tty: true
+  env_file:
+    - ../volumes/blockchain/.env 
+  volumes:
+    - blockchain:/usr/src/app
+  networks: 
+    - transcendance
 
 networks:
   transcendance:
