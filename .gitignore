@@ -1,0 +1,33 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment variables and secrets
+.env
+.env.local
+.env.production
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Build outputs
+dist/
+build/
+output.css
+*.css.map
+
+# Docker volumes data  
+volumes/es_data/
+volumes/users/node_modules/
+volumes/www/node_modules/
+volumes/*/dist/
+volumes/*/build/
+
+# IDE files
+.vscode/
+.idea/
+CLAUDE.md
+
+# Logs
+*.log
