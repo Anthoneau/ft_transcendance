@@ -10,33 +10,39 @@
 
 ## Next tasks:
 - [ ] Ulysse: setup GitHub project + README (doc links, roles, compilation)
-- [ ] marlonco: choose module
+- [ ] marlonco: choose module to achieve
+- [ ] agoldber: choose module to achieve, warning, no dependency with anyone
 - [ ] all : understand its module and prepare roadmap (deadline 20 oct)
 
 ## Roles & modules
 To achieve 100% project completion, a minimum of **7 major modules is required**.
 
-qalpesse : docker / microservices [+], authentication and users [+], OAuth [+]
-marlonco : blockchain [+]
-ugerkens : frontend (Tailwind) [-], AI [+]
-agoldber : Game ?
-all:  Fastify with Node.js [+], database for the backend [-]
+`qalpesse`: docker / microservices [+], authentication and users [+], OAuth [+]
+`marlonco`: blockchain [+]
+`ugerkens`: Frontend (Tailwind) [-]
+`agoldber`: 
+`all`:  Fastify with Node.js [+], database for the backend [-]
 
-Sélectionné et à répartir :
-- Game
-- ???
+Selected and to distribute:
+- Game Engine & Integration (+make it controllable by other service for AI players module) [-]
+- AI [+] (Ulysse : je suis chaud, si assez de temps)
+- Testing (which tools for front and back, api testings, find evaluation sheet, list of things to checks for evaluation, security)
+- other tasks?
 
-To choose (depending of blockchain module): 
+Alternative modules to select (depending of blockchain module): 
 - Pong-API [+] ?
 - 2FA [+] ?
 
 
 ## Roadmap
 
-Objectif : correction en janvier
-On vise la base, sans bonus.
+Objectif : 
+- Project completion for Christmas 2025
+- Finition 2 first weeks of January 2026
+- Push and evaluation 3rd week of January 2026.
 
-Lundi 20 octobre on fixe ensemble un calendrier précis avec chaque étape d'avancement. Chacun sait ce qu'il doit faire et comment.
+Next milestone :
+Monday, October 20th : we set a precise schedule together, with each step of progress. Everyone knows what they need to do and how.
 
 ## Architecture and technical choices
 
