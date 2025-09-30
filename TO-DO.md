@@ -25,13 +25,14 @@ To achieve 100% project completion, a minimum of **7 major modules is required**
 
 Selected and to distribute:
 - Game Engine & Integration (+make it controllable by other service for AI players module) [-]
-- AI [+] (Ulysse : je suis chaud, si assez de temps)
+- AI [+] (`ugerkens` : je suis chaud, si assez de temps)
 - Testing (which tools for front and back, api testings, find evaluation sheet, list of things to checks for evaluation, security)
 - other tasks?
 
 Alternative modules to select (depending of blockchain module): 
 - Pong-API [+] ?
 - 2FA [+] ?
+- 3D [+] (`marlonco`) ?
 
 
 ## Roadmap
