@@ -88,9 +88,13 @@ services:
     container_name: users
     tty: true
     volumes:
-        - ../volumes/users/:/usr/src/app/ 
+        - ../volumes/users/:/usr/src/app/
+    env_file:
+      - .env
     networks:
         - transcendance
+    # ports:
+    #      - "3000:3000"
     # Users service logs go to Logstash
     # logging:
     #   driver: "gelf"
