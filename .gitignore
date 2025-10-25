@@ -31,3 +31,4 @@ CLAUDE.md
 
 # Logs
 *.log
+/docs_personal
