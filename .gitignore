@@ -12,8 +12,8 @@ node_modules/
 npm-debug.log*
 
 # Build outputs
-dist/
-build/
+# dist/
+# build/
 output.css
 *.css.map
 
@@ -21,7 +21,7 @@ output.css
 volumes/es_data/
 volumes/users/node_modules/
 volumes/www/node_modules/
-volumes/*/dist/
+# volumes/*/dist/
 volumes/*/build/
 
 # IDE files
