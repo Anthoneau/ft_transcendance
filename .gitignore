@@ -17,7 +17,7 @@ build/
 output.css
 *.css.map
 
-# Docker volumes data  
+# Docker volumes data
 volumes/es_data/
 volumes/users/node_modules/
 volumes/www/node_modules/
@@ -32,3 +32,8 @@ CLAUDE.md
 # Logs
 *.log
 /docs_personal
+
+# Secrets
+*.key
+*.pem
+credentials.json
