@@ -1,58 +1,64 @@
-
-## 📁 **File Structure: Service-Based Structure**
-
-Suggested file structure.
+# 📁 File Structure
 
 ```
 transcendence/
-├── docker-compose.yml
 ├── Makefile
+├── .gitignore
+│
 ├── docs/
-│   ├── API.md
-│   ├── SETUP.md
-│   └── MODULES.md
+│   ├── architecture/
+│   │   ├── system_architecture.md
+│   │   ├── API_CONTRACT.md
+│   │   ├── DATABASE_SCHEMA.md
+│   │   └── file_structure.md
+│   ├── subject/
+│   └── roadmap/
+│
 ├── services/
+│   ├── compose.yml
 │   ├── nginx/
 │   │   ├── Dockerfile
-│   │   ├── nginx.conf
-│   │   └── ssl/
-│   ├── frontend/
-│   │   ├── Dockerfile
-│   │   ├── package.json
-│   │   ├── src/
-│   │   │   ├── components/
-│   │   │   ├── game/
-│   │   │   ├── auth/
-│   │   │   └── chat/
-│   │   └── public/
-│   ├── api/
-│   │   ├── Dockerfile
-│   │   ├── package.json
-│   │   ├── src/
-│   │   │   ├── routes/
-│   │   │   ├── models/
-│   │   │   ├── middleware/
-│   │   │   └── database/
-│   │   └── tests/
-│   ├── blockchain/
-│   │   ├── Dockerfile  
-│   │   ├── contracts/
-│   │   ├── migrations/
-│   │   └── scripts/
-│   ├── chat/
-│   │   ├── Dockerfile
-│   │   ├── src/socket-server.js
-│   │   └── tests/
-│   └── ai/
-│       ├── Dockerfile
-│       ├── models/
-│       └── training/
-├── shared/
-│   ├── types/
-│   ├── utils/
-│   └── constants/
-└── scripts/
-    ├── setup.sh
-    ├── test.sh
-    └── deploy.sh
+│   │   └── nginx.conf
+│   ├── webpage/
+│   │   └── Dockerfile
+│   ├── users/
+│   │   └── Dockerfile
+│   ├── elasticSearch/
+│   │   └── Dockerfile
+│   └── logstash/
+│       └── Dockerfile
+│
+└── volumes/
+    ├── www/
+    │   ├── package.json
+    │   ├── tailwind.config.js
+    │   ├── tsconfig.json
+    │   ├── index.html
+    │   ├── src/
+    │   │   ├── styles/
+    │   │   ├── ts/
+    │   │   ├── components/
+    │   │   ├── pages/
+    │   │   ├── game/
+    │   │   ├── auth/
+    │   │   ├── tournament/
+    │   │   └── utils/
+    │   ├── dist/
+    │   └── public/
+    │
+    ├── users/
+    │   ├── package.json
+    │   ├── tsconfig.json
+    │   └── src/
+    │       ├── index.ts
+    │       ├── routes/
+    │       ├── models/
+    │       ├── middleware/
+    │       ├── database/
+    │       ├── services/
+    │       ├── blockchain/
+    │       ├── utils/
+    │       └── tests/
+    │
+    └── es_data/
 ```

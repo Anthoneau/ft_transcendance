@@ -16,7 +16,7 @@
 
 ### Parallel Workstreams
 - **quentin**: Auth pipeline (Week 4: Basic auth → Weeks 7-8: JWT + 2FA)
-- **margaux**: Tournament (Weeks 5-6) → Blockchain (Week 8)
+- **margaux**: Tournament system (Weeks 2-7, focus majeur) → Blockchain integration (Week 8, déjà maîtrisé)
 - **anthony**: Core Pong game (Week 5)
 - **ulysse**: Frontend (parallel with backend development)
 
@@ -24,39 +24,50 @@
 
 ## Detailed Weekly Plan
 
-### Week 1 (Oct 27 - Nov 2): Architecture & Database
+### Week 1 (Oct 27 - Nov 2): Architecture Planning
 
 - [ ] **all**: Finalize microservices architecture
-- [ ] **all**: Setup SQLite database schema (users, games/matches, tournament, friendships tables)
 - [ ] **all**: Define API contracts between services
-- [ ] **quentin**: Setup microservices communication (REST/message queue)
-- [ ] **ulysse**: Frontend routing & page structure
+- [ ] **all**: Database schema design (users, games/matches, tournament, friendships tables)
 
-**Milestone**: Architecture defined, database ready
+**Milestone**: Architecture & planning complete
+
+**Note**: Semaine légère, peu de disponibilité
 
 ---
 
-### Week 2 (Nov 3 - Nov 9): Backend Services
+### Week 2 (Nov 3 - Nov 9): Preparation
 
+- [ ] **quentin**: Setup microservices communication (REST/message queue)
+- [ ] **ulysse**: Frontend routing & basic page structure
+
+**Milestone**: Infrastructure ready for rush
+
+**Note**: Semaine légère, peu de disponibilité
+
+---
+
+### Week 3 (Nov 10 - Nov 16): RUSH WEEKEND + Integration
+
+**RUSH 10-11 Novembre (tous ensemble):**
+- [ ] **all**: Setup SQLite database & migrations
 - [ ] **quentin**: User service endpoints (CRUD operations)
 - [ ] **quentin**: Game service endpoints (score tracking, match creation)
 - [ ] **margaux**: Tournament service endpoints (basic structure)
+- [ ] **margaux**: Tournament data models & database schema implementation
 - [ ] **ulysse**: Base UI components (navbar, forms, layouts)
+- [ ] **ulysse**: Frontend scaffolding (routing, layouts, navigation)
 - [ ] **all**: Integration testing between services
 
-**Milestone**: Backend services operational
-
----
-
-### Week 3 (Nov 10 - Nov 16): Service Integration & Blockchain Research
-
+**Reste de la semaine (12-16 Nov):**
 - [ ] **quentin**: Finalize user service integration with database
-- [ ] **margaux**: Research Avalanche testnet setup
-- [ ] **ulysse**: Frontend scaffolding complete (routing, layouts, navigation)
+- [ ] **margaux**: Start tournament business logic (bracket generation algorithms)
 - [ ] **all**: End-to-end test of microservices communication
 - [ ] **all**: First team demo (backend + frontend skeleton)
 
-**Milestone**: All services communicating, frontend scaffolding ready
+**Milestone**: Backend services operational, frontend scaffolding ready, database integrated
+
+**Note**: Le rush du 10-11 novembre permet de rattraper le retard des deux premières semaines
 
 ---
 
@@ -76,20 +87,19 @@
 - [ ] **anthony**: Implement basic Pong game logic (ball physics, paddle controls for same keyboard 2 players, scoring system, game loop)
 - [ ] **anthony**: Canvas/WebGL rendering
 - [ ] **ulysse**: Game UI integration with Tailwind
-- [ ] **margaux**: Start tournament backend logic (parallel)
+- [ ] **margaux**: Continue tournament backend logic (bracket generation, matchmaking)
 - [ ] **all**: Test basic gameplay (1v1, same keyboard)
 
 **Milestone**: Playable local Pong game
 
 ---
 
-### Week 6 (Dec 1 - Dec 7): Tournament System
+### Week 6 (Dec 1 - Dec 7): Tournament System Integration
 
-- [ ] **margaux**: Tournament creation & management backend
-- [ ] **margaux**: Tournament bracket generation (single-elimination)
-- [ ] **margaux**: Tournament matchmaking system
+- [ ] **margaux**: Finalize tournament creation & management API
 - [ ] **margaux**: Player alias registration for tournaments
-- [ ] **margaux**: Tournament match flow (who plays next)
+- [ ] **margaux**: Tournament match flow & state management
+- [ ] **margaux**: Tournament progression logic (who plays next, winners advancement)
 - [ ] **ulysse**: Tournament setup UI
 - [ ] **ulysse**: Tournament bracket visualization UI
 - [ ] **all**: Tournament notifications/announcements
@@ -99,29 +109,34 @@
 
 ---
 
-### Week 7 (Dec 8 - Dec 14): 2FA & JWT
+### Week 7 (Dec 8 - Dec 14): 2FA & JWT + Tournament Polish
 
 - [ ] **quentin**: JWT token generation & validation
 - [ ] **quentin**: 2FA implementation (TOTP with authenticator apps)
 - [ ] **quentin**: Protected API routes with JWT middleware
 - [ ] **ulysse**: 2FA setup UI flow
+- [ ] **margaux**: Tournament bug fixes & edge cases handling
+- [ ] **margaux**: Tournament data validation & error handling
 - [ ] **all**: Friends system (add/remove friends, online status)
 - [ ] **all**: Match history tracking
 - [ ] **all**: Integration tournament with user accounts
 
-**Milestone**: Complete authentication (2FA + JWT modules)
+**Milestone**: Complete authentication (2FA + JWT modules), tournament system stable
 
 ---
 
 ### Week 8 (Dec 15 - Dec 21): Blockchain Integration
 
-- [ ] **margaux**: Solidity smart contract development (store/retrieve tournament scores and history)
-- [ ] **margaux**: Deploy to Avalanche testnet
-- [ ] **margaux**: Backend integration with blockchain
+- [ ] **margaux**: Adapt existing Solidity smart contracts for tournament scores (already experienced from previous project)
+- [ ] **margaux**: Deploy contracts to Avalanche testnet
+- [ ] **margaux**: Backend service integration with blockchain (web3.js/ethers.js)
+- [ ] **margaux**: API endpoints for blockchain score storage/retrieval
 - [ ] **all**: Test blockchain score storage
 - [ ] **ulysse**: Display blockchain-verified scores in UI
 
 **Milestone**: Blockchain integration complete
+
+**Note**: Margaux a déjà l'expérience blockchain d'un projet précédent, cette semaine devrait être plus rapide que prévu.
 
 ---
 
