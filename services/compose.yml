@@ -1,51 +1,4 @@
 services:
-  # elasticsearch:
-  #   build: elasticsearch/.
-  #   container_name: elasticsearch
-  #   mem_limit: 2g
-  #   networks:
-  #       - transcendance
-  #   ports:
-  #     - "9200:9200"
-  #   environment:
-  #     - discovery.type=single-node
-  #     - ES_JAVA_OPTS=-Xms1g -Xmx1g
-  #     - ELASTIC_PASSWORD=S!tr@ngM&otp@ss3423
-  #   volumes:
-  #     - ../volumes/es_data:/usr/share/elasticsearch/data
-  #   # Elasticsearch logs go to Logstash too
-  #   logging:
-  #     driver: "gelf"
-  #     options:
-  #       gelf-address: "udp://logstash:12201"
-  #       tag: "elasticsearch"
-  #
-  #
-  # logstash:
-  #   build: logstash/.
-  #   container_name: logstash
-  #   environment:
-  #     - ES_JAVA_OPTS=-Xms1g -Xmx1g
-  #   networks:
-  #       - transcendance
-  #   ports:
-  #     - "12201:12201/udp"  # GELF input port
-  #   depends_on:
-  #     - elasticsearch
-  #
-  # Kibana:
-  #   image: kibana:7.16.2
-  #   container_name: kibana
-  #   restart: always       
-  #   ports:
-  #   - '5601:5601'
-  #   environment:
-  #     - ELASTICSEARCH_URL=http://elasticsearch:9200  
-  #   depends_on:
-  #     - elasticsearch  
-  #   networks:
-  #     - transcendance
-
   nginx:
     build: nginx/.
     container_name: nginx
@@ -55,17 +8,10 @@ services:
       - ../volumes/www:/var/www/html
     networks:
         - transcendance
-    # depends_on:
-    #   - webpage
-    #   - logstash
+    depends_on:
+      - webpage
     restart: always
-    # Nginx logs go to Logstash
-    # logging:
-    #   driver: "gelf"
-    #   options:
-    #     gelf-address: "udp://logstash:12201"
-    #     tag: "nginx"
-    #
+
   webpage:
     build: webpage/.
     container_name: webpage
@@ -74,14 +20,6 @@ services:
         - ../volumes/www/:/usr/src/app/ 
     networks:
         - transcendance
-    # Webpage logs go to Logstash
-    # logging:
-    #   driver: "gelf"
-    #   options:
-    #     gelf-address: "udp://logstash:12201"
-    #     tag: "webpage"
-    # depends_on:
-    #   - logstash
 
   users:
     build: users/.
@@ -95,14 +33,6 @@ services:
         - transcendance
     # ports:
     #      - "3000:3000"
-    # Users service logs go to Logstash
-    # logging:
-    #   driver: "gelf"
-    #   options:
-    #     gelf-address: "udp://logstash:12201"
-    #     tag: "users"
-    # depends_on:
-    #   - logstash
 
 networks:
   transcendance:
