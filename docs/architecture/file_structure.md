@@ -1,64 +1,66 @@
 # 📁 File Structure
 
 ```
-transcendence/
+transcendance/
 ├── Makefile
 ├── .gitignore
+├── ROADMAP.md
+├── ROLES.md
+├── TODO.md
 │
 ├── docs/
 │   ├── architecture/
-│   │   ├── system_architecture.md
 │   │   ├── API_CONTRACT.md
 │   │   ├── DATABASE_SCHEMA.md
-│   │   └── file_structure.md
+│   │   ├── file_structure.md
+│   │   └── tech_stack.md
 │   ├── subject/
-│   └── roadmap/
+│   │   ├── en.subject.pdf
+│   │   ├── evaluation.md
+│   │   ├── modules.md
+│   │   └── subject_general.md
+│   ├── roadmap/
+│   │   └── ULYSSE_ROADMAP.md
+│   ├── tuto/
+│   │   └── dev_process.md
+│   └── tools.md
 │
 ├── services/
 │   ├── compose.yml
+│   ├── .env
 │   ├── nginx/
 │   │   ├── Dockerfile
-│   │   └── nginx.conf
+│   │   └── default.conf
 │   ├── webpage/
 │   │   └── Dockerfile
-│   ├── users/
-│   │   └── Dockerfile
-│   ├── elasticSearch/
-│   │   └── Dockerfile
-│   └── logstash/
+│   └── users/
 │       └── Dockerfile
 │
 └── volumes/
     ├── www/
     │   ├── package.json
-    │   ├── tailwind.config.js
+    │   ├── package-lock.json
     │   ├── tsconfig.json
-    │   ├── index.html
     │   ├── src/
-    │   │   ├── styles/
-    │   │   ├── ts/
-    │   │   ├── components/
-    │   │   ├── pages/
-    │   │   ├── game/
-    │   │   ├── auth/
-    │   │   ├── tournament/
-    │   │   └── utils/
-    │   ├── dist/
-    │   └── public/
+    │   │   ├── index.html
+    │   │   ├── index.ts
+    │   │   ├── style.css
+    │   │   └── output.css
+    │   └── dist/
+    │       ├── index.js
+    │       └── output.css
     │
-    ├── users/
-    │   ├── package.json
-    │   ├── tsconfig.json
-    │   └── src/
-    │       ├── index.ts
-    │       ├── routes/
-    │       ├── models/
-    │       ├── middleware/
-    │       ├── database/
-    │       ├── services/
-    │       ├── blockchain/
-    │       ├── utils/
-    │       └── tests/
-    │
-    └── es_data/
+    └── users/
+        ├── package.json
+        ├── package-lock.json
+        ├── tsconfig.json
+        ├── users.db
+        ├── src/
+        │   ├── index.ts
+        │   ├── server.ts
+        │   └── db.ts
+        └── dist/
+            ├── index.js
+            ├── server.js
+            └── db.js
 ```

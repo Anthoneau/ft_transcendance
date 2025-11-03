@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "dev": "concurrently \"npx tsc --watch\" \"npx tailwindcss -i ./src/style.css -o ./dist/output.css --watch\""
+    "dev": "concurrently \"npx tsc --watch\" \"npx tailwindcss -i ./src/style.css -o ./src/output.css --watch\""
   },
   "keywords": [],
   "author": "",
