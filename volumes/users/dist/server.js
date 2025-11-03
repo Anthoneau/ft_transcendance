@@ -1,5 +1,6 @@
 import Fastify from 'fastify';
-import { addUser } from './db.js';
+import { addUser, getUsers } from './db.js';
+import { authentificateToken } from './authentificateToken.js';
 import Jwt from 'jsonwebtoken';
 import 'dotenv/config';
 import cookie from '@fastify/cookie';
@@ -25,6 +26,11 @@ const server = Fastify({
 // })
 // Main route
 const setupRoutes = () => {
+    server.get('/all', { onRequest: authentificateToken }, async (request, reply) => {
+        const users = await getUsers();
+        console.log(users);
+        return reply.code(200).send(users);
+    });
     server.post('/register', async (request, reply) => {
         const { username, email, password } = request.body; // pick specific fields
         if (!username)
@@ -72,12 +78,12 @@ const setupRoutes = () => {
         // Set HTTP-only cookie
         reply.setCookie('access_token', accessToken, {
             httpOnly: true,
-            secure: true, // set to false only in local dev without HTTPS
+            secure: false, // set to false only in local dev without HTTPS
             sameSite: 'lax',
             path: '/',
-            maxAge: 15 * 60 // 15 minutes
+            maxAge: 10 * 60 // x min
         });
-        // return reply.send({ accessToken }) // optional (can remove if you don’t want JS access)
+        return reply.send({ accessToken }); // optional (can remove if you don’t want JS access)
     });
 };
 const startServer = async () => {

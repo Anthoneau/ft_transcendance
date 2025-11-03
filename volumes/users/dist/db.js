@@ -28,5 +28,5 @@ export async function addUser(name, email, password) {
 export async function getUsers() {
     const db = await openDb();
     const users = await db.all("SELECT * FROM users");
-    console.log(users);
+    return users;
 }

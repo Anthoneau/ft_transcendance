@@ -38,7 +38,7 @@
         </div>
 
         <!-- Login Form -->
-        <div class="bg-white rounded-lg shadow-lg p-8">
+        <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
             <h2 class="text-2xl font-semibold text-gray-800 mb-6">Login</h2>
             <form id="loginForm" class="space-y-4">
                 <div>
@@ -57,6 +57,17 @@
                 </button>
                 <div id="loginMessage" class="hidden mt-4 p-4 rounded-lg"></div>
             </form>
+        </div>
+
+        <!-- Test /all Route -->
+        <div class="bg-white rounded-lg shadow-lg p-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6">Test Protected Route</h2>
+            <button id="testAllButton"
+                class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 rounded-lg transition duration-200 shadow-md">
+                Get All Users (Protected)
+            </button>
+            <div id="allUsersResult" class="hidden mt-4 p-4 rounded-lg"></div>
+            <pre id="allUsersData" class="hidden mt-4 p-4 bg-gray-800 text-green-400 rounded-lg overflow-auto text-sm"></pre>
         </div>
     </div>
 
@@ -136,6 +147,41 @@
                 messageDiv.className = 'bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg';
                 messageDiv.textContent = 'Network error: ' + error.message;
                 messageDiv.classList.remove('hidden');
+            }
+        });
+
+        // Handle Test /all Button
+        document.getElementById('testAllButton').addEventListener('click', async () => {
+            const resultDiv = document.getElementById('allUsersResult');
+            const dataDiv = document.getElementById('allUsersData');
+            
+            resultDiv.classList.remove('hidden');
+            resultDiv.className = 'bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded-lg';
+            resultDiv.textContent = 'Loading...';
+            dataDiv.classList.add('hidden');
+
+            try {
+                const response = await fetch('/users/all', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.className = 'bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg';
+                    resultDiv.textContent = '✓ Success! Users fetched from protected route';
+                    dataDiv.textContent = JSON.stringify(data, null, 2);
+                    dataDiv.classList.remove('hidden');
+                } else {
+                    resultDiv.className = 'bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg';
+                    resultDiv.textContent = `Error ${response.status}: ${data.message || data.error || 'Authentication required'}`;
+                    dataDiv.classList.add('hidden');
+                }
+            } catch (error) {
+                resultDiv.className = 'bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg';
+                resultDiv.textContent = 'Network error: ' + error.message;
+                dataDiv.classList.add('hidden');
             }
         });
     </script>
