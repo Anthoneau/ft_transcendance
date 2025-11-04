@@ -1,6 +1,6 @@
 import Fastify, { FastifyInstance } from 'fastify'
-import { addUser, getUsers } from './db.js'
-import {authentificateToken} from './authentificateToken.js'
+import { addUser, getUsers, getUserHashPassword } from './db.js'
+import {hashPassword, verifyPassword} from './utils.js'
 import Jwt from 'jsonwebtoken';
 import 'dotenv/config'
 import cookie from '@fastify/cookie'
@@ -10,30 +10,22 @@ const server: FastifyInstance = Fastify({
   logger: true
 })
 
-// // Log every incoming request (method, url, headers)
-// server.addHook('onRequest', (req, reply, done) => {
-//   server.log.info(
-//     { method: req.method, url: req.url, headers: req.headers },
-//     'Incoming request'
-//   )
-//   done()
-// })
-
-// // Log parsed body (after parsing)
-// server.addHook('preHandler', (req, reply, done) => {
-//   if (req.body) {
-//     // Never log raw passwords in real apps
-//     server.log.info({ body: req.body }, 'Request body')
-//   }
-//   done()
-// })
 
 // Main route
 const setupRoutes = () => {
-  server.get('/all', { onRequest: authentificateToken }, async (request, reply) =>{
-    const users = await getUsers()
-    console.log(users)
-    return reply.code(200).send(users)
+  server.get('/verify_password', async (request, reply) =>{
+    interface RequestBody {
+    email?: string;
+    password?: string;
+  }
+    const {email, password} = request.body as RequestBody;
+    const hashPassword = await getUserHashPassword(email);
+    if (await verifyPassword(password, hashPassword)){
+      return reply.code(200).send({ "valid": true })
+    }
+    else
+      return reply.code(401).send({ "valid": false, "error": "Invalid password" })
+   
   })
   server.post('/register', async (request, reply) => {
     interface RegisterBody {
@@ -48,7 +40,8 @@ const setupRoutes = () => {
   else if (!password) return reply.code(400).send({ error: 'password required' });
 
   try {
-      await addUser(username, email, password) // await the Promise
+      const hash_password = await hashPassword(password)
+      await addUser(username, email, hash_password) // await the Promise
       return reply.code(201).send({ response: 'new user registered' })
     } catch (err: any) {
       if (err?.code === 'SQLITE_CONSTRAINT') {
@@ -65,37 +58,6 @@ const setupRoutes = () => {
       return reply.code(500).send({ error: 'internal_error', message: 'Could not register user' })
     }
 })
-
-server.post('/login', async (request, reply) => {
-    interface LoginBody { email?: string; password?: string }
-    const { email, password } = request.body as LoginBody
-    if (!email) return reply.code(400).send({ error: 'email required' })
-    if (!password) return reply.code(400).send({ error: 'password required' })
-
-    // Dummy user lookup
-    const userPayload = { sub: email }
-
-    const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
-    if (!accessTokenSecret) {
-      request.log.error('ACCESS_TOKEN_SECRET is not set in environment variables');
-      return reply.code(500).send({ error: 'internal_error', message: 'Server misconfiguration' });
-    }
-    const accessToken = jwt.sign(userPayload, accessTokenSecret, {
-      algorithm: 'HS256',
-      expiresIn: '15m'
-    })
-
-    // Set HTTP-only cookie
-    reply.setCookie('access_token', accessToken, {
-      httpOnly: true,
-      secure: false,        // set to false only in local dev without HTTPS
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 10 * 60      // x min
-    })
-
-    return reply.send({ accessToken }) // optional (can remove if you don’t want JS access)
-  })
 }
 
 const startServer = async () => {

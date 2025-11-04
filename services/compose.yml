@@ -33,6 +33,18 @@ services:
         - transcendance
     # ports:
     #      - "3000:3000"
+  auth:
+    build: auth/.
+    container_name: auth
+    tty: true
+    volumes:
+        - ../volumes/auth/:/usr/src/app/
+    env_file:
+      - .env
+    networks:
+        - transcendance
+    # ports:
+    #      - "3000:3000"
 
 networks:
   transcendance:

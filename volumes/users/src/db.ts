@@ -40,3 +40,9 @@ export async function getUsers() {
   
   return users;
 }
+export async function getUserHashPassword(email: string | undefined) {
+  const db = await openDb();
+  const password = db.get("SELECT password FROM users WHERE email = ?", email);
+  
+  return password;
+}

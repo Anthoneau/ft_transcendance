@@ -58,33 +58,6 @@ const setupRoutes = () => {
             return reply.code(500).send({ error: 'internal_error', message: 'Could not register user' });
         }
     });
-    server.post('/login', async (request, reply) => {
-        const { email, password } = request.body;
-        if (!email)
-            return reply.code(400).send({ error: 'email required' });
-        if (!password)
-            return reply.code(400).send({ error: 'password required' });
-        // Dummy user lookup
-        const userPayload = { sub: email };
-        const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
-        if (!accessTokenSecret) {
-            request.log.error('ACCESS_TOKEN_SECRET is not set in environment variables');
-            return reply.code(500).send({ error: 'internal_error', message: 'Server misconfiguration' });
-        }
-        const accessToken = jwt.sign(userPayload, accessTokenSecret, {
-            algorithm: 'HS256',
-            expiresIn: '15m'
-        });
-        // Set HTTP-only cookie
-        reply.setCookie('access_token', accessToken, {
-            httpOnly: true,
-            secure: false, // set to false only in local dev without HTTPS
-            sameSite: 'lax',
-            path: '/',
-            maxAge: 10 * 60 // x min
-        });
-        return reply.send({ accessToken }); // optional (can remove if you don’t want JS access)
-    });
 };
 const startServer = async () => {
     try {

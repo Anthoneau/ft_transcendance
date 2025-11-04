@@ -26,3 +26,13 @@ make re
     docker logs -f/--follow <container name/id> : show logs and actualise them in real time
     docker exec -it <container_name_or_id> /bin/bash : enter inside a container (usefull to install node packages)
 ```
+### 🧪**init a node project** 
+```bash
+    # you need to be in the container with docker exec
+    node init -y 
+    npm install <name of the package>
+    #usefull dev packages
+    npm install nodemon 
+    npm install typescript
+    npm install concurently
+```
