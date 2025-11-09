@@ -8,7 +8,8 @@ const server = Fastify({
 });
 // Main route
 const setupRoutes = () => {
-    server.get('/all', async (request, reply) => {
+    server.get('/', async (req, rep) => {
+        return rep.code(200).send({ succes: true });
     });
     server.post('/login', async (request, reply) => {
         const { email, password } = request.body;
@@ -16,6 +17,25 @@ const setupRoutes = () => {
             return reply.code(400).send({ error: 'email required' });
         if (!password)
             return reply.code(400).send({ error: 'password required' });
+        //verify password and email
+        //...
+        const response = await fetch('http://users:3000/verify_password', {
+            method: 'POST', // ✅ You must specify the method
+            headers: {
+                'Content-Type': 'application/json' // ✅ Tell the server you're sending JSON
+            },
+            body: JSON.stringify({ email, password }) // ✅ Send the data, stringified
+        });
+        //Check if the HTTP request itself was successful (e.g., 200 OK)
+        if (!response.ok) {
+            // This means the service returned a 403, 404, 500, etc.
+            return reply.code(403).send({ error: "Wrong password or email" });
+        }
+        //Correctly parse the JSON body from the response
+        const responseData = await response.json();
+        if (!responseData.valid) {
+            return reply.code(403).send({ error: responseData.error || "Wrong password or email" });
+        }
         // Dummy user lookup
         const userPayload = { sub: email };
         const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
@@ -37,7 +57,7 @@ const setupRoutes = () => {
         });
         return reply.send({ accessToken }); // optional (can remove if you don’t want JS access)
     });
-    server.post('/jwt_check', (req, reply) => {
+    server.post('/jwt_check', async (req, reply) => {
         const token = req.cookies.access_token;
         const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
         if (!accessTokenSecret) {
@@ -47,12 +67,13 @@ const setupRoutes = () => {
         if (!token) {
             return reply.code(401).send({ error: 'unauthorized', message: 'No token provided' });
         }
-        jwt.verify(token, accessTokenSecret, (err, user_email) => {
-            if (err) {
-                return reply.code(403).send({ error: 'forbidden', message: 'Invalid token' });
-            }
+        try {
+            const user_email = jwt.verify(token, accessTokenSecret);
             return reply.code(200).send({ email: user_email });
-        });
+        }
+        catch (err) {
+            return reply.code(403).send({ error: 'forbidden', message: 'Invalid token' });
+        }
     });
 };
 const startServer = async () => {

@@ -30,3 +30,8 @@ export async function getUsers() {
     const users = await db.all("SELECT * FROM users");
     return users;
 }
+export async function getUserHashPassword(email) {
+    const db = await openDb();
+    const result = await db.get("SELECT password_hash FROM users WHERE email = ?", email);
+    return result?.password_hash;
+}

@@ -42,7 +42,7 @@ export async function getUsers() {
 }
 export async function getUserHashPassword(email: string | undefined) {
   const db = await openDb();
-  const password = db.get("SELECT password FROM users WHERE email = ?", email);
+  const result = await db.get("SELECT password_hash FROM users WHERE email = ?", email);
   
-  return password;
+  return result?.password_hash;
 }

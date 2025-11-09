@@ -1,5 +1,6 @@
 import Fastify, { FastifyInstance } from 'fastify'
-import {authentificateToken} from './authentificateToken.js'
+
+import { authentificateToken } from './authentificateToken.js'
 import Jwt from 'jsonwebtoken';
 import 'dotenv/config'
 import cookie from '@fastify/cookie'
@@ -11,17 +12,39 @@ const server: FastifyInstance = Fastify({
 
 // Main route
 const setupRoutes = () => {
-  server.get('/all', async (request, reply) => {
-   
+  server.get('/', async (req, rep) => {
+    return rep.code(200).send({ succes: true })
   })
   server.post('/login', async (request, reply) => {
-     interface LoginBody { email?: string; password?: string }
+    interface LoginBody { email?: string; password?: string }
+    interface VerifyContent { valid?: string; error?: string }
     const { email, password } = request.body as LoginBody
     if (!email) return reply.code(400).send({ error: 'email required' })
     if (!password) return reply.code(400).send({ error: 'password required' })
 
     //verify password and email
     //...
+    const response = await fetch('http://users:3000/verify_password', {
+      method: 'POST', // ✅ You must specify the method
+      headers: {
+        'Content-Type': 'application/json' // ✅ Tell the server you're sending JSON
+      },
+      body: JSON.stringify({ email, password }) // ✅ Send the data, stringified
+    });
+
+    //Check if the HTTP request itself was successful (e.g., 200 OK)
+    if (!response.ok) {
+      // This means the service returned a 403, 404, 500, etc.
+      return reply.code(403).send({ error: "Wrong password or email" });
+    }
+
+    //Correctly parse the JSON body from the response
+    const responseData = await response.json() as VerifyContent;
+
+    if (!responseData.valid) {
+      return reply.code(403).send({ error: responseData.error || "Wrong password or email" });
+    }
+
     // Dummy user lookup
     const userPayload = { sub: email }
 
@@ -45,25 +68,25 @@ const setupRoutes = () => {
     })
     return reply.send({ accessToken }) // optional (can remove if you don’t want JS access)
   })
-  server.post('/jwt_check', (req, reply) => {
+  server.post('/jwt_check', async (req, reply) => {
     const token = (req.cookies as any).access_token;
     const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
-    
+
     if (!accessTokenSecret) {
       req.log.error('ACCESS_TOKEN_SECRET is not set in environment variables');
       return reply.code(500).send({ error: 'internal_error', message: 'Server misconfiguration' });
     }
-    
+
     if (!token) {
-        return reply.code(401).send({ error: 'unauthorized', message: 'No token provided' });
+      return reply.code(401).send({ error: 'unauthorized', message: 'No token provided' });
     }
-    
-    jwt.verify(token, accessTokenSecret, (err: any, user_email: any) => {
-        if (err) {
-            return reply.code(403).send({ error: 'forbidden', message: 'Invalid token' });
-        }
-         return reply.code(200).send({email: user_email});
-    });
+
+    try {
+      const user_email = jwt.verify(token, accessTokenSecret);
+      return reply.code(200).send({ email: user_email });
+    } catch (err) {
+      return reply.code(403).send({ error: 'forbidden', message: 'Invalid token' });
+    }
   })
 }
 
@@ -71,13 +94,13 @@ const startServer = async () => {
   try {
     await server.register(cookie)
     // If startServer is the only place you call it, also:
-    await server.listen({ 
-      port: 3000, 
-      host: '0.0.0.0' 
+    await server.listen({
+      port: 3000,
+      host: '0.0.0.0'
     })
     server.log.info(`Server listening on port 3000`);
   } catch (err) {
     server.log.error(err)
   }
 }
-export {setupRoutes, startServer }
+export { setupRoutes, startServer }

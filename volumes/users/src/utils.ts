@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+import * as bcrypt from 'bcrypt';
 const saltRounds = 10; // The cost factor (higher is slower and more secure)
 
 const SALT_ROUNDS: number = 10;
@@ -17,7 +17,7 @@ export async function hashPassword(password: string): Promise<string> {
     }
 }
 
-export async function verifyPassword(password: string | undefined, hash: string): Promise<boolean> {
+export async function verifyPassword(password: string, hash: string): Promise<boolean> {
     if (!password || !hash) {
         // Handle cases where input or stored hash is missing
         return false;

@@ -1,6 +1,6 @@
 import Fastify from 'fastify';
-import { addUser, getUsers } from './db.js';
-import { authentificateToken } from './authentificateToken.js';
+import { addUser, getUserHashPassword } from './db.js';
+import { hashPassword, verifyPassword } from './utils.js';
 import Jwt from 'jsonwebtoken';
 import 'dotenv/config';
 import cookie from '@fastify/cookie';
@@ -8,28 +8,17 @@ const jwt = Jwt;
 const server = Fastify({
     logger: true
 });
-// // Log every incoming request (method, url, headers)
-// server.addHook('onRequest', (req, reply, done) => {
-//   server.log.info(
-//     { method: req.method, url: req.url, headers: req.headers },
-//     'Incoming request'
-//   )
-//   done()
-// })
-// // Log parsed body (after parsing)
-// server.addHook('preHandler', (req, reply, done) => {
-//   if (req.body) {
-//     // Never log raw passwords in real apps
-//     server.log.info({ body: req.body }, 'Request body')
-//   }
-//   done()
-// })
 // Main route
 const setupRoutes = () => {
-    server.get('/all', { onRequest: authentificateToken }, async (request, reply) => {
-        const users = await getUsers();
-        console.log(users);
-        return reply.code(200).send(users);
+    server.post('/verify_password', async (request, reply) => {
+        console.log("cheking password");
+        const { email, password } = request.body;
+        const userPasswordHash = await getUserHashPassword(email);
+        if (await verifyPassword(password, userPasswordHash)) {
+            return reply.code(200).send({ "valid": true });
+        }
+        else
+            return reply.code(401).send({ "valid": false, "error": "Invalid password" });
     });
     server.post('/register', async (request, reply) => {
         const { username, email, password } = request.body; // pick specific fields
@@ -40,7 +29,8 @@ const setupRoutes = () => {
         else if (!password)
             return reply.code(400).send({ error: 'password required' });
         try {
-            await addUser(username, email, password); // await the Promise
+            const hash_password = await hashPassword(password);
+            await addUser(username, email, hash_password); // await the Promise
             return reply.code(201).send({ response: 'new user registered' });
         }
         catch (err) {

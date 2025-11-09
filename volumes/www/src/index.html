@@ -122,7 +122,7 @@
             };
 
             try {
-                const response = await fetch('/users/login', {
+                const response = await fetch('/auth/login', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -161,8 +161,8 @@
             dataDiv.classList.add('hidden');
 
             try {
-                const response = await fetch('/users/all', {
-                    method: 'GET',
+                const response = await fetch('/auth/jwt_check', {
+                    method: 'POST',
                     credentials: 'include'
                 });
 
