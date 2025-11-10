@@ -71,7 +71,8 @@ services:
     container_name: webpage
     tty: true
     volumes:
-        - ../volumes/www/:/usr/src/app/ 
+        - ../volumes/www/:/usr/src/app/
+        - node_modules_webpage:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
     networks:
         - transcendance
     # Webpage logs go to Logstash
@@ -88,7 +89,8 @@ services:
     container_name: users
     tty: true
     volumes:
-        - ../volumes/users/:/usr/src/app/ 
+        - ../volumes/users/:/usr/src/app/
+        - node_modules_users:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
     networks:
         - transcendance
     # Users service logs go to Logstash
@@ -103,3 +105,7 @@ services:
 networks:
   transcendance:
     driver: bridge
+
+volumes:
+  node_modules_webpage:
+  node_modules_users:

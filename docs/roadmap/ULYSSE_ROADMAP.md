@@ -22,15 +22,15 @@ Responsabilités frontend :
 Structure de base de l'application single-page avec routing client-side.
 
 ### Tâches
-- [ ] Organiser l'arborescence du projet (`src/`, `pages/`, `components/`, `services/`, `utils/`)
-- [ ] Implémenter le router client-side (History API, routes principales)
-- [ ] Créer `index.html` et configurer Tailwind
-- [ ] Tester le workflow de développement (`npm run dev`)
-- [ ] Créer les pages squelettes (Home, Login, Register, Profile, Game, Tournament)
+- [x] Organiser l'arborescence du projet
+- [x] Implémenter le router client-side (History API, routes principales)
+- [x] Créer `index.html` et configurer Tailwind
+- [x] Tester le workflow de développement (`npm run dev`)
+- [ ] Créer les pages squelettes (Home ✅, Login, Register, Profile, Game, Tournament)
 - [ ] Créer la navbar avec navigation
 
 ### Livrable
-✅ Navigation fonctionnelle entre toutes les pages
+⏳ Navigation fonctionnelle entre toutes les pages (en cours)
 
 ---
 
