@@ -1,15 +1,10 @@
 {
-  "name": "game",
-  "version": "1.0.0",
-  "main": "src/GameEngine.ts",
+  "name": "transcendence-game",
+  "type": "module",
   "scripts": {
     "dev": "tsc --watch",
-    "build": "tsc",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc"
   },
-  "author": "",
-  "license": "ISC",
-  "description": "Server-Side Pong Game Engine",
   "dependencies": {
     "typescript": "^5.9.2"
   }

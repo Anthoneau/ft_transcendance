@@ -1,8 +1,5 @@
 {
   "name": "transcendence-frontend",
-  "version": "1.0.0",
-  "description": "Transcendence - Frontend (TypeScript + Tailwind CSS)",
-  "main": "dist/app.js",
   "type": "module",
   "scripts": {
     "dev": "concurrently \"npm run tailwind:watch\" \"npm run typescript:watch\"",
@@ -12,9 +9,6 @@
     "tailwind:build": "npx @tailwindcss/cli -i ./style.css -o ./output.css --minify",
     "typescript:build": "tsc"
   },
-  "keywords": ["transcendence", "pong", "typescript", "tailwind"],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@tailwindcss/cli": "^4.1.13",
     "concurrently": "^9.1.0",
