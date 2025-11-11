@@ -2,6 +2,7 @@ FROM node:20-bullseye
 
 WORKDIR /usr/src/app
 
-# RUN npm install tailwindcss
+COPY package*.json ./
+RUN npm install
 
 CMD ["npm", "run", "dev"]

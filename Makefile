@@ -1,4 +1,4 @@
-DC_FILE = ./srcs/compose.yml
+DC_FILE = ./services/compose.yml
 DC = sudo docker compose -f $(DC_FILE)
 
 
