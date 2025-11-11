@@ -13,8 +13,8 @@
 | 🔑 **2FA and JWT** | 10 | quentin |
 | ⛓️ **Tournament & Blockchain** | 10 | margaux |
 | 🎨 **Frontend Toolkit** (Tailwind) | 5 | ulysse |
-| 🎲 **Core Pong Game** | Mandatory | anthony |
-| **Total Points:** | **60** | |
+| 🎲 **Server-Side Pong + API** | 10 | anthony |
+| **Total Points:** | **70** | |
 
 ## Modules To Be Assigned
 
@@ -32,6 +32,10 @@
 
 - 🎮 **Advanced 3D Pong** (10 points)
   - *Status:* margaux interested
+
+Other easy modules :
+- Monitoring (service, dashboard, alert)
+- User and Game Stats Dashboards
 
 ---
 
