@@ -35,15 +35,15 @@ class Router {
     }
 
     // Mount new page
-    const app = document.getElementById('app');
-    if (!app) {
-      console.error('App container not found');
+    const pageContainer = document.getElementById('page-container');
+    if (!pageContainer) {
+      console.error('Page container not found');
       return;
     }
 
-    app.innerHTML = '';
+    pageContainer.innerHTML = '';
     this.currentPage = new PageClass();
-    this.currentPage.mount(app);
+    this.currentPage.mount(pageContainer);
   }
 
   start(): void {
