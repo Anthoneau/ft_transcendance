@@ -1,47 +1,43 @@
 # Project Reorganization Plan
 
 ## Goal
-Move to conventional structure: each service contains its code + Docker config together.
+Keep `services/` as parent directory. Merge code + Dockerfiles together in each service subdirectory.
 
 ## New Structure
 
 ```
 tsd/
-├── docker-compose.yml              ← Move from services/compose.yml
-├── nginx/
-│   ├── service/
-│   │   ├── Dockerfile              ← From services/nginx/Dockerfile
-│   │   └── default.conf            ← From services/nginx/default.conf
-│
-├── frontend/                       ← Rename from volumes/www/
-│   ├── service/
-│   │   └── Dockerfile              ← From services/webpage/Dockerfile
-│   ├── package.json
-│   ├── src/
-│   └── ...
-│
-├── users/                          ← Merge volumes/users/ + services/users/
-│   ├── service/
-│   │   └── Dockerfile              ← From services/users/Dockerfile
-│   ├── package.json
-│   └── src/
-│
-├── game/                           ← NEW for Anthony
-│   ├── service/
+├── services/                       ← Keep as parent directory
+│   ├── compose.yml                 ← Stay here
+│   │
+│   ├── nginx/
+│   │   ├── Dockerfile
+│   │   └── default.conf
+│   │
+│   ├── frontend/                   ← Merge volumes/www/ + rename webpage/
+│   │   ├── Dockerfile              ← From services/webpage/Dockerfile
+│   │   ├── package.json            ← From volumes/www/
+│   │   ├── src/                    ← From volumes/www/src/
+│   │   └── ...
+│   │
+│   ├── users/                      ← Merge volumes/users/ + services/users/
+│   │   ├── Dockerfile              ← Already here
+│   │   ├── package.json            ← From volumes/users/
+│   │   └── src/                    ← From volumes/users/src/
+│   │
+│   ├── game/                       ← NEW for Anthony (Server-Side Pong)
+│   │   ├── Dockerfile
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   └── src/
+│   │       └── GameEngine.ts
+│   │
+│   ├── elasticsearch/
 │   │   └── Dockerfile
-│   ├── package.json
-│   ├── tsconfig.json
-│   └── src/
-│       └── GameEngine.ts
-│
-├── elasticsearch/
-│   └── service/
-│       └── Dockerfile              ← From services/elasticSearch/Dockerfile
-│
-├── logstash/
-│   └── service/
-│       ├── Dockerfile              ← From services/logstash/Dockerfile
-│       └── logstash.conf           ← From services/logstash/logstash.conf
+│   │
+│   └── logstash/
+│       ├── Dockerfile
+│       └── logstash.conf
 │
 └── volumes/
     └── es_data/                    ← Keep (runtime data only)
@@ -49,53 +45,36 @@ tsd/
 
 ## Migration Steps
 
-### 1. Move Docker Compose
+### 1. Merge frontend (webpage → frontend)
 ```bash
-mv services/compose.yml docker-compose.yml
+mv services/webpage services/frontend
+cp -r volumes/www/* services/frontend/
+rm -rf volumes/www/
 ```
 
-### 2. Reorganize nginx
+### 2. Merge users service
 ```bash
-mkdir -p nginx/service
-mv services/nginx/* nginx/service/
+cp -r volumes/users/* services/users/
+rm -rf volumes/users/
 ```
 
-### 3. Reorganize frontend
+### 3. Create game service
 ```bash
-mkdir -p frontend/service
-mv services/webpage/Dockerfile frontend/service/
-mv volumes/www/* frontend/
+mkdir -p services/game/src
+# Create services/game/Dockerfile
+# Create services/game/package.json
+# Create services/game/tsconfig.json
 ```
 
-### 4. Reorganize users
+### 4. Cleanup volumes
 ```bash
-mkdir -p users/service
-mv services/users/Dockerfile users/service/
-mv volumes/users/* users/
+# Only keep es_data in volumes/
+ls volumes/  # Should only show: es_data/
 ```
 
-### 5. Create game service
-```bash
-mkdir -p game/service
-# Create game/service/Dockerfile
-# Create game/package.json
-# Create game/src/
-```
+## compose.yml Updates
 
-### 6. Reorganize ELK
-```bash
-mkdir -p elasticsearch/service logstash/service
-mv services/elasticSearch/* elasticsearch/service/
-mv services/logstash/* logstash/service/
-```
-
-### 7. Cleanup
-```bash
-rm -rf services/
-rmdir volumes/www/ volumes/users/
-```
-
-## docker-compose.yml Updates
+File stays at `services/compose.yml`
 
 ### Before
 ```yaml
@@ -118,36 +97,46 @@ users:
 ### After
 ```yaml
 nginx:
-  build: ./nginx/service
+  build: nginx/.
   volumes:
-    - ./frontend:/var/www/html
+    - ./frontend:/var/www/html              # Changed path
 
-frontend:
-  build: ./frontend/service
+frontend:                                     # Renamed from webpage
+  build: frontend/.
   volumes:
-    - ./frontend:/usr/src/app/
+    - ./frontend:/usr/src/app/                # Changed path
 
 users:
-  build: ./users/service
+  build: users/.
   volumes:
-    - ./users:/usr/src/app/
+    - ./users:/usr/src/app/                   # Changed path
 
-game:
-  build: ./game/service
+game:                                         # NEW service
+  build: game/.
+  container_name: game
+  tty: true
   volumes:
     - ./game:/usr/src/app/
+    - node_modules_game:/usr/src/app/node_modules
   networks:
     - transcendance
+
+volumes:
+  node_modules_webpage:                       # Rename to node_modules_frontend
+  node_modules_users:
+  node_modules_game:                          # NEW volume
 ```
 
 ## Makefile Updates
 
-Update paths in Makefile if needed (likely no changes needed).
+No changes needed (Makefile uses `services/compose.yml`).
 
 ## Benefits
 
-- ✅ One directory per service (conventional)
-- ✅ Clear separation: `service/` = Docker, root = code
-- ✅ Easy to find all game code in `game/`
-- ✅ Anthony works independently in `game/`
-- ✅ True microservices architecture
+- ✅ Keep `services/` parent directory (aligns with Microservices Architecture module)
+- ✅ One directory per service (code + Dockerfile together)
+- ✅ Anthony works independently in `services/game/`
+- ✅ Ulysse works independently in `services/frontend/`
+- ✅ No merge conflicts between team members
+- ✅ Clear separation from docs, volumes, etc.
+- ✅ Conventional microservices structure
