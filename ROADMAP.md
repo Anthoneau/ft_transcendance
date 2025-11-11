@@ -26,9 +26,8 @@
 
 ### Week 1 (Oct 27 - Nov 2): Architecture Planning
 
-- [ ] **all**: Finalize microservices architecture
-- [ ] **all**: Define API contracts between services
-- [ ] **all**: Database schema design (users, games/matches, tournament, friendships tables)
+- [x] **all**: Define API contracts between services
+- [x] **all**: Database schema design (users, games/matches, tournament, friendships tables)
 
 **Milestone**: Architecture & planning complete
 
@@ -39,7 +38,7 @@
 ### Week 2 (Nov 3 - Nov 9): Preparation
 
 - [ ] **quentin**: Setup microservices communication (REST/message queue)
-- [ ] **ulysse**: Frontend routing & basic page structure
+- [x] **ulysse**: Frontend routing & basic page structure
 
 **Milestone**: Infrastructure ready for rush
 
@@ -50,20 +49,21 @@
 ### Week 3 (Nov 10 - Nov 16): RUSH WEEKEND + Integration
 
 **RUSH 10-11 Novembre (tous ensemble):**
+- [x] **ulysse**: Frontend scaffolding (routing, layouts, navigation)
+- [x] **ulysse**: Polished microservices architecture & file structure
+
+**Reste de la semaine (12-16 Nov):**
 - [ ] **all**: Setup SQLite database & migrations
 - [ ] **quentin**: User service endpoints (CRUD operations)
 - [ ] **quentin**: Game service endpoints (score tracking, match creation)
+- [ ] **quentin**: Finalize user service integration with database
 - [ ] **margaux**: Tournament service endpoints (basic structure)
 - [ ] **margaux**: Tournament data models & database schema implementation
-- [ ] **ulysse**: Base UI components (navbar, forms, layouts)
-- [ ] **ulysse**: Frontend scaffolding (routing, layouts, navigation)
-- [ ] **all**: Integration testing between services
-
-**Reste de la semaine (12-16 Nov):**
-- [ ] **quentin**: Finalize user service integration with database
 - [ ] **margaux**: Start tournament business logic (bracket generation algorithms)
+- [ ] **ulysse**: Base UI components (navbar, forms, layouts)
 - [ ] **all**: End-to-end test of microservices communication
 - [ ] **all**: First team demo (backend + frontend skeleton)
+- [ ] **all**: Integration testing between services
 
 **Milestone**: Backend services operational, frontend scaffolding ready, database integrated
 
