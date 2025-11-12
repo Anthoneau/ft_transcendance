@@ -14,10 +14,10 @@
 - [x] project management tools : markdown is enough
 
 ## Meeting 2 - ?? October
-- [ ] margaux: confirm module : blockchain and tournament
-- [ ] anthony: confirm module : core pong game
-- [ ] all : understand its module and roadmap (deadline 20 oct)
-- [ ] all: Create database schema proposal
+- [x] margaux: confirm module : blockchain and tournament
+- [x] anthony: confirm module : core pong game
+- [x] all : understand its module and roadmap (deadline 20 oct)
+- [x] all: Create database schema proposal
 
 ## Roadmap
 
@@ -27,3 +27,8 @@
 
 - TypeScript for backend and frontend
 - `docs/architecture/file_structure.md`
+
+
+---
+
+"Le container webpage actuel utilise sleep infinity pour rester actif. Pour la prochaine fois, tu devrais modifier le Dockerfile pour qu'il installe automatiquement les dépendances au build. Je peux t'aider avec ça si tu veux ! Vas-y, teste dans ton navigateur ! "

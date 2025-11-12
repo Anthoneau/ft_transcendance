@@ -17,12 +17,9 @@ npm-debug.log*
 output.css
 *.css.map
 
-# Docker volumes data
-volumes/es_data/
-volumes/users/node_modules/
-volumes/www/node_modules/
-# volumes/*/dist/
-volumes/*/build/
+# Docker volumes data - Runtime data only, never commit!
+volumes/*
+!volumes/.gitkeep
 
 # IDE files
 .vscode/
@@ -37,3 +34,8 @@ CLAUDE.md
 *.key
 *.pem
 credentials.json
+
+# Database files (SQLite, etc.)
+*.db
+*.sqlite
+*.sqlite3

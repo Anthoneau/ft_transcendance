@@ -5,30 +5,45 @@ services:
     ports:
       - "8080:80"
     volumes:
-      - ../volumes/www:/var/www/html
+      - ./frontend:/var/www/html
     networks:
         - transcendance
-    depends_on:
-      - webpage
+    # depends_on:
+    #   - frontend
+    #   - logstash
     restart: always
-
-  webpage:
-    build: webpage/.
-    container_name: webpage
+    # Nginx logs go to Logstash
+    # logging:
+    #   driver: "gelf"
+    #   options:
+    #     gelf-address: "udp://logstash:12201"
+    #     tag: "nginx"
+    #
+  frontend:
+    build: frontend/.
+    container_name: frontend
     tty: true
     volumes:
-        - ../volumes/www/:/usr/src/app/ 
+        - ./frontend:/usr/src/app/
+        - node_modules_frontend:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
     networks:
         - transcendance
+    # Frontend logs go to Logstash
+    # logging:
+    #   driver: "gelf"
+    #   options:
+    #     gelf-address: "udp://logstash:12201"
+    #     tag: "frontend"
+    # depends_on:
+    #   - logstash
 
   users:
     build: users/.
     container_name: users
     tty: true
     volumes:
-        - ../volumes/users/:/usr/src/app/
-    env_file:
-      - .env
+        - ./users:/usr/src/app/
+        - node_modules_users:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
     networks:
         - transcendance
     # ports:
@@ -46,6 +61,29 @@ services:
     # ports:
     #      - "3000:3000"
 
+  game:
+    build: game/.
+    container_name: game
+    tty: true
+    volumes:
+        - ./game:/usr/src/app/
+        - node_modules_game:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
+    networks:
+        - transcendance
+    # Game service logs go to Logstash
+    # logging:
+    #   driver: "gelf"
+    #   options:
+    #     gelf-address: "udp://logstash:12201"
+    #     tag: "game"
+    # depends_on:
+    #   - logstash
+
 networks:
   transcendance:
     driver: bridge
+
+volumes:
+  node_modules_frontend:
+  node_modules_users:
+  node_modules_game:
