@@ -59,6 +59,7 @@ const setupRoutes = () => {
       return reply.code(500).send({ error: 'internal_error', message: 'Could not register user' })
     }
   })
+  //get all the data needed for user dashboard
 }
 
 const startServer = async () => {
