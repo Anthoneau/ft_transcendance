@@ -16,7 +16,6 @@ src/
     ├── home/
     ├── auth/
     │   ├── LoginPage.ts
-    │   └── auth.ts     # Logic (fonctions simples)
     ├── game/
     ├── tournament/
     └── profile/

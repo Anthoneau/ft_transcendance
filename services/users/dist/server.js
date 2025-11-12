@@ -1,11 +1,17 @@
-import Fastify from 'fastify';
-import { addUser, getUserHashPassword } from './db.js';
-import { hashPassword, verifyPassword } from './utils.js';
-import Jwt from 'jsonwebtoken';
-import 'dotenv/config';
-import cookie from '@fastify/cookie';
-const jwt = Jwt;
-const server = Fastify({
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.startServer = exports.setupRoutes = void 0;
+const fastify_1 = __importDefault(require("fastify"));
+const db_js_1 = require("./db.js");
+const utils_js_1 = require("./utils.js");
+const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
+require("dotenv/config");
+const cookie_1 = __importDefault(require("@fastify/cookie"));
+const jwt = jsonwebtoken_1.default;
+const server = (0, fastify_1.default)({
     logger: true
 });
 // Main route
@@ -13,8 +19,8 @@ const setupRoutes = () => {
     server.post('/verify_password', async (request, reply) => {
         console.log("cheking password");
         const { email, password } = request.body;
-        const userPasswordHash = await getUserHashPassword(email);
-        if (await verifyPassword(password, userPasswordHash)) {
+        const userPasswordHash = await (0, db_js_1.getUserHashPassword)(email);
+        if (await (0, utils_js_1.verifyPassword)(password, userPasswordHash)) {
             return reply.code(200).send({ "valid": true });
         }
         else
@@ -29,8 +35,8 @@ const setupRoutes = () => {
         else if (!password)
             return reply.code(400).send({ error: 'password required' });
         try {
-            const hash_password = await hashPassword(password);
-            await addUser(username, email, hash_password); // await the Promise
+            const hash_password = await (0, utils_js_1.hashPassword)(password);
+            await (0, db_js_1.addUser)(username, email, hash_password); // await the Promise
             return reply.code(201).send({ response: 'new user registered' });
         }
         catch (err) {
@@ -49,9 +55,10 @@ const setupRoutes = () => {
         }
     });
 };
+exports.setupRoutes = setupRoutes;
 const startServer = async () => {
     try {
-        await server.register(cookie);
+        await server.register(cookie_1.default);
         // If startServer is the only place you call it, also:
         await server.listen({
             port: 3000,
@@ -63,4 +70,4 @@ const startServer = async () => {
         server.log.error(err);
     }
 };
-export { setupRoutes, startServer };
+exports.startServer = startServer;

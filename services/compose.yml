@@ -1,4 +1,5 @@
 services:
+  
   nginx:
     build: nginx/.
     container_name: nginx
@@ -8,17 +9,10 @@ services:
       - ./frontend:/var/www/html
     networks:
         - transcendance
-    # depends_on:
-    #   - frontend
-    #   - logstash
+    depends_on:
+      - frontend
     restart: always
-    # Nginx logs go to Logstash
-    # logging:
-    #   driver: "gelf"
-    #   options:
-    #     gelf-address: "udp://logstash:12201"
-    #     tag: "nginx"
-    #
+
   frontend:
     build: frontend/.
     container_name: frontend
@@ -28,14 +22,6 @@ services:
         - node_modules_frontend:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
     networks:
         - transcendance
-    # Frontend logs go to Logstash
-    # logging:
-    #   driver: "gelf"
-    #   options:
-    #     gelf-address: "udp://logstash:12201"
-    #     tag: "frontend"
-    # depends_on:
-    #   - logstash
 
   users:
     build: users/.
@@ -46,38 +32,31 @@ services:
         - node_modules_users:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
     networks:
         - transcendance
-    # ports:
-    #      - "3000:3000"
+  #   # ports:
+  #   #      - "3000:3000"
   auth:
     build: auth/.
     container_name: auth
     tty: true
     volumes:
-        - ../volumes/auth/:/usr/src/app/
+        - ./auth:/usr/src/app/
+         - node_modules_users:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
     env_file:
       - .env
     networks:
         - transcendance
-    # ports:
-    #      - "3000:3000"
+  #   # ports:
+  #   #      - "3000:3000"
 
-  game:
-    build: game/.
-    container_name: game
-    tty: true
-    volumes:
-        - ./game:/usr/src/app/
-        - node_modules_game:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
-    networks:
-        - transcendance
-    # Game service logs go to Logstash
-    # logging:
-    #   driver: "gelf"
-    #   options:
-    #     gelf-address: "udp://logstash:12201"
-    #     tag: "game"
-    # depends_on:
-    #   - logstash
+  # game:
+  #   build: game/.
+  #   container_name: game
+  #   tty: true
+  #   volumes:
+  #       - ./game:/usr/src/app/
+  #       - node_modules_game:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
+  #   networks:
+  #       - transcendance
 
 networks:
   transcendance:

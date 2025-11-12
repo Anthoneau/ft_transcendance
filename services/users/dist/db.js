@@ -1,12 +1,22 @@
-import sqlite3 from "sqlite3";
-import { open } from "sqlite";
-export async function openDb() {
-    return open({
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.openDb = openDb;
+exports.initDb = initDb;
+exports.addUser = addUser;
+exports.getUsers = getUsers;
+exports.getUserHashPassword = getUserHashPassword;
+const sqlite3_1 = __importDefault(require("sqlite3"));
+const sqlite_1 = require("sqlite");
+async function openDb() {
+    return (0, sqlite_1.open)({
         filename: "./users.db", // database file
-        driver: sqlite3.Database
+        driver: sqlite3_1.default.Database
     });
 }
-export async function initDb() {
+async function initDb() {
     const db = await openDb();
     await db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -18,19 +28,19 @@ export async function initDb() {
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
-    console.log("✅ Users table ready!");
+    console.log("✅ Users table ready!!!");
 }
-export async function addUser(name, email, password) {
+async function addUser(name, email, password) {
     const db = await openDb();
     const result = await db.run("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)", [name, email, password]);
     console.log(`✅ User "${name}" added`);
 }
-export async function getUsers() {
+async function getUsers() {
     const db = await openDb();
     const users = await db.all("SELECT * FROM users");
     return users;
 }
-export async function getUserHashPassword(email) {
+async function getUserHashPassword(email) {
     const db = await openDb();
     const result = await db.get("SELECT password_hash FROM users WHERE email = ?", email);
     return result?.password_hash;

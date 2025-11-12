@@ -22,7 +22,7 @@ export async function initDb() {
     )
   `);
 
-  console.log("✅ Users table ready!");
+  console.log("✅ Users table ready!!!");
 }
 
 export async function addUser(name: string, email: string, password: string) {
