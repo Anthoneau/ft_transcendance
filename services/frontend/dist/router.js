@@ -1,73 +1,109 @@
-import { authService } from './services/authService.js';
+const routes = {
+    home: { path: '/', template: 'home.html' },
+    login: { path: '/login', template: 'login.html' },
+    subscribe: { path: '/subscribe', template: 'subscribe.html' },
+    game: { path: '/game', template: 'game.html' }
+};
 class Router {
-    constructor() {
-        this.routes = new Map();
-        this.protectedRoutes = new Set();
-        this.currentPage = null;
-        this.publicRoutes = ['/', '/login', '/register'];
-    }
-    addRoute(path, Page, isProtected = false) {
-        this.routes.set(path, Page);
-        if (isProtected) {
-            this.protectedRoutes.add(path);
+    constructor(appElementId) {
+        this.currentRoute = 'home';
+        this.templateCache = new Map();
+        const element = document.getElementById(appElementId);
+        if (!element) {
+            throw new Error(`Element with id "${appElementId}" not found`);
         }
+        this.appElement = element;
+        this.init();
     }
-    async navigate(path) {
-        // Check if route is protected and user is not authenticated
-        if (this.protectedRoutes.has(path)) {
-            const isAuth = await authService.checkAuth();
-            if (!isAuth) {
-                console.log('Access denied. Redirecting to login...');
-                path = '/login';
-                window.history.pushState({}, '', path);
+    init() {
+        window.addEventListener('popstate', () => {
+            this.handleRouteChange();
+        });
+        document.addEventListener('click', (e) => {
+            const target = e.target;
+            const routeButton = target.closest('[data-route]');
+            if (routeButton) {
+                e.preventDefault();
+                const route = routeButton.getAttribute('data-route');
+                this.navigateTo(route);
             }
-            else {
-                window.history.pushState({}, '', path);
-            }
-        }
-        else {
-            window.history.pushState({}, '', path);
-        }
-        await this.render();
+        });
+        this.handleRouteChange();
     }
-    async render() {
+    async loadTemplate(templateName) {
+        if (this.templateCache.has(templateName)) {
+            return this.templateCache.get(templateName);
+        }
+        try {
+            const response = await fetch(`/src/templates/${templateName}`);
+            if (!response.ok) {
+                throw new Error(`Failed to load template: ${templateName}`);
+            }
+            const html = await response.text();
+            this.templateCache.set(templateName, html);
+            return html;
+        }
+        catch (error) {
+            console.error('Error loading template:', error);
+            return '<div class="p-8 text-center text-red-600">Error loading page</div>';
+        }
+    }
+    handleRouteChange() {
         const path = window.location.pathname;
-        const PageClass = this.routes.get(path);
-        if (!PageClass) {
-            console.error('Route not found:', path);
-            return;
-        }
-        // Check authentication for protected routes
-        if (this.protectedRoutes.has(path)) {
-            const isAuth = await authService.checkAuth();
-            if (!isAuth) {
-                console.log('Unauthorized access. Redirecting to login...');
-                window.history.replaceState({}, '', '/login');
-                await this.render();
-                return;
+        const route = this.getRouteFromPath(path);
+        this.render(route);
+    }
+    getRouteFromPath(path) {
+        for (const [routeName, config] of Object.entries(routes)) {
+            if (config.path === path) {
+                return routeName;
             }
         }
-        // Unmount current page
-        if (this.currentPage?.unmount) {
-            this.currentPage.unmount();
-        }
-        // Mount new page
-        const pageContainer = document.getElementById('page-container');
-        if (!pageContainer) {
-            console.error('Page container not found');
+        return 'home';
+    }
+    async navigateTo(route) {
+        const config = routes[route];
+        if (!config) {
+            console.error(`Route "${route}" not found`);
             return;
         }
-        pageContainer.innerHTML = '';
-        this.currentPage = new PageClass();
-        await this.currentPage.mount(pageContainer);
+        window.history.pushState({}, '', config.path);
+        await this.render(route);
     }
-    async start() {
-        // Check auth status on app start
-        await authService.checkAuth();
-        // Handle back/forward navigation
-        window.addEventListener('popstate', () => this.render());
-        // Initial render
-        await this.render();
+    async render(route) {
+        this.currentRoute = route;
+        const config = routes[route];
+        const html = await this.loadTemplate(config.template);
+        this.appElement.innerHTML = html;
+        this.attachEventListeners();
+    }
+    attachEventListeners() {
+        const loginForm = document.getElementById('loginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                console.log('Login:', Object.fromEntries(formData));
+                this.navigateTo('game');
+            });
+        }
+        const subscribeForm = document.getElementById('subscribeForm');
+        if (subscribeForm) {
+            subscribeForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const data = Object.fromEntries(formData);
+                if (data.password !== data.confirmPassword) {
+                    alert('Passwords do not match!');
+                    return;
+                }
+                console.log('Subscribe:', data);
+                this.navigateTo('game');
+            });
+        }
+    }
+    getCurrentRoute() {
+        return this.currentRoute;
     }
 }
-export const router = new Router();
+export default Router;
