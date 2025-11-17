@@ -1,68 +1,90 @@
 // Navbar component
 
 import { router } from '../router.js';
+import { authService } from '../services/authService.js';
 
 export class Navbar {
-  private container: HTMLElement;
+  private container: HTMLElement | null = null;
 
-  constructor() {
-    this.container = this.render();
-    this.attachEventListeners();
+  async loadTemplate(): Promise<string> {
+    const response = await fetch('/src/templates/components/navbar.html');
+    const html = await response.text();
+    return html;
   }
 
-  private render(): HTMLElement {
-    const nav = document.createElement('nav');
-    nav.className = 'bg-white shadow-md';
+  private async render(): Promise<HTMLElement> {
+    const nav = document.createElement('div');
+    const html = await this.loadTemplate();
+    nav.innerHTML = html;
+    this.container = nav.firstElementChild as HTMLElement;
+    this.updateAuthUI();
+    this.attachEventListeners();
+    return this.container;
+  }
 
-    const navContainer = document.createElement('div');
-    navContainer.className = 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8';
+  private updateAuthUI(): void {
+    if (!this.container) return;
 
-    const navContent = document.createElement('div');
-    navContent.className = 'flex justify-between h-16';
+    const loginLink = this.container.querySelector('#login-link');
+    const registerLink = this.container.querySelector('#register-link');
+    const logoutBtn = this.container.querySelector('#logout-btn');
+    const protectedLinks = this.container.querySelectorAll('.protected-link');
 
-    const navLinks = document.createElement('div');
-    navLinks.className = 'flex space-x-8 items-center';
-
-    const links = [
-      { path: '/', label: 'Home' },
-      { path: '/game', label: 'Game' },
-      { path: '/tournament', label: 'Tournament' },
-      { path: '/profile', label: 'Profile' },
-      { path: '/login', label: 'Login' },
-      { path: '/register', label: 'Register' }
-    ];
-
-    links.forEach(link => {
-      const anchor = document.createElement('a');
-      anchor.href = link.path;
-      anchor.textContent = link.label;
-      anchor.className = 'text-gray-700 hover:text-indigo-600 px-3 py-2 text-sm font-medium transition-colors';
-      anchor.dataset.path = link.path;
-      navLinks.appendChild(anchor);
-    });
-
-    navContent.appendChild(navLinks);
-    navContainer.appendChild(navContent);
-    nav.appendChild(navContainer);
-
-    return nav;
+    if (authService.isLoggedIn()) {
+      // Hide login/register, show logout and protected links
+      if (loginLink) loginLink.classList.add('hidden');
+      if (registerLink) registerLink.classList.add('hidden');
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
+      protectedLinks.forEach(link => link.classList.remove('hidden'));
+    } else {
+      // Show login/register, hide logout and protected links
+      if (loginLink) loginLink.classList.remove('hidden');
+      if (registerLink) registerLink.classList.remove('hidden');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
+      protectedLinks.forEach(link => link.classList.add('hidden'));
+    }
   }
 
   private attachEventListeners(): void {
-    this.container.addEventListener('click', (e: Event) => {
+    if (!this.container) return;
+
+    this.container.addEventListener('click', async (e: Event) => {
       const target = e.target as HTMLElement;
+      
+      // Handle logout
+      if (target.id === 'logout-btn') {
+        e.preventDefault();
+        authService.logout();
+        this.updateAuthUI();
+        await router.navigate('/login');
+        return;
+      }
+
+      // Handle navigation links
       if (target.tagName === 'A' && target.dataset.path) {
         e.preventDefault();
-        router.navigate(target.dataset.path);
+        await router.navigate(target.dataset.path);
       }
     });
   }
 
-  mount(parent: HTMLElement): void {
-    parent.appendChild(this.container);
+  async mount(parent: HTMLElement): Promise<void> {
+    if (!this.container) {
+      await this.render();
+    }
+    if (this.container) {
+      parent.appendChild(this.container);
+    }
   }
 
   unmount(): void {
-    this.container.remove();
+    if (this.container) {
+      this.container.remove();
+    }
+  }
+
+  // Call this method after login/logout to update the UI
+  refresh(): void {
+    this.updateAuthUI();
   }
 }

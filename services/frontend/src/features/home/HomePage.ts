@@ -1,42 +1,34 @@
 // Home page
 
 export class HomePage {
-  private container: HTMLElement;
+  private container: HTMLElement | null = null;
 
-  constructor() {
-    this.container = this.render();
+  async loadTemplate(): Promise<string> {
+    const response = await fetch('/src/templates/features/home/home.html');
+    const html = await response.text();
+    return html;
   }
 
-  private render(): HTMLElement {
+  private async render(): Promise<HTMLElement> {
     const page = document.createElement('div');
-    page.className = 'min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100';
-
-    const content = document.createElement('div');
-    content.className = 'text-center';
-
-    const title = document.createElement('h1');
-    title.className = 'text-6xl font-bold text-gray-800 mb-4';
-    title.textContent = 'Transcendence';
-
-    const subtitle = document.createElement('p');
-    subtitle.className = 'text-xl text-gray-600 mb-8';
-    subtitle.textContent = 'A modern Pong game';
-
-    const status = document.createElement('div');
-    status.className = 'inline-block px-6 py-3 bg-green-100 text-green-800 rounded-lg font-medium';
-    status.textContent = '✅ Frontend architecture ready!';
-
-    content.append(title, subtitle, status);
-    page.appendChild(content);
-
-    return page;
+    const html = await this.loadTemplate();
+    page.innerHTML = html;
+    this.container = page.firstElementChild as HTMLElement;
+    return this.container;
   }
 
-  mount(parent: HTMLElement): void {
-    parent.appendChild(this.container);
+  async mount(parent: HTMLElement): Promise<void> {
+    if (!this.container) {
+      await this.render();
+    }
+    if (this.container) {
+      parent.appendChild(this.container);
+    }
   }
 
   unmount(): void {
-    this.container.remove();
+    if (this.container) {
+      this.container.remove();
+    }
   }
 }

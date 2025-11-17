@@ -1,0 +1,30 @@
+export async function verify_password(email, password) {
+    const response = await fetch("http://users:3000/verify_password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+    });
+    if (!response.ok) {
+        return { valid: false, error: "Wrong password or email" };
+    }
+    const data = await response.json();
+    return {
+        valid: !!data.valid, // convert any value in bool value
+        error: data.error
+    };
+}
+export async function get_user_id(email) {
+    const response = await fetch("http://users:3000/userId", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+    });
+    if (!response.ok) {
+        console.error("User service error:", response.status);
+        return undefined;
+    }
+    // 2️⃣ Parser le JSON
+    const data = (await response.json());
+    // 3️⃣ Vérifier la présence de "id"
+    return data.id;
+}

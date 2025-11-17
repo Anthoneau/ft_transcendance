@@ -8,27 +8,36 @@ import { ProfilePage } from './features/profile/ProfilePage.js';
 import { GamePage } from './features/game/GamePage.js';
 import { TournamentPage } from './features/tournament/TournamentPage.js';
 
-// Mount navbar
-const app = document.getElementById('app');
-if (app) {
-  const navbar = new Navbar();
-  navbar.mount(app);
+// Initialize the app
+async function initApp() {
+  const app = document.getElementById('app');
+  if (app) {
+    const navbar = new Navbar();
+    await navbar.mount(app);
+    
+    // Store navbar instance for access from other components
+    const navElement = app.querySelector('nav');
+    if (navElement) {
+      (navElement as any).__navbarInstance = navbar;
+    }
+    
+    // Create page container
+    const pageContainer = document.createElement('div');
+    pageContainer.id = 'page-container';
+    app.appendChild(pageContainer);
+  }
 
-  // Create page container
-  const pageContainer = document.createElement('div');
-  pageContainer.id = 'page-container';
-  app.appendChild(pageContainer);
+  // Setup routes (second parameter: isProtected)
+  router.addRoute('/', HomePage, false);
+  router.addRoute('/login', LoginPage, false);
+  router.addRoute('/register', RegisterPage, false);
+  router.addRoute('/profile', ProfilePage, true);
+  router.addRoute('/game', GamePage, true);
+  router.addRoute('/tournament', TournamentPage, true);
+  
+  // Start the application
+  await router.start();
+  console.log('🚀 Transcendence started!');
 }
 
-// Setup routes
-router.addRoute('/', HomePage);
-router.addRoute('/login', LoginPage);
-router.addRoute('/register', RegisterPage);
-router.addRoute('/profile', ProfilePage);
-router.addRoute('/game', GamePage);
-router.addRoute('/tournament', TournamentPage);
-
-// Start the application
-router.start();
-
-console.log('🚀 Transcendence started!');
+initApp();

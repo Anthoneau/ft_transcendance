@@ -46,3 +46,9 @@ export async function getUserHashPassword(email: string | undefined) {
   
   return result?.password_hash;
 }
+export async function getUserId(email: string):Promise<number|undefined>{
+  const db = await openDb();
+  const result = await db.get("SELECT id FROM users WHERE email = ?", email);
+  
+  return result ? result.id : undefined;
+}

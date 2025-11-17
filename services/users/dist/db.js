@@ -8,6 +8,7 @@ exports.initDb = initDb;
 exports.addUser = addUser;
 exports.getUsers = getUsers;
 exports.getUserHashPassword = getUserHashPassword;
+exports.getUserId = getUserId;
 const sqlite3_1 = __importDefault(require("sqlite3"));
 const sqlite_1 = require("sqlite");
 async function openDb() {
@@ -44,4 +45,9 @@ async function getUserHashPassword(email) {
     const db = await openDb();
     const result = await db.get("SELECT password_hash FROM users WHERE email = ?", email);
     return result?.password_hash;
+}
+async function getUserId(email) {
+    const db = await openDb();
+    const result = await db.get("SELECT id FROM users WHERE email = ?", email);
+    return result ? result.id : undefined;
 }

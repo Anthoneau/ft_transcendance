@@ -1,6 +1,7 @@
 import Fastify, { FastifyInstance } from 'fastify'
 
 import { authentificateToken } from './authentificateToken.js'
+import { verify_password, get_user_id } from './utils.js'
 import Jwt from 'jsonwebtoken';
 import 'dotenv/config'
 import cookie from '@fastify/cookie'
@@ -17,75 +18,97 @@ const setupRoutes = () => {
   })
   server.post('/login', async (request, reply) => {
     interface LoginBody { email?: string; password?: string }
-    interface VerifyContent { valid?: string; error?: string }
     const { email, password } = request.body as LoginBody
     if (!email) return reply.code(400).send({ error: 'email required' })
     if (!password) return reply.code(400).send({ error: 'password required' })
 
     //verify password and email
-    //...
-    const response = await fetch('http://users:3000/verify_password', {
-      method: 'POST', // ✅ You must specify the method
-      headers: {
-        'Content-Type': 'application/json' // ✅ Tell the server you're sending JSON
-      },
-      body: JSON.stringify({ email, password }) // ✅ Send the data, stringified
-    });
-
-    //Check if the HTTP request itself was successful (e.g., 200 OK)
-    if (!response.ok) {
-      // This means the service returned a 403, 404, 500, etc.
-      return reply.code(403).send({ error: "Wrong password or email" });
+    const response = await verify_password(email, password)
+    if (!response.valid) {
+      return reply.code(403).send({ error: response.error || "Wrong password or email" });
     }
+    //get the id of the user for the payload
+    const id:number|undefined = await get_user_id(email);
+    if (typeof id === undefined )
+      return reply.code(500).send({error: "Issue while getting user id"});
 
-    //Correctly parse the JSON body from the response
-    const responseData = await response.json() as VerifyContent;
-
-    if (!responseData.valid) {
-      return reply.code(403).send({ error: responseData.error || "Wrong password or email" });
-    }
-
-    // Dummy user lookup
-    const userPayload = { sub: email }
-
+    // creating refresh and access jwt
+    const userPayload = { sub: id }
     const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
-    if (!accessTokenSecret) {
-      request.log.error('ACCESS_TOKEN_SECRET is not set in environment variables');
+    const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
+    if (!accessTokenSecret || !refreshTokenSecret) {
+      request.log.error('ACCESS_TOKEN_SECRET || REFRESH_TOKEN_SECRET  is not set in environment variables');
       return reply.code(500).send({ error: 'internal_error', message: 'Server misconfiguration' });
     }
     const accessToken = jwt.sign(userPayload, accessTokenSecret, {
       algorithm: 'HS256',
       expiresIn: '15m'
     })
+    const refreshToken = jwt.sign(userPayload, refreshTokenSecret, {
+      algorithm: 'HS256',
+      expiresIn: '7d'
+    })
 
     // Set HTTP-only cookie
-    reply.setCookie('access_token', accessToken, {
+    reply.setCookie('refresh_token', refreshToken, {
       httpOnly: true,
       secure: false,        // set to false only in local dev without HTTPS
       sameSite: 'lax',
       path: '/',
-      maxAge: 10 * 60      // x min
+      maxAge: 7 * 24 * 60 * 60 // 7 days
     })
-    return reply.send({ accessToken }) // optional (can remove if you don’t want JS access)
+    return reply.code(200).send({ 'access_token': accessToken }) // optional (can remove if you don’t want JS access)
   })
+
   server.post('/jwt_check', async (req, reply) => {
-    const token = (req.cookies as any).access_token;
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return reply.code(401).send({ error: "unauthorized", message: "No token provided" });
+  }
+
+  const token = authHeader.split(" ")[1]; // on récupère le token après "Bearer"
+  const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
+
+  if (!accessTokenSecret) {
+    req.log.error("ACCESS_TOKEN_SECRET is not set in environment variables");
+    return reply.code(500).send({ error: "internal_error", message: "Server misconfiguration" });
+  }
+
+  try {
+    const payload = jwt.verify(token, accessTokenSecret) as { sub: string };
+    return reply.code(200).send({ id: payload.sub });
+  } catch (err) {
+    return reply.code(403).send({ error: "forbidden", message: "Invalid token" });
+  }
+  })
+
+  server.post('/refresh', async (req, res) =>{
+    const refreshToken = (req.cookies as any)?.refresh_token;
+    const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
     const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
 
-    if (!accessTokenSecret) {
-      req.log.error('ACCESS_TOKEN_SECRET is not set in environment variables');
-      return reply.code(500).send({ error: 'internal_error', message: 'Server misconfiguration' });
+    if (!refreshTokenSecret || !accessTokenSecret) {
+      req.log.error("ACCESS_TOKEN_SECRET or REFRESH_TOKEN_SECRET is not set");
+      return res.code(500).send({ error: "internal_error", message: "Server misconfiguration" });
     }
 
-    if (!token) {
-      return reply.code(401).send({ error: 'unauthorized', message: 'No token provided' });
+    if (!refreshToken) {
+      return res.code(401).send({ error: "unauthorized", message: "No refresh token provided" });
     }
 
     try {
-      const user_email = jwt.verify(token, accessTokenSecret);
-      return reply.code(200).send({ email: user_email });
+      const payload = jwt.verify(refreshToken, refreshTokenSecret) as { sub: string };
+
+      // Créer un nouvel access token
+      const newAccessToken = jwt.sign({ sub: payload.sub }, accessTokenSecret, {
+        algorithm: "HS256",
+        expiresIn: "15m",
+      });
+
+      return res.code(200).send({ accessToken: newAccessToken });
     } catch (err) {
-      return reply.code(403).send({ error: 'forbidden', message: 'Invalid token' });
+      return res.code(403).send({ error: "forbidden", message: "Invalid refresh token" });
     }
   })
 }

@@ -1,38 +1,34 @@
 // Game page
 
 export class GamePage {
-  private container: HTMLElement;
+  private container: HTMLElement | null = null;
 
-  constructor() {
-    this.container = this.render();
+  async loadTemplate(): Promise<string> {
+    const response = await fetch('/src/templates/features/game/game.html');
+    const html = await response.text();
+    return html;
   }
 
-  private render(): HTMLElement {
+  private async render(): Promise<HTMLElement> {
     const page = document.createElement('div');
-    page.className = 'min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100';
-
-    const content = document.createElement('div');
-    content.className = 'text-center';
-
-    const title = document.createElement('h1');
-    title.className = 'text-4xl font-bold text-gray-800 mb-4';
-    title.textContent = 'Game';
-
-    const subtitle = document.createElement('p');
-    subtitle.className = 'text-lg text-gray-600';
-    subtitle.textContent = 'Pong game canvas will be integrated here';
-
-    content.append(title, subtitle);
-    page.appendChild(content);
-
-    return page;
+    const html = await this.loadTemplate();
+    page.innerHTML = html;
+    this.container = page.firstElementChild as HTMLElement;
+    return this.container;
   }
 
-  mount(parent: HTMLElement): void {
-    parent.appendChild(this.container);
+  async mount(parent: HTMLElement): Promise<void> {
+    if (!this.container) {
+      await this.render();
+    }
+    if (this.container) {
+      parent.appendChild(this.container);
+    }
   }
 
   unmount(): void {
-    this.container.remove();
+    if (this.container) {
+      this.container.remove();
+    }
   }
 }

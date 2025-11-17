@@ -1,5 +1,5 @@
 import Fastify, { FastifyInstance } from 'fastify'
-import { addUser, getUsers, getUserHashPassword } from './db.js'
+import { addUser, getUsers, getUserHashPassword, getUserId} from './db.js'
 import { hashPassword, verifyPassword } from './utils.js'
 import Jwt from 'jsonwebtoken';
 import 'dotenv/config'
@@ -13,6 +13,16 @@ const server: FastifyInstance = Fastify({
 
 // Main route
 const setupRoutes = () => {
+  server.get('/userId', async (req, res) =>{
+
+    const email = req.body?.email;
+    if (typeof email === undefined)
+      return res.code(400).send({ "error": "bad request" })
+    const id: number|undefined = await getUserId(email);
+    if (typeof id === undefined)
+      return res.code(400).send({ "error": "email not found" })
+    return res.code(200).send({ id: id })
+  })
   server.post('/verify_password', async (request, reply) => {
     interface RequestBody {
       email: string;

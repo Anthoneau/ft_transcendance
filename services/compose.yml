@@ -40,7 +40,7 @@ services:
     tty: true
     volumes:
         - ./auth:/usr/src/app/
-         - node_modules_users:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
+        - node_modules_auth:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
     env_file:
       - .env
     networks:
@@ -66,3 +66,4 @@ volumes:
   node_modules_frontend:
   node_modules_users:
   node_modules_game:
+  node_modules_auth:

@@ -16,6 +16,15 @@ const server = (0, fastify_1.default)({
 });
 // Main route
 const setupRoutes = () => {
+    server.get('/userId', async (req, res) => {
+        const email = req.body?.email;
+        if (typeof email === undefined)
+            return res.code(400).send({ "error": "bad request" });
+        const id = await (0, db_js_1.getUserId)(email);
+        if (typeof id === undefined)
+            return res.code(400).send({ "error": "email not found" });
+        return res.code(200).send({ id: id });
+    });
     server.post('/verify_password', async (request, reply) => {
         console.log("cheking password");
         const { email, password } = request.body;

@@ -1,14 +1,33 @@
-// Simple client-side router using History API
+import { authService } from './services/authService.js';
 class Router {
     constructor() {
         this.routes = new Map();
+        this.protectedRoutes = new Set();
         this.currentPage = null;
+        this.publicRoutes = ['/', '/login', '/register'];
     }
-    addRoute(path, Page) {
+    addRoute(path, Page, isProtected = false) {
         this.routes.set(path, Page);
+        if (isProtected) {
+            this.protectedRoutes.add(path);
+        }
     }
     async navigate(path) {
-        window.history.pushState({}, '', path);
+        // Check if route is protected and user is not authenticated
+        if (this.protectedRoutes.has(path)) {
+            const isAuth = await authService.checkAuth();
+            if (!isAuth) {
+                console.log('Access denied. Redirecting to login...');
+                path = '/login';
+                window.history.pushState({}, '', path);
+            }
+            else {
+                window.history.pushState({}, '', path);
+            }
+        }
+        else {
+            window.history.pushState({}, '', path);
+        }
         await this.render();
     }
     async render() {
@@ -17,6 +36,16 @@ class Router {
         if (!PageClass) {
             console.error('Route not found:', path);
             return;
+        }
+        // Check authentication for protected routes
+        if (this.protectedRoutes.has(path)) {
+            const isAuth = await authService.checkAuth();
+            if (!isAuth) {
+                console.log('Unauthorized access. Redirecting to login...');
+                window.history.replaceState({}, '', '/login');
+                await this.render();
+                return;
+            }
         }
         // Unmount current page
         if (this.currentPage?.unmount) {
@@ -30,13 +59,15 @@ class Router {
         }
         pageContainer.innerHTML = '';
         this.currentPage = new PageClass();
-        this.currentPage.mount(pageContainer);
+        await this.currentPage.mount(pageContainer);
     }
-    start() {
+    async start() {
+        // Check auth status on app start
+        await authService.checkAuth();
         // Handle back/forward navigation
         window.addEventListener('popstate', () => this.render());
         // Initial render
-        this.render();
+        await this.render();
     }
 }
 export const router = new Router();
