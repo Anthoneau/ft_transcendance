@@ -14,7 +14,9 @@ const server: FastifyInstance = Fastify({
 // Main route
 const setupRoutes = () => {
   server.post('/login', async (request, reply) => {
+
     interface LoginBody { email?: string; password?: string }
+
     const { email, password } = request.body as LoginBody
     if (!email) return reply.code(400).send({ error: 'email required' })
     if (!password) return reply.code(400).send({ error: 'password required' })
@@ -24,6 +26,7 @@ const setupRoutes = () => {
     if (!response.valid) {
       return reply.code(403).send({ error: response.error || "Wrong password or email" });
     }
+
     //get the id of the user for the payload
     const data:{id?: number, token_version?: number, error?: string}|undefined = await get_user_idAndTokenVersion(email);
     if (!data)
@@ -37,10 +40,12 @@ const setupRoutes = () => {
       request.log.error('ACCESS_TOKEN_SECRET || REFRESH_TOKEN_SECRET  is not set in environment variables');
       return reply.code(500).send({ error: 'internal_error', message: 'Server misconfiguration' });
     }
+
     const accessToken = jwt.sign({ sub: data.id }, accessTokenSecret, {
       algorithm: 'HS256',
       expiresIn: '1m'
     })
+    
     const refreshToken = jwt.sign(userPayload, refreshTokenSecret, {
       algorithm: 'HS256',
       expiresIn: '7d'
@@ -111,6 +116,7 @@ const setupRoutes = () => {
       return res.code(403).send({ error: "forbidden", message: "Invalid refresh token" });
     }
   })
+
   server.post('/logout', async (req, reply) => {
     const refreshToken = (req.cookies as any)?.refresh_token;
     const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
