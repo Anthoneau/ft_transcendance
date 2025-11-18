@@ -1,4 +1,6 @@
 import { sendLoginData } from './login.js';
+import { sendRegisterData } from './subscribe.js';
+import { checktoken } from './token.js';
 class Router {
     constructor() {
         this.currentRoute = 'home';
@@ -21,13 +23,18 @@ class Router {
             }
         }
     }
-    navigate(route) {
+    async navigate(route) {
         this.currentRoute = route;
         window.history.pushState({ route }, '', `/${route}`);
         this.handleRoute();
     }
     async handleRoute() {
-        const route = window.location.pathname.slice(1) || 'home';
+        var route = window.location.pathname.slice(1) || 'home';
+        //check the validity of the jwt 
+        if (route !== "login" && (await checktoken() == false)) {
+            console.warn("User not logged → redirecting to login");
+            route = "login";
+        }
         this.currentRoute = route;
         await this.loadTemplate(route);
     }
@@ -52,7 +59,7 @@ class Router {
     attachEventListeners() {
         const loginForm = document.getElementById('loginForm');
         if (loginForm) {
-            loginForm.addEventListener('submit', (e) => {
+            loginForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const formData = new FormData(loginForm);
                 const data = {
@@ -61,15 +68,26 @@ class Router {
                 };
                 console.log('Login data', formData);
                 console.log('Login data', data);
-                sendLoginData(data);
+                await sendLoginData(data);
                 this.navigate('game');
             });
         }
         const subscribeForm = document.getElementById('subscribeForm');
         if (subscribeForm) {
-            subscribeForm.addEventListener('submit', (e) => {
+            subscribeForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                console.log('Subscribe form submitted');
+                const formData = new FormData(subscribeForm);
+                const data = {
+                    username: formData.get('username'),
+                    email: formData.get('email'),
+                    password: formData.get('password'),
+                    confirmPassword: formData.get('confirmPassword')
+                };
+                if (data.password != data.confirmPassword)
+                    return console.log('password not corresponding');
+                console.log('Subscribe data', data);
+                await sendRegisterData(data);
+                // TODO: Add sendSubscribeData function similar to sendLoginData
                 this.navigate('login');
             });
         }

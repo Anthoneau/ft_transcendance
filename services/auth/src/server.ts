@@ -42,7 +42,7 @@ const setupRoutes = () => {
     }
     const accessToken = jwt.sign(userPayload, accessTokenSecret, {
       algorithm: 'HS256',
-      expiresIn: '15m'
+      expiresIn: '1m'
     })
     const refreshToken = jwt.sign(userPayload, refreshTokenSecret, {
       algorithm: 'HS256',

@@ -15,7 +15,9 @@ export async function sendLoginData(data: loginData) {
     });
 
     if (!response.ok) {
-      throw new Error(`Erreur serveur: ${response.status}`);
+      const res = response.json()
+      console.log(res);
+      throw new Error(`Erreur serveur: ${response.status} ${response.body}`);
     }
 
     const result = await response.json();
