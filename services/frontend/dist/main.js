@@ -1,6 +1,7 @@
 import { sendLoginData } from './login.js';
 import { sendRegisterData } from './subscribe.js';
 import { checktoken } from './token.js';
+import { logout } from './logout.js';
 class Router {
     constructor() {
         this.currentRoute = 'home';
@@ -31,7 +32,7 @@ class Router {
     async handleRoute() {
         var route = window.location.pathname.slice(1) || 'home';
         //check the validity of the jwt 
-        if (route !== "login" && (await checktoken() == false)) {
+        if ((route !== "login" && route !== "subscribe") && (await checktoken() == false)) {
             console.warn("User not logged → redirecting to login");
             route = "login";
         }
@@ -89,6 +90,13 @@ class Router {
                 await sendRegisterData(data);
                 // TODO: Add sendSubscribeData function similar to sendLoginData
                 this.navigate('login');
+            });
+        }
+        const logoutButton = document.getElementById('logout');
+        if (logoutButton) {
+            logoutButton.addEventListener('click', async (e) => {
+                await logout();
+                this.navigate('home');
             });
         }
     }

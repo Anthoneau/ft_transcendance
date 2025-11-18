@@ -1,5 +1,5 @@
 import Fastify, { FastifyInstance } from 'fastify'
-import { addUser, getUsers, getUserHashPassword, getUserId} from './db.js'
+import { addUser, getUsers, getUserHashPassword, getUserIdAndToken, getUserTokenVersion, ModifyUserTokenVersion} from './db.js'
 import { hashPassword, verifyPassword } from './utils.js'
 import Jwt from 'jsonwebtoken';
 import 'dotenv/config'
@@ -13,16 +13,30 @@ const server: FastifyInstance = Fastify({
 
 // Main route
 const setupRoutes = () => {
-  server.get('/userId', async (req, res) =>{
+  server.post('/userTokenVersion', async (req, res) =>{
+    const id = req.body?.id;
+    if (!id) return res.code(400).send({'error': 'no id in the request'});
+    const version = getUserTokenVersion(id);
+    res.code(200).send({token_version: version})
+  })
+  
+  server.post('/modifyUserTokenVersion', async (req, res) =>{
+    const id = req.body?.id;
+    if (!id) return res.code(400).send({'error': 'no id in the request'});
+    ModifyUserTokenVersion(id);
+    res.code(200).send({token_version: version})
+  })
 
+  server.post('/userIdAndTokenVersion', async (req, res) =>{
     const email = req.body?.email;
     if (typeof email === undefined)
       return res.code(400).send({ "error": "bad request" })
-    const id: number|undefined = await getUserId(email);
-    if (typeof id === undefined)
+    const data: [number, number]|undefined = await getUserIdAndToken(email);
+    if (typeof data === undefined)
       return res.code(400).send({ "error": "email not found" })
-    return res.code(200).send({ id: id })
+    return res.code(200).send({ id: data[0], token_version: data[1] });
   })
+
   server.post('/verify_password', async (request, reply) => {
     interface RequestBody {
       email: string;
@@ -38,6 +52,7 @@ const setupRoutes = () => {
       return reply.code(401).send({ "valid": false, "error": "Invalid password" })
 
   })
+
   server.post('/register', async (request, reply) => {
     interface RegisterBody {
       username?: string;

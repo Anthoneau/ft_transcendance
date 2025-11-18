@@ -16,14 +16,28 @@ const server = (0, fastify_1.default)({
 });
 // Main route
 const setupRoutes = () => {
-    server.get('/userId', async (req, res) => {
+    server.post('/userTokenVersion', async (req, res) => {
+        const id = req.body?.id;
+        if (!id)
+            return res.code(400).send({ 'error': 'no id in the request' });
+        const version = (0, db_js_1.getUserTokenVersion)(id);
+        res.code(200).send({ token_version: version });
+    });
+    server.post('/modifyUserTokenVersion', async (req, res) => {
+        const id = req.body?.id;
+        if (!id)
+            return res.code(400).send({ 'error': 'no id in the request' });
+        (0, db_js_1.ModifyUserTokenVersion)(id);
+        res.code(200).send({ token_version: version });
+    });
+    server.post('/userIdAndTokenVersion', async (req, res) => {
         const email = req.body?.email;
         if (typeof email === undefined)
             return res.code(400).send({ "error": "bad request" });
-        const id = await (0, db_js_1.getUserId)(email);
-        if (typeof id === undefined)
+        const data = await (0, db_js_1.getUserIdAndToken)(email);
+        if (typeof data === undefined)
             return res.code(400).send({ "error": "email not found" });
-        return res.code(200).send({ id: id });
+        return res.code(200).send({ id: data[0], token_version: data[1] });
     });
     server.post('/verify_password', async (request, reply) => {
         console.log("cheking password");

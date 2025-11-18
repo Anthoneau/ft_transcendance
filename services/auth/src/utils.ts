@@ -18,24 +18,44 @@ export async function verify_password(email: string, password: string) {
     error: data.error
   };
 }
-export async function get_user_id(email: string): Promise<number|undefined>{
-  interface UserIdResponse {
+interface UserIdTokenResponse {
     id?: number;
+    token_version?: number,
     error?: string;
-  }
-  const response = await fetch("http://users:3000/userId", {
+}
+
+export async function get_user_idAndTokenVersion(email: string): Promise<UserIdTokenResponse|undefined>{
+  console.log("ry to fetch userid and token version")
+  const response = await fetch("http://users:3000/userIdAndTokenVersion", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email }),
   });
+
   if (!response.ok) {
     console.error("User service error:", response.status);
     return undefined;
   }
 
   // 2️⃣ Parser le JSON
-  const data = (await response.json()) as UserIdResponse;
+  const data = (await response.json()) as UserIdTokenResponse;
 
-  // 3️⃣ Vérifier la présence de "id"
-  return data.id;
+  return data;
+}
+export async function get_token_version(id: number){
+   const response = await fetch("http://users:3000/userTokenVersion", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: id }),
+  });
+
+  if (!response.ok) {
+    console.error("User service error:", response.status);
+    return undefined;
+  }
+
+  // 2️⃣ Parser le JSON
+  const data = (await response.json()) as UserIdTokenResponse;
+
+  return data.token_version;
 }

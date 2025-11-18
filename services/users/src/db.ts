@@ -17,6 +17,7 @@ export async function initDb() {
       username TEXT NOT NULL UNIQUE,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
+      token_version INTEGER DEFAULT 1,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
@@ -40,15 +41,35 @@ export async function getUsers() {
   
   return users;
 }
+
 export async function getUserHashPassword(email: string | undefined) {
   const db = await openDb();
   const result = await db.get("SELECT password_hash FROM users WHERE email = ?", email);
-  
+  await db.close();
   return result?.password_hash;
 }
-export async function getUserId(email: string):Promise<number|undefined>{
+export async function getUserTokenVersion(id: number){
   const db = await openDb();
-  const result = await db.get("SELECT id FROM users WHERE email = ?", email);
+  const result = await db.get("SELECT  token_version FROM users WHERE id = ?", id);
+
+  await db.close();
+  return result ? result.token_version : undefined;
+}
+export async function getUserIdAndToken(email: string):Promise<[number, number]|undefined>{
+  const db = await openDb();
+  const result = await db.get("SELECT id, token_version FROM users WHERE email = ?", email);
+
+  await db.close();
+  return result ? [result.id, result.token_version] : undefined;
   
-  return result ? result.id : undefined;
+}
+
+export async function ModifyUserTokenVersion(id: number){
+  const db = await openDb();
+   await db.run(
+        "UPDATE users SET token_version = token_version + 1 WHERE id = ?",
+        id
+    );
+    console.log("token version modified")
+  await db.close();
 }

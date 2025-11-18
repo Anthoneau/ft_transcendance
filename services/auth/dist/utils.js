@@ -13,8 +13,9 @@ export async function verify_password(email, password) {
         error: data.error
     };
 }
-export async function get_user_id(email) {
-    const response = await fetch("http://users:3000/userId", {
+export async function get_user_idAndTokenVersion(email) {
+    console.log("ry to fetch userid and token version");
+    const response = await fetch("http://users:3000/userIdAndTokenVersion", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
@@ -25,6 +26,19 @@ export async function get_user_id(email) {
     }
     // 2️⃣ Parser le JSON
     const data = (await response.json());
-    // 3️⃣ Vérifier la présence de "id"
-    return data.id;
+    return data;
+}
+export async function get_token_version(id) {
+    const response = await fetch("http://users:3000/userTokenVersion", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: id }),
+    });
+    if (!response.ok) {
+        console.error("User service error:", response.status);
+        return undefined;
+    }
+    // 2️⃣ Parser le JSON
+    const data = (await response.json());
+    return data.token_version;
 }
