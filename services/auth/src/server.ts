@@ -34,12 +34,15 @@ const setupRoutes = () => {
     // if (error){
     //   return reply.code(500).send({ error: 'create jwts failed' })
     // }
-    // const id = (await get_user_idAndTokenVersion(email))?.id;
-    // if (!id) return reply.code(500).send({ error: 'can\'t reach user id' })
-    // const twoFa = await get_two_fa(id);
-    // if (!twoFa) return reply.code(500).send({ error: 'can\'t reach user twoFa' })
-    // console.log(twoFa);
-   return reply.code(200).send({ message: "okkkkk"})
+    const id = (await get_user_idAndTokenVersion(email))?.id;
+    if (!id) return reply.code(500).send({ error: 'can\'t reach user id' })
+    const twoFa = await get_two_fa(id);
+    if (!twoFa) return reply.code(500).send({ error: 'can\'t reach user twoFa' })
+    if (twoFa == 1){
+        //send email et stack the secret key in the db
+        return reply.code(200).send({ message: "2FA ready to be accept"})
+    }
+   
 
 
 
