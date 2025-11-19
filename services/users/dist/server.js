@@ -24,6 +24,14 @@ const setupRoutes = () => {
         // console.log(version);
         res.code(200).send({ message: "token version found", token_version: version });
     });
+    server.post('/userTwoFa', async (req, res) => {
+        const id = req.body?.id;
+        if (!id)
+            return res.code(400).send({ error: 'no id in the request' });
+        const fa = await (0, db_js_1.getUserTwoFa)(id);
+        // console.log(version);
+        res.code(200).send({ message: "two fa status found", twoFa: fa });
+    });
     server.post('/modifyUserTokenVersion', async (req, res) => {
         const id = req.body?.id;
         if (!id)

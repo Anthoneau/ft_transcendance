@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import { verify_password, get_user_idAndTokenVersion, get_token_version } from './utils.js';
+import { verify_password, get_token_version } from './utils.js';
 import Jwt from 'jsonwebtoken';
 import 'dotenv/config';
 import cookie from '@fastify/cookie';
@@ -20,35 +20,26 @@ const setupRoutes = () => {
         if (!response.valid) {
             return reply.code(403).send({ error: response.error || "Wrong password or email" });
         }
-        //get the id of the user for the payload
-        const data = await get_user_idAndTokenVersion(email);
-        if (!data)
-            return reply.code(500).send({ error: "Issue while getting user id" });
-        // creating refresh and access jwt
-        const userPayload = { sub: data.id, version: data.token_version };
-        const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
-        const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
-        if (!accessTokenSecret || !refreshTokenSecret) {
-            request.log.error('ACCESS_TOKEN_SECRET || REFRESH_TOKEN_SECRET  is not set in environment variables');
-            return reply.code(500).send({ error: 'internal error' });
-        }
-        const accessToken = jwt.sign({ sub: data.id }, accessTokenSecret, {
-            algorithm: 'HS256',
-            expiresIn: '1m'
-        });
-        const refreshToken = jwt.sign(userPayload, refreshTokenSecret, {
-            algorithm: 'HS256',
-            expiresIn: '7d'
-        });
-        // Set HTTP-only cookie
-        reply.setCookie('refresh_token', refreshToken, {
-            httpOnly: true,
-            secure: false, // set to false only in local dev without HTTPS
-            sameSite: 'lax',
-            path: '/',
-            maxAge: 7 * 24 * 60 * 60 // 7 days
-        });
-        return reply.code(200).send({ 'access_token': accessToken }); // optional (can remove if you don’t want JS access)
+        // const {refreshToken, accessToken, error} = await createTokens(email);
+        // if (error){
+        //   return reply.code(500).send({ error: 'create jwts failed' })
+        // }
+        // const id = (await get_user_idAndTokenVersion(email))?.id;
+        // if (!id) return reply.code(500).send({ error: 'can\'t reach user id' })
+        // const twoFa = await get_two_fa(id);
+        // if (!twoFa) return reply.code(500).send({ error: 'can\'t reach user twoFa' })
+        // console.log(twoFa);
+        return reply.code(200).send({ message: "okkkkk" });
+        // // Set HTTP-only cookie
+        // reply.setCookie('refresh_token', refreshToken, {
+        //   httpOnly: true,
+        //   secure: false,        // set to false only in local dev without HTTPS
+        //   sameSite: 'lax',
+        //   path: '/',
+        //   maxAge: 7 * 24 * 60 * 60 // 7 days
+        // })
+        // console.log("send tokens")
+        // return reply.code(200).send({ 'access_token': accessToken, message: "access token"})
     });
     server.post('/jwt_check', async (req, reply) => {
         const authHeader = req.headers.authorization;

@@ -18,6 +18,7 @@ export async function initDb() {
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
       token_version INTEGER DEFAULT 1,
+      twoFa INTEGER DEFAULT 1,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
@@ -54,6 +55,13 @@ export async function getUserTokenVersion(id: number){
 
   await db.close();
   return result ? result.token_version : undefined;
+}
+export async function getUserTwoFa(id: number){
+  const db = await openDb();
+  const result = await db.get("SELECT  twoFa FROM users WHERE id = ?", id);
+
+  await db.close();
+  return result ? result.twoFa : undefined;
 }
 export async function getUserIdAndToken(email: string):Promise<[number, number]|undefined>{
   const db = await openDb();

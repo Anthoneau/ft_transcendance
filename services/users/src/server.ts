@@ -1,5 +1,10 @@
 import Fastify, { FastifyInstance } from 'fastify'
-import { addUser, getUsers, getUserHashPassword, getUserIdAndToken, getUserTokenVersion, ModifyUserTokenVersion} from './db.js'
+import { addUser, getUsers,
+  getUserHashPassword,
+  getUserIdAndToken,
+  getUserTokenVersion,
+  ModifyUserTokenVersion,
+  getUserTwoFa} from './db.js'
 import { hashPassword, verifyPassword } from './utils.js'
 import Jwt from 'jsonwebtoken';
 import 'dotenv/config'
@@ -19,6 +24,13 @@ const setupRoutes = () => {
     const version = await getUserTokenVersion(id);
     // console.log(version);
     res.code(200).send({message: "token version found", token_version: version})
+  })
+  server.post('/userTwoFa', async (req, res) =>{
+    const id = req.body?.id;
+    if (!id) return res.code(400).send({error: 'no id in the request'});
+    const fa = await getUserTwoFa(id);
+    // console.log(version);
+    res.code(200).send({message: "two fa status found", twoFa: fa})
   })
   
   server.post('/modifyUserTokenVersion', async (req, res) =>{
