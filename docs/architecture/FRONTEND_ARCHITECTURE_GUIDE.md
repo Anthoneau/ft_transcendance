@@ -1,6 +1,6 @@
-# Frontend Architecture - Guide Minimal
+# Frontend Architecture Guide
 
-**Principe:** Keep it simple - Ajouter de la complexité uniquement quand nécessaire
+**Principle:** HTML-first with reusable components (Web Components)
 
 ---
 
@@ -8,114 +8,132 @@
 
 ```
 src/
-├── main.ts             # Point d'entrée
-├── router.ts           # Router (History API)
-├── components/         # Composants réutilisables (Button, Input, etc.)
-├── utils/              # Fonctions utilitaires
-└── features/           # Features métier
-    ├── home/
-    ├── auth/
-    │   ├── LoginPage.ts
-    │   └── auth.ts     # Logic (fonctions simples)
-    ├── game/
-    ├── tournament/
-    └── profile/
+├── templates/           # HTML pages (structure + Tailwind)
+│   ├── home.html
+│   ├── login.html
+│   └── game.html
+├── components/          # Reusable components (Web Components)
+│   ├── AppButton.ts
+│   ├── AppInput.ts
+│   └── AppCard.ts
+├── services/            # API calls (optional, create when needed)
+│   ├── auth.ts
+│   └── token.ts
+├── lib/
+│   └── router.ts        # SPA Router (History API)
+└── main.ts              # Entry point
 ```
 
-**Règle:** Une feature = un dossier. Pas de sous-dossiers complexes au début.
+**Rule:** HTML for structure, TypeScript for logic
 
 ---
 
-## Patterns
+## 1. Pages (HTML Templates)
 
-### Component
+Pages are `.html` files with Tailwind CSS, loaded dynamically by the router via `fetch()`.
+
+**Benefits:**
+- Pure HTML = native syntax highlighting
+- Tailwind classes = fast styling
+- Reusable components via Web Components
+- Clear separation structure/logic
+
+---
+
+## 2. Web Components
+
+Use **native Custom Elements** to create reusable components.
+
+**Pattern:**
 ```typescript
-export class Button {
-  private element: HTMLButtonElement;
+class AppButton extends HTMLElement {
+  connectedCallback() {
+    // Get attributes
+    const text = this.getAttribute('text') || 'Button';
 
-  constructor(private props: { text: string; onClick?: () => void }) {
-    this.element = this.render();
-    this.attachEvents();
+    // Inject HTML
+    this.innerHTML = `<button class="...">${text}</button>`;
+  }
+}
+
+customElements.define('app-button', AppButton);
+```
+
+**Usage in templates:**
+```html
+<app-button text="Sign In" variant="primary"></app-button>
+```
+
+---
+
+## 3. Router (SPA Navigation)
+
+The router loads HTML templates and handles navigation.
+
+**Features:**
+- Fetch templates from `/src/templates/{route}.html`
+- Inject into `#app` with `innerHTML`
+- Navigation via `data-navigate` attribute
+- History API support (back/forward)
+- Route protection (optional)
+
+**Navigation:**
+```html
+<a data-navigate="/profile">Go to Profile</a>
+```
+
+**Performance tip:** Add template caching to avoid repeated fetches:
+```typescript
+private templateCache = new Map<string, string>();
+
+private async loadTemplate(route: string): Promise<void> {
+  let html = this.templateCache.get(route);
+
+  if (!html) {
+    const response = await fetch(`/src/templates/${route}.html`);
+    html = await response.text();
+    this.templateCache.set(route, html);
   }
 
-  private render(): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.textContent = this.props.text;
-    button.className = 'px-4 py-2 bg-blue-500 text-white rounded-lg';
-    return button;
-  }
-
-  private attachEvents(): void {
-    if (this.props.onClick) {
-      this.element.addEventListener('click', this.props.onClick);
-    }
-  }
-
-  mount(parent: HTMLElement): void {
-    parent.appendChild(this.element);
-  }
-
-  unmount(): void {
-    this.element.remove();
-  }
+  this.appElement.innerHTML = html;
 }
 ```
 
-### Page
+---
+
+## 4. Services (API Calls) - Optional
+
+Create services only when:
+- Reusing the same API call in multiple places
+- Logic exceeds 10 lines
+- Centralizing auth/token management
+
+Otherwise, keep API calls directly in event handlers.
+
+**Pattern:**
 ```typescript
-export class LoginPage {
-  private container: HTMLElement;
-
-  constructor() {
-    this.container = this.render();
-  }
-
-  private render(): HTMLElement {
-    const page = document.createElement('div');
-    page.className = 'min-h-screen flex items-center justify-center';
-    // ... build UI
-    return page;
-  }
-
-  mount(parent: HTMLElement): void {
-    parent.appendChild(this.container);
-  }
-
-  unmount(): void {
-    this.container.remove();
-  }
-}
+// services/auth.ts
+export async function login(email: string, password: string): Promise<boolean>
+export async function logout(): Promise<void>
+export function isAuthenticated(): boolean
 ```
 
----
-
-## Tailwind
-
-- **Utility-first:** Classes directement dans les composants
-- **Pas de CSS custom** sauf si vraiment nécessaire
-- Helper pour combiner des classes:
-
-```typescript
-// utils/cn.ts
-export function cn(...classes: (string | false | null | undefined)[]): string {
-  return classes.filter(Boolean).join(' ');
-}
-
-// Usage:
-const classes = cn(
-  'px-4 py-2 rounded-lg',
-  isPrimary && 'bg-blue-500',
-  isDisabled && 'opacity-50'
-);
-```
+**Rule:** Create a service only when you're copy-pasting API code.
 
 ---
 
-## Points clés
+## 5. Workflow
 
-- **Feature-based:** Chaque fonctionnalité dans son dossier
-- **Classes:** Pour composants et pages
-- **Fonctions:** Pour la logique métier simple
-- **Évolution:** Ajouter stores/services plus tard si besoin
+### Create a new page
 
----
+1. Create `src/templates/page-name.html` with Tailwind CSS
+2. Router automatically detects `/page-name` → `page-name.html`
+3. Add navigation with `data-navigate="/page-name"`
+
+### Create a new component
+
+1. Create `src/components/AppName.ts` (Web Component)
+2. Import in `main.ts`: `import './components/AppName'`
+3. Use in templates: `<app-name attribute="value"></app-name>`
+
+**Rule:** Only add complexity when truly necessary.
