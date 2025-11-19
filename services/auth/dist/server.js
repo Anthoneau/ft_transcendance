@@ -85,7 +85,7 @@ const setupRoutes = () => {
             //get the version
             const version = await get_token_version(payload.sub);
             if (!version || version !== payload.version)
-                return res.code(403).send({ error: "forbidden", message: "Invalid verion token" });
+                return res.code(403).send({ error: "forbidden", message: payload.version.toString() + version?.toString() });
             // Créer un nouvel access token
             const newAccessToken = jwt.sign({ sub: payload.sub }, accessTokenSecret, {
                 algorithm: "HS256",

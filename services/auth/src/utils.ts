@@ -22,6 +22,7 @@ interface UserIdTokenResponse {
     id?: number;
     token_version?: number,
     error?: string;
+    message?: string;
 }
 
 export async function get_user_idAndTokenVersion(email: string): Promise<UserIdTokenResponse|undefined>{
@@ -56,6 +57,7 @@ export async function get_token_version(id: number){
 
   // 2️⃣ Parser le JSON
   const data = (await response.json()) as UserIdTokenResponse;
+  console.log(data?.message + " " + data.token_version);
 
   return data.token_version;
 }

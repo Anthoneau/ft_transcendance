@@ -16,7 +16,8 @@ const setupRoutes = () => {
   server.post('/userTokenVersion', async (req, res) =>{
     const id = req.body?.id;
     if (!id) return res.code(400).send({error: 'no id in the request'});
-    const version = getUserTokenVersion(id);
+    const version = await getUserTokenVersion(id);
+    // console.log(version);
     res.code(200).send({message: "token version found", token_version: version})
   })
   

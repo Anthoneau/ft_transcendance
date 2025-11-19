@@ -40,5 +40,6 @@ export async function get_token_version(id) {
     }
     // 2️⃣ Parser le JSON
     const data = (await response.json());
+    console.log(data?.message + " " + data.token_version);
     return data.token_version;
 }
