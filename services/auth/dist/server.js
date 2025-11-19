@@ -30,7 +30,7 @@ const setupRoutes = () => {
         const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
         if (!accessTokenSecret || !refreshTokenSecret) {
             request.log.error('ACCESS_TOKEN_SECRET || REFRESH_TOKEN_SECRET  is not set in environment variables');
-            return reply.code(500).send({ error: 'internal_error', message: 'Server misconfiguration' });
+            return reply.code(500).send({ error: 'internal error' });
         }
         const accessToken = jwt.sign({ sub: data.id }, accessTokenSecret, {
             algorithm: 'HS256',
@@ -53,20 +53,20 @@ const setupRoutes = () => {
     server.post('/jwt_check', async (req, reply) => {
         const authHeader = req.headers.authorization;
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            return reply.code(401).send({ error: "unauthorized", message: "No token provided" });
+            return reply.code(401).send({ error: "unauthorized, no token provided" });
         }
         const token = authHeader.split(" ")[1]; // on récupère le token après "Bearer"
         const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
         if (!accessTokenSecret) {
             req.log.error("ACCESS_TOKEN_SECRET is not set in environment variables");
-            return reply.code(500).send({ error: "internal_error", message: "Server misconfiguration" });
+            return reply.code(500).send({ error: "internal error" });
         }
         try {
             const payload = jwt.verify(token, accessTokenSecret);
             return reply.code(200).send({ id: payload.sub, version: payload.version });
         }
         catch (err) {
-            return reply.code(403).send({ error: "forbidden", message: "Invalid token" });
+            return reply.code(403).send({ error: "forbidden" });
         }
     });
     server.post('/refresh', async (req, res) => {

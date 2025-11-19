@@ -69,8 +69,16 @@ class Router {
                 };
                 console.log('Login data', formData);
                 console.log('Login data', data);
-                await sendLoginData(data);
-                this.navigate('game');
+                const loginMessage = await sendLoginData(data);
+                const login_message = document.getElementById("login_message");
+                if (loginMessage?.error) {
+                    console.log("show error");
+                    login_message.textContent = loginMessage.error;
+                    login_message.classList.remove("hidden");
+                }
+                else {
+                    this.navigate('game');
+                }
             });
         }
         const subscribeForm = document.getElementById('subscribeForm');
@@ -84,12 +92,17 @@ class Router {
                     password: formData.get('password'),
                     confirmPassword: formData.get('confirmPassword')
                 };
-                if (data.password != data.confirmPassword)
-                    return console.log('password not corresponding');
                 console.log('Subscribe data', data);
-                await sendRegisterData(data);
-                // TODO: Add sendSubscribeData function similar to sendLoginData
-                this.navigate('login');
+                const subscribeMessage = await sendRegisterData(data);
+                const subscribe_message = document.getElementById("subscribe_message");
+                if (subscribeMessage?.error) {
+                    console.log("show error");
+                    subscribe_message.textContent = subscribeMessage.error;
+                    subscribe_message.classList.remove("hidden");
+                }
+                else {
+                    this.navigate('login');
+                }
             });
         }
         const logoutButton = document.getElementById('logout');

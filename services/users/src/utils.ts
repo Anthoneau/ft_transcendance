@@ -18,12 +18,9 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-    if (!password || !hash) {
-        // Handle cases where input or stored hash is missing
+    if (!password || !hash)
         return false;
-    }
     try {
-        // bcrypt.compare safely extracts the salt from the hash and performs the check
         const match: boolean = await bcrypt.compare(password, hash);
         return match;
     } catch (error) {
@@ -32,6 +29,3 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
         return false;
     }
 }
-
-// Example usage:
-// hashPasswordBcrypt('myStrongPassword123').then(hashed => console.log(hashed));

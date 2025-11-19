@@ -53,12 +53,9 @@ async function hashPassword(password) {
     }
 }
 async function verifyPassword(password, hash) {
-    if (!password || !hash) {
-        // Handle cases where input or stored hash is missing
+    if (!password || !hash)
         return false;
-    }
     try {
-        // bcrypt.compare safely extracts the salt from the hash and performs the check
         const match = await bcrypt.compare(password, hash);
         return match;
     }
@@ -68,5 +65,3 @@ async function verifyPassword(password, hash) {
         return false;
     }
 }
-// Example usage:
-// hashPasswordBcrypt('myStrongPassword123').then(hashed => console.log(hashed));

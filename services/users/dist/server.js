@@ -19,35 +19,36 @@ const setupRoutes = () => {
     server.post('/userTokenVersion', async (req, res) => {
         const id = req.body?.id;
         if (!id)
-            return res.code(400).send({ 'error': 'no id in the request' });
+            return res.code(400).send({ error: 'no id in the request' });
         const version = (0, db_js_1.getUserTokenVersion)(id);
-        res.code(200).send({ token_version: version });
+        res.code(200).send({ message: "token version found", token_version: version });
     });
     server.post('/modifyUserTokenVersion', async (req, res) => {
         const id = req.body?.id;
         if (!id)
-            return res.code(400).send({ 'error': 'no id in the request' });
+            return res.code(400).send({ error: 'no id in the request' });
         (0, db_js_1.ModifyUserTokenVersion)(id);
-        res.code(200).send({ token_version: version });
+        const version = (0, db_js_1.getUserTokenVersion)(id);
+        res.code(200).send({ message: "token version updated", token_version: version });
     });
     server.post('/userIdAndTokenVersion', async (req, res) => {
         const email = req.body?.email;
         if (typeof email === undefined)
-            return res.code(400).send({ "error": "bad request" });
+            return res.code(400).send({ error: "bad request" });
         const data = await (0, db_js_1.getUserIdAndToken)(email);
         if (typeof data === undefined)
-            return res.code(400).send({ "error": "email not found" });
-        return res.code(200).send({ id: data[0], token_version: data[1] });
+            return res.code(400).send({ error: "email not found" });
+        return res.code(200).send({ message: "tokenversion and id founded", id: data[0], token_version: data[1] });
     });
     server.post('/verify_password', async (request, reply) => {
         console.log("cheking password");
         const { email, password } = request.body;
         const userPasswordHash = await (0, db_js_1.getUserHashPassword)(email);
         if (await (0, utils_js_1.verifyPassword)(password, userPasswordHash)) {
-            return reply.code(200).send({ "valid": true });
+            return reply.code(200).send({ message: "the password is valid", valid: true });
         }
         else
-            return reply.code(401).send({ "valid": false, "error": "Invalid password" });
+            return reply.code(401).send({ valid: false, error: "Invalid password" });
     });
     server.post('/register', async (request, reply) => {
         const { username, email, password } = request.body; // pick specific fields
@@ -60,24 +61,23 @@ const setupRoutes = () => {
         try {
             const hash_password = await (0, utils_js_1.hashPassword)(password);
             await (0, db_js_1.addUser)(username, email, hash_password); // await the Promise
-            return reply.code(201).send({ response: 'new user registered' });
+            return reply.code(201).send({ message: 'new user registered' });
         }
         catch (err) {
             if (err?.code === 'SQLITE_CONSTRAINT') {
                 const msg = err.message || '';
                 if (msg.includes('users.username')) {
-                    return reply.code(409).send({ error: 'username_taken', message: 'The username is already used' });
+                    return reply.code(409).send({ error: 'The username is already used' });
                 }
                 if (msg.includes('users.email')) {
-                    return reply.code(409).send({ error: 'email_taken', message: 'The email is already used' });
+                    return reply.code(409).send({ error: 'The email is already used' });
                 }
-                return reply.code(409).send({ error: 'constraint_violation', message: 'User already exists' });
+                return reply.code(409).send({ error: 'User already exists' });
             }
             request.log.error(err);
-            return reply.code(500).send({ error: 'internal_error', message: 'Could not register user' });
+            return reply.code(500).send({ error: 'internal error' });
         }
     });
-    //get all the data needed for user dashboard
 };
 exports.setupRoutes = setupRoutes;
 const startServer = async () => {

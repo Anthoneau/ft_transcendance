@@ -8,16 +8,21 @@ export async function sendLoginData(data) {
                 password: data.password
             })
         });
+        // Si l'API renvoie une erreur HTTP
         if (!response.ok) {
-            const res = response.json();
+            const res = await response.json(); // ← manque dans ton code
             console.log(res);
-            throw new Error(`Erreur serveur: ${response.status} ${response.body}`);
+            return { error: res.error || "Unknown error" };
         }
+        // Succès
         const result = await response.json();
         console.log('Server response:', result);
-        sessionStorage.setItem("access_token", result.access_token); // adding the accesstoken in the session storage
+        // Sauvegarde du token
+        sessionStorage.setItem("access_token", result.access_token);
+        return {}; // pas d’erreur
     }
     catch (error) {
         console.error('Login error:', error);
+        return { error: "Network or server error" };
     }
 }

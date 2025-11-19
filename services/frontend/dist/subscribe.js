@@ -1,5 +1,7 @@
 export async function sendRegisterData(data) {
     try {
+        if (data.password != data.confirmPassword)
+            return { error: "passwords not correstponding" };
         const response = await fetch('/users/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -10,12 +12,16 @@ export async function sendRegisterData(data) {
             })
         });
         if (!response.ok) {
-            throw new Error(`Erreur serveur: ${response.status} ${response.body}`);
+            const res = await response.json();
+            return { error: res.error || "Unknown error" };
         }
         const result = await response.json();
         console.log('Server response:', result);
+        return {}; // pas d’erreur
     }
     catch (error) {
         console.error('register error:', error);
+        console.error('Login error:', error);
+        return { error: "Network or server error" };
     }
 }
