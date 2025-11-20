@@ -19,7 +19,7 @@ class Navbar extends HTMLElement {
 
       <!-- TITLE - Spans 6 columns and 2 rows -->
       <div class="bg-white col-span-6 row-span-2 p-5 flex flex-col">
-        <span class="title-black-bg inline-block">THE<br>PONG GAME</span>
+        <h1 class="title-black-bg inline-block">THE<br>PONG GAME</h1>
       </div>
 
       <!-- HISTORY - 2 columns -->

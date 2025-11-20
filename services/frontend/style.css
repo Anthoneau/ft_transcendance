@@ -38,6 +38,13 @@ app-footer {
   padding: 0.5rem 1rem;
 }
 
+/* Smaller size for h2 headings */
+h2.title-black-bg {
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  padding: 0.25rem 0.625rem;
+  letter-spacing: -0.02em;
+}
+
 /* Brutalist title with black background - Medium */
 .title-black-bg-medium {
   display: inline-block;
