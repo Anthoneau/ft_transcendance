@@ -2,20 +2,20 @@
 
 **Project**: Transcendence - The Pong Game
 **Module**: Frontend Toolkit (Tailwind CSS + TypeScript)
-**Style**: Brutalist Monochrome
+**Style**: Brutalist Monochrome in grid layout
 
 ---
 
 ## ◼ Color Palette
 
-| Color | Hex | Usage |
-|-------|-----|-------|
-| **Pure Black** | `#000000` | Borders, titles on black background, footer, grid separators |
-| **Dark Gray** | `#333333` | Shadows, secondary elements |
-| **Medium Gray** | `#666666` | Text shadows, tertiary elements |
-| **Light Gray** | `#CCCCCC` | Disabled states, secondary backgrounds |
-| **Off-White** | `#F5F5F5` | Main page background |
-| **Pure White** | `#FFFFFF` | Card backgrounds, primary content |
+| Color           | Hex       | Usage                                                        |
+| --------------- | --------- | ------------------------------------------------------------ |
+| **Pure Black**  | `#000000` | Borders, titles on black background, footer, grid separators |
+| **Dark Gray**   | `#333333` | Shadows, secondary elements                                  |
+| **Medium Gray** | `#666666` | Text shadows, tertiary elements                              |
+| **Light Gray**  | `#CCCCCC` | Disabled states, secondary backgrounds                       |
+| **Off-White**   | `#F5F5F5` | Main page background                                         |
+| **Pure White**  | `#FFFFFF` | Card backgrounds, primary content                            |
 
 ---
 
@@ -57,13 +57,11 @@
 
 ### Navigation Menu
 - 2-row fixed header with clickable menu items
-- White background, black borders
 - Hover: black background with white text
 
 ### Feature Cards
-- White background with black borders (2px grid gap)
 - Black background title with white text
-- Monospace technical details below (14px)
+- Monospace technical details below (Monospace text)
 - Padding: 20px
 
 ### Images
@@ -74,57 +72,27 @@
 ### Corner Numbers
 - Monospace font, 18-24px
 - Positioned at top-right
-- Accompanied by team member name (10px)
+- Accompanied by text detail left-below
 
 ---
 
 ## ◼ Grid System
 
+All the content is organized in a grid layout.
+The two first rows are reserved for the navigation menu.
+The last row is reserved for the footer.
+
 - **Columns**: 8 equal columns
-- **Rows**: 16 rows (minmax 100px, auto)
 - **Gap**: 2px (acts as borders)
 - **Background**: Black (#000000)
 - **Padding**: 2px (outer border)
 
 ---
 
-## ◼ Visual Hierarchy
-
-### Level 1 - Feature Titles
-- Black background with white text
-- Size: 24-36px
-- Font: Arial Black
-- Usage: Main module names (PONG GAME, TOURNAMENT, etc.)
-
-### Level 2 - Technical Details
-- Monospace 14px text
-- Color: Black on white
-- Usage: Details under each feature
-
-### Level 3 - Labels & Annotations
-- Monospace or small subtitle
-- Size: 10-14px
-- Usage: Names, numbers, contextual labels
-
----
-
-## ◼ Spacing
-
-- **Title to details**: 12px margin
-- **Between details**: 4px margin
-- **Cell padding**: 20px
-- **Grid gap**: 2px
-
----
-
 ## ◼ Images
 
 ### Illustration Images
-- `assets/images/ping_pong_irl.jpg` - Real ping pong scene
-- `assets/images/two_kids_pong.jpg` - Retro gaming scene
-- `assets/images/screen_pong.jpg` - Screen gameplay
-- `assets/images/arcade.jpg` - Arcade machine
-- `assets/images/huge_computer.jpg` - Retro computer
+- `assets/images/`
 
 ### Inspiration References (unused in mockup)
 - `assets/inspiration/alt_1.png`

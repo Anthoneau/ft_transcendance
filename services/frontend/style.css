@@ -1,1 +1,85 @@
 @import "tailwindcss";
+
+/* 16-Column Grid System */
+.grid-cols-16 {
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+}
+
+/* Display contents for navbar and footer - makes them transparent in grid */
+app-navbar,
+app-footer {
+  display: contents;
+}
+
+/* Brutalist Typography Styles */
+
+/* Vertical text for sidebar navigation */
+.vertical-text-left {
+  writing-mode: vertical-lr;
+  transform: rotate(180deg);
+  font-family: Monaco, 'Lucida Console', monospace;
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Brutalist title with black background - Large */
+.title-black-bg {
+  display: inline-block;
+  font-family: 'Arial Black', 'Arial Bold', sans-serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: -0.05em;
+  background: #000000;
+  color: #FFFFFF;
+  padding: 0.5rem 1rem;
+}
+
+/* Brutalist title with black background - Medium */
+.title-black-bg-medium {
+  display: inline-block;
+  font-family: 'Arial Black', 'Arial Bold', sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 900;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  background: #000000;
+  color: #FFFFFF;
+  padding: 0.375rem 0.75rem;
+}
+
+/* Brutalist title with black background - Small */
+.title-black-bg-small {
+  display: inline-block;
+  font-family: 'Arial Black', 'Arial Bold', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  background: #000000;
+  color: #FFFFFF;
+  padding: 0.25rem 0.625rem;
+}
+
+/* Monospace text for technical content */
+.mono-text {
+  font-family: Monaco, 'Lucida Console', monospace;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Subtitle style */
+.subtitle {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+}
