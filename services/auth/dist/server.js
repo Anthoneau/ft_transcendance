@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import { verify_password, get_user_idAndTokenVersion, get_token_version, get_two_fa } from './utils.js';
+import { verify_password, get_token_version, createTokens } from './utils.js';
 import Jwt from 'jsonwebtoken';
 import 'dotenv/config';
 import cookie from '@fastify/cookie';
@@ -20,30 +20,28 @@ const setupRoutes = () => {
         if (!response.valid) {
             return reply.code(403).send({ error: response.error || "Wrong password or email" });
         }
-        // const {refreshToken, accessToken, error} = await createTokens(email);
-        // if (error){
-        //   return reply.code(500).send({ error: 'create jwts failed' })
-        // }
-        const id = (await get_user_idAndTokenVersion(email))?.id;
-        if (!id)
-            return reply.code(500).send({ error: 'can\'t reach user id' });
-        const twoFa = await get_two_fa(id);
-        if (!twoFa)
-            return reply.code(500).send({ error: 'can\'t reach user twoFa' });
-        if (twoFa == 1) {
-            //send email et stack the secret key in the db
-            return reply.code(200).send({ message: "2FA ready to be accept" });
+        const { refreshToken, accessToken, error } = await createTokens(email);
+        if (error) {
+            return reply.code(500).send({ error: 'create jwts failed' });
         }
-        // // Set HTTP-only cookie
-        // reply.setCookie('refresh_token', refreshToken, {
-        //   httpOnly: true,
-        //   secure: false,        // set to false only in local dev without HTTPS
-        //   sameSite: 'lax',
-        //   path: '/',
-        //   maxAge: 7 * 24 * 60 * 60 // 7 days
-        // })
-        // console.log("send tokens")
-        // return reply.code(200).send({ 'access_token': accessToken, message: "access token"})
+        // const id = (await get_user_idAndTokenVersion(email))?.id;
+        // if (!id) return reply.code(500).send({ error: 'can\'t reach user id' })
+        // const twoFa = await get_two_fa(id);
+        // if (!twoFa) return reply.code(500).send({ error: 'can\'t reach user twoFa' })
+        // if (twoFa == 1){
+        //     //send email et stack the secret key in the db
+        //     return reply.code(200).send({ message: "2FA ready to be accept"})
+        // }
+        // Set HTTP-only cookie
+        reply.setCookie('refresh_token', refreshToken, {
+            httpOnly: true,
+            secure: false, // set to false only in local dev without HTTPS
+            sameSite: 'lax',
+            path: '/',
+            maxAge: 7 * 24 * 60 * 60 // 7 days
+        });
+        console.log("send tokens");
+        return reply.code(200).send({ 'access_token': accessToken, message: "access token" });
     });
     server.post('/jwt_check', async (req, reply) => {
         const authHeader = req.headers.authorization;

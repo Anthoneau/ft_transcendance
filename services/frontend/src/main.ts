@@ -34,8 +34,6 @@ class Router {
   }
 
   public async navigate(route: string) {
-    
-
     this.currentRoute = route;
     window.history.pushState({ route }, '', `/${route}`);
     this.handleRoute();
