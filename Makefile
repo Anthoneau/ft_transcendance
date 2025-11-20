@@ -1,5 +1,5 @@
-DC_FILE = ./srcs/compose.yml
-DC = sudo docker compose -f $(DC_FILE)
+DC_FILE = ./services/compose.yml
+DC = docker compose -f $(DC_FILE)
 
 
 .PHONY: all up down build restart logs ps clean fclean re

@@ -1,9 +1,9 @@
 {
-  "name": "webapp",
+  "name": "front",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "dev": "npx @tailwindcss/cli -i ./style.css -o ./output.css --watch && tsc --watch"
+    "dev": "concurrently \"npx tsc --watch\" \"npx tailwindcss -i ./src/style.css -o ./src/output.css --watch\""
   },
   "keywords": [],
   "author": "",
@@ -13,5 +13,8 @@
     "@tailwindcss/cli": "^4.1.13",
     "tailwindcss": "^4.1.13",
     "typescript": "^5.9.2"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
   }
 }

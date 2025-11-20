@@ -1,0 +1,41 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment variables and secrets
+.env
+.env.local
+.env.production
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Build outputs
+# dist/
+# build/
+output.css
+*.css.map
+
+# Docker volumes data - Runtime data only, never commit!
+volumes/*
+!volumes/.gitkeep
+
+# IDE files
+.vscode/
+.idea/
+CLAUDE.md
+
+# Logs
+*.log
+/docs_personal
+
+# Secrets
+*.key
+*.pem
+credentials.json
+
+# Database files (SQLite, etc.)
+*.db
+*.sqlite
+*.sqlite3
