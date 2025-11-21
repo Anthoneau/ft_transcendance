@@ -25,7 +25,7 @@ app-footer {
     writing-mode: vertical-lr;
     transform: rotate(180deg);
     font-family: Monaco, 'Lucida Console', monospace;
-    font-size: 0.875rem;
+    font-size: 1rem;
     font-weight: 400;
     text-transform: uppercase;
     letter-spacing: 0.05em;

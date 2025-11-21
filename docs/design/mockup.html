@@ -1,465 +1,470 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TRANSCENDENCE - Brutalist Grid Demo</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRANSCENDENCE - Brutalist Grid Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #FFFFFF;
-      color: #000000;
-      overflow-x: hidden;
-      padding: 40px;
-    }
+        body {
+            font-family: Arial, sans-serif;
+            background: #FFFFFF;
+            color: #000000;
+            overflow-x: hidden;
+            padding: 40px;
+        }
 
-    /* GRID SYSTEM - USING GAP AS BORDERS */
-    .poster-grid {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(16, minmax(100px, auto));
-      gap: 2px;
-      min-height: calc(100vh - 80px);
-      position: relative;
-      background: #000000; /* Gap color acts as borders */
-      padding: 2px; /* Outer border effect */
-    }
+        /* GRID SYSTEM - USING GAP AS BORDERS */
+        .poster-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(16, minmax(100px, auto));
+            gap: 2px;
+            min-height: calc(100vh - 80px);
+            position: relative;
+            background: #000000;
+            /* Gap color acts as borders */
+            padding: 2px;
+            /* Outer border effect */
+        }
 
-    /* GRID CELLS - NO BORDERS NEEDED */
-    .cell {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      position: relative;
-      background: #FFFFFF;
-    }
+        /* GRID CELLS - NO BORDERS NEEDED */
+        .cell {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            background: #FFFFFF;
+        }
 
-    /* MENU CELLS - CLICKABLE */
-    .cell-menu {
-      cursor: pointer;
-      transition: background 0.2s ease;
-      text-decoration: none;
-      color: inherit;
-    }
+        /* MENU CELLS - CLICKABLE */
+        .cell-menu {
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+        }
 
-    .cell-menu:hover {
-      background: #000000 !important;
-      color: #FFFFFF;
-    }
+        .cell-menu:hover {
+            background: #000000 !important;
+            color: #FFFFFF;
+        }
 
-    .cell-menu:hover * {
-      color: #FFFFFF;
-    }
+        .cell-menu:hover * {
+            color: #FFFFFF;
+        }
 
-    /* TYPOGRAPHY - THREE FONT TYPES */
+        /* TYPOGRAPHY - THREE FONT TYPES */
 
-    /* 1. BRUTALIST TITLES WITH BLACK BACKGROUND */
-    .title-black-bg {
-      display: inline-block;
-      font-family: 'Arial Black', 'Arial Bold', sans-serif;
-      font-size: 56px;
-      font-weight: 900;
-      line-height: 1;
-      text-transform: uppercase;
-      letter-spacing: -2px;
-      background: #000000;
-      color: #FFFFFF;
-      padding: 8px 16px;
-    }
+        /* 1. BRUTALIST TITLES WITH BLACK BACKGROUND */
+        .title-black-bg {
+            display: inline-block;
+            font-family: 'Arial Black', 'Arial Bold', sans-serif;
+            font-size: 56px;
+            font-weight: 900;
+            line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            background: #000000;
+            color: #FFFFFF;
+            padding: 8px 16px;
+        }
 
-    .title-black-bg-medium {
-      display: inline-block;
-      font-family: 'Arial Black', 'Arial Bold', sans-serif;
-      font-size: 36px;
-      font-weight: 900;
-      line-height: 1.1;
-      text-transform: uppercase;
-      letter-spacing: -1px;
-      background: #000000;
-      color: #FFFFFF;
-      padding: 6px 12px;
-    }
+        .title-black-bg-medium {
+            display: inline-block;
+            font-family: 'Arial Black', 'Arial Bold', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            line-height: 1.1;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            background: #000000;
+            color: #FFFFFF;
+            padding: 6px 12px;
+        }
 
-    .title-black-bg-small {
-      display: inline-block;
-      font-family: 'Arial Black', 'Arial Bold', sans-serif;
-      font-size: 24px;
-      font-weight: 900;
-      text-transform: uppercase;
-      background: #000000;
-      color: #FFFFFF;
-      padding: 4px 10px;
-    }
+        .title-black-bg-small {
+            display: inline-block;
+            font-family: 'Arial Black', 'Arial Bold', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            text-transform: uppercase;
+            background: #000000;
+            color: #FFFFFF;
+            padding: 4px 10px;
+        }
 
-    /* 2. MODERN SANS-SERIF SUBTITLES */
-    .subtitle {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 18px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      line-height: 1.4;
-    }
+        /* 2. MODERN SANS-SERIF SUBTITLES */
+        .subtitle {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.4;
+        }
 
-    .subtitle-small {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 14px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+        .subtitle-small {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
 
-    /* 3. MONOSPACE FOR SMALL TEXT */
-    .mono-text {
-      font-family: Monaco, 'Lucida Console', monospace;
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 1.5;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+        /* 3. MONOSPACE FOR SMALL TEXT */
+        .mono-text {
+            font-family: Monaco, 'Lucida Console', monospace;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.5;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
 
-    .mono-number {
-      font-family: Monaco, 'Lucida Console', monospace;
-      font-size: 48px;
-      font-weight: 700;
-    }
+        .mono-number {
+            font-family: Monaco, 'Lucida Console', monospace;
+            font-size: 48px;
+            font-weight: 700;
+        }
 
-    /* SCORE NUMBERS */
-    .score-huge {
-      font-family: Monaco, 'Lucida Console', monospace;
-      font-size: 120px;
-      font-weight: 900;
-      line-height: 1;
-    }
+        /* SCORE NUMBERS */
+        .score-huge {
+            font-family: Monaco, 'Lucida Console', monospace;
+            font-size: 120px;
+            font-weight: 900;
+            line-height: 1;
+        }
 
-    /* VERTICAL TEXT POSITIONING */
-    .vertical-text {
-      position: absolute;
-      font-family: Monaco, 'Lucida Console', monospace;
-      font-size: 14px;
-      font-weight: 400;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      white-space: nowrap;
-    }
+        /* VERTICAL TEXT POSITIONING */
+        .vertical-text {
+            position: absolute;
+            font-family: Monaco, 'Lucida Console', monospace;
+            font-size: 14px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
 
-    .vertical-text-top-left {
-      top: 10px;
-      left: 10px;
-      writing-mode: vertical-lr;
-      transform: rotate(180deg);
-    }
+        .vertical-text-top-left {
+            top: 10px;
+            left: 10px;
+            writing-mode: vertical-lr;
+            transform: rotate(180deg);
+        }
 
-    .vertical-text-top-right {
-      top: 10px;
-      right: 10px;
-      writing-mode: vertical-lr;
-    }
+        .vertical-text-top-right {
+            top: 10px;
+            right: 10px;
+            writing-mode: vertical-lr;
+        }
 
-    .vertical-text-bottom-left {
-      bottom: 10px;
-      left: 10px;
-      writing-mode: vertical-lr;
-      transform: rotate(180deg);
-    }
+        .vertical-text-bottom-left {
+            bottom: 10px;
+            left: 10px;
+            writing-mode: vertical-lr;
+            transform: rotate(180deg);
+        }
 
-    /* IMAGE CELLS WITH FILTERS */
-    .cell-image {
-      padding: 0;
-      overflow: hidden;
-    }
+        /* IMAGE CELLS WITH FILTERS */
+        .cell-image {
+            padding: 0;
+            overflow: hidden;
+        }
 
-    .cell-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: grayscale(100%) contrast(1.2) brightness(0.9);
-      /* Grain effect achieved through noise/contrast */
-    }
+        .cell-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(1.2) brightness(0.9);
+            /* Grain effect achieved through noise/contrast */
+        }
 
-    /* CORNER NUMBERS */
-    .corner-number {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      font-family: Monaco, 'Lucida Console', monospace;
-      font-size: 24px;
-      font-weight: 700;
-    }
+        /* CORNER NUMBERS */
+        .corner-number {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-family: Monaco, 'Lucida Console', monospace;
+            font-size: 24px;
+            font-weight: 700;
+        }
 
-    /* EMPTY CELLS */
-    .cell-empty {
-      padding: 10px;
-    }
-  </style>
+        /* EMPTY CELLS */
+        .cell-empty {
+            padding: 10px;
+        }
+    </style>
 </head>
+
 <body>
 
-  <div class="poster-grid">
+    <div class="poster-grid">
 
-    <!-- ROW 1 & 2: MENU -->
-    <a href="#home" class="cell cell-menu" style="grid-column: 1 / 2; grid-row: 1 / 3;">
-      <span class="vertical-text vertical-text-top-left">HOME</span>
-    </a>
+        <!-- ROW 1 & 2: MENU -->
+        <a href="#home" class="cell cell-menu" style="grid-column: 1 / 2; grid-row: 1 / 3;">
+            <span class="vertical-text vertical-text-top-left">HOME</span>
+        </a>
 
-    <a href="#play" class="cell cell-menu" style="grid-column: 2 / 3; grid-row: 1 / 2;">
-      <span class="subtitle-small">PLAY</span>
-    </a>
+        <a href="#play" class="cell cell-menu" style="grid-column: 2 / 3; grid-row: 1 / 2;">
+            <span class="subtitle-small">PLAY</span>
+        </a>
 
-    <div class="cell" style="grid-column: 3 / 6; grid-row: 1 / 3;">
-      <span class="title-black-bg">THE<br>PONG GAME</span>
+        <div class="cell" style="grid-column: 3 / 6; grid-row: 1 / 3;">
+            <span class="title-black-bg">THE<br>PONG GAME</span>
+        </div>
+
+        <a href="#tournament" class="cell cell-menu" style="grid-column: 6 / 7; grid-row: 1 / 2;">
+            <span class="subtitle-small">TOUR-<br>NAMENT</span>
+        </a>
+
+        <a href="#leaderboard" class="cell cell-menu" style="grid-column: 7 / 8; grid-row: 1 / 2;">
+            <span class="subtitle-small">LEADER-<br>BOARD</span>
+        </a>
+
+        <a href="#profile" class="cell cell-menu" style="grid-column: 8 / 9; grid-row: 1 / 2;">
+            <span class="subtitle-small">PRO-<br>FILE</span>
+        </a>
+
+        <!-- ROW 2 -->
+        <a href="#friends" class="cell cell-menu" style="grid-column: 2 / 3; grid-row: 2 / 3;">
+            <span class="subtitle-small">FRIENDS</span>
+        </a>
+
+        <a href="#settings" class="cell cell-menu" style="grid-column: 6 / 7; grid-row: 2 / 3;">
+            <span class="subtitle-small">SETTINGS</span>
+        </a>
+
+        <a href="#logout" class="cell cell-menu" style="grid-column: 7 / 9; grid-row: 2 / 3;">
+            <span class="subtitle-small">LOGOUT</span>
+        </a>
+
+        <!-- ROW 3: PONG GAME MODULE -->
+        <div class="cell cell-image" style="grid-column: 1 / 3; grid-row: 3 / 5;">
+            <img src="assets/images/ping_pong_irl.jpg" alt="Ping Pong IRL">
+        </div>
+
+        <div class="cell" style="grid-column: 3 / 5; grid-row: 3 / 6;">
+            <div style="text-align: center;">
+                <span class="mono-number" style="font-size: 72px;">42</span>
+                <span class="subtitle" style="display: block; margin-top: 20px;">THE LAST<br>PROJECT</span>
+            </div>
+        </div>
+
+        <div class="cell cell-image" style="grid-column: 5 / 7; grid-row: 3 / 6; padding: 0;">
+            <img src="assets/images/two_kids_pong.jpg" alt="Two Kids Playing Pong">
+        </div>
+
+        <div class="cell" style="grid-column: 7 / 9; grid-row: 3 / 5;">
+            <span class="title-black-bg-small">PONG GAME</span>
+            <span class="mono-text" style="display: block; margin-top: 12px;">
+                Server-Side Logic
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                WebSocket API
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                Real-Time Sync
+            </span>
+        </div>
+
+        <!-- ROW 4 -->
+        <div class="cell cell-empty" style="grid-column: 7 / 9; grid-row: 4 / 5;"></div>
+
+        <!-- ROW 5 -->
+        <div class="cell" style="grid-column: 1 / 3; grid-row: 5 / 6;">
+            <span class="subtitle-small">READY TO PLAY?</span>
+        </div>
+
+        <div class="cell cell-empty" style="grid-column: 7 / 8; grid-row: 5 / 6;"></div>
+
+        <div class="cell" style="grid-column: 8 / 9; grid-row: 5 / 6;">
+            <span class="corner-number" style="font-size: 18px;">01</span>
+            <span class="mono-text" style="display: block; margin-top: 8px; font-size: 10px;">ULYSSE</span>
+        </div>
+
+        <!-- ROW 6: TOURNAMENT MODULE -->
+        <div class="cell" style="grid-column: 1 / 2; grid-row: 6 / 10;">
+            <span class="vertical-text vertical-text-top-left">FEATURES</span>
+        </div>
+
+        <div class="cell" style="grid-column: 2 / 4; grid-row: 6 / 8;">
+            <span class="title-black-bg-small">TOURNAMENT</span>
+            <span class="mono-text" style="display: block; margin-top: 12px;">
+                Single Elimination
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                8-16 Players
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                Blockchain Scores
+            </span>
+        </div>
+
+        <div class="cell cell-empty" style="grid-column: 4 / 5; grid-row: 6 / 7;"></div>
+
+        <div class="cell cell-image" style="grid-column: 5 / 7; grid-row: 6 / 8;">
+            <img src="assets/images/screen_pong.jpg" alt="Screen Pong">
+        </div>
+
+        <div class="cell cell-empty" style="grid-column: 7 / 8; grid-row: 6 / 7;"></div>
+
+        <div class="cell" style="grid-column: 8 / 9; grid-row: 6 / 7;">
+            <span class="corner-number" style="font-size: 18px;">02</span>
+            <span class="mono-text" style="display: block; margin-top: 8px; font-size: 10px;">MARGAUX</span>
+        </div>
+
+        <!-- ROW 7 -->
+        <div class="cell cell-empty" style="grid-column: 4 / 5; grid-row: 7 / 8;"></div>
+
+        <div class="cell" style="grid-column: 7 / 9; grid-row: 7 / 9;">
+            <span class="title-black-bg-small">BLOCKCHAIN</span>
+            <span class="mono-text" style="display: block; margin-top: 12px;">
+                Avalanche Testnet
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                Solidity Contract
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                Score Verification
+            </span>
+        </div>
+
+        <!-- ROW 8 -->
+        <div class="cell cell-empty" style="grid-column: 2 / 5; grid-row: 8 / 9;"></div>
+
+        <div class="cell" style="grid-column: 5 / 7; grid-row: 8 / 10;">
+            <span class="title-black-bg-small">AUTHENTICATION</span>
+            <span class="mono-text" style="display: block; margin-top: 12px;">
+                User Registration
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                Login System
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                Session Management
+            </span>
+        </div>
+
+        <div class="cell cell-empty" style="grid-column: 7 / 9; grid-row: 8 / 9;"></div>
+
+        <!-- ROW 9 -->
+        <div class="cell" style="grid-column: 2 / 4; grid-row: 9 / 11;">
+            <span class="title-black-bg-small">SECURITY</span>
+            <span class="mono-text" style="display: block; margin-top: 12px;">
+                2FA Authentication
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                JWT Tokens
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                HTTPS / WSS
+            </span>
+        </div>
+
+        <div class="cell cell-empty" style="grid-column: 4 / 5; grid-row: 9 / 10;"></div>
+
+        <div class="cell cell-empty" style="grid-column: 7 / 9; grid-row: 9 / 10;"></div>
+
+        <!-- ROW 10 -->
+        <div class="cell cell-empty" style="grid-column: 4 / 6; grid-row: 10 / 11;"></div>
+
+        <div class="cell" style="grid-column: 6 / 8; grid-row: 10 / 12;">
+            <span class="title-black-bg-small">DATABASE</span>
+            <span class="mono-text" style="display: block; margin-top: 12px;">
+                SQLite
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                User Data
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                Match History
+            </span>
+        </div>
+
+        <div class="cell cell-empty" style="grid-column: 8 / 9; grid-row: 10 / 11;"></div>
+
+        <!-- ROW 11 -->
+        <div class="cell cell-empty" style="grid-column: 1 / 3; grid-row: 11 / 12;"></div>
+
+        <div class="cell" style="grid-column: 3 / 4; grid-row: 11 / 12;">
+            <span class="corner-number" style="font-size: 18px;">03</span>
+            <span class="mono-text" style="display: block; margin-top: 8px; font-size: 10px;">QUENTIN</span>
+        </div>
+
+        <div class="cell cell-empty" style="grid-column: 4 / 8; grid-row: 11 / 12;"></div>
+
+        <div class="cell" style="grid-column: 8 / 9; grid-row: 11 / 12;">
+            <span class="corner-number" style="font-size: 18px;">04</span>
+            <span class="mono-text" style="display: block; margin-top: 8px; font-size: 10px;">ANTHONY</span>
+        </div>
+
+        <!-- ROW 12-14: USER PROFILE & TECH STACK -->
+        <div class="cell cell-image" style="grid-column: 1 / 3; grid-row: 12 / 14;">
+            <img src="assets/images/arcade.jpg" alt="Arcade">
+        </div>
+
+        <div class="cell cell-empty" style="grid-column: 3 / 4; grid-row: 12 / 13;"></div>
+
+        <div class="cell" style="grid-column: 4 / 6; grid-row: 12 / 14;">
+            <span class="title-black-bg-small">USER PROFILE</span>
+            <span class="mono-text" style="display: block; margin-top: 12px;">
+                Friends System
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                Stats & Ranking
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                Match History
+            </span>
+        </div>
+
+        <div class="cell cell-empty" style="grid-column: 6 / 7; grid-row: 12 / 13;"></div>
+
+        <div class="cell cell-empty" style="grid-column: 7 / 9; grid-row: 12 / 13;"></div>
+
+        <!-- ROW 13 -->
+        <div class="cell cell-empty" style="grid-column: 3 / 4; grid-row: 13 / 14;"></div>
+
+        <div class="cell cell-empty" style="grid-column: 6 / 7; grid-row: 13 / 14;"></div>
+
+        <div class="cell" style="grid-column: 7 / 9; grid-row: 13 / 15;">
+            <span class="title-black-bg-small">TECH STACK</span>
+            <span class="mono-text" style="display: block; margin-top: 12px;">
+                Docker Compose
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                Fastify + Node.js
+            </span>
+            <span class="mono-text" style="display: block; margin-top: 4px;">
+                TS + Tailwind CSS
+            </span>
+        </div>
+
+        <!-- ROW 14-15: EMPTY ROWS -->
+        <div class="cell cell-empty" style="grid-column: 3 / 7; grid-row: 14 / 15;"></div>
+
+        <div class="cell cell-empty" style="grid-column: 1 / 9; grid-row: 15 / 16;"></div>
+
+        <!-- ROW 16: FOOTER -->
+        <div class="cell" style="grid-column: 1 / 9; grid-row: 16 / 17; background: #000000; color: #FFFFFF;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="subtitle">TRANSCENDENCE / 2025</span>
+                <span class="mono-text">TYPESCRIPT / TAILWIND / DOCKER</span>
+                <span class="mono-text">42 SCHOOL PROJECT</span>
+            </div>
+        </div>
+
     </div>
-
-    <a href="#tournament" class="cell cell-menu" style="grid-column: 6 / 7; grid-row: 1 / 2;">
-      <span class="subtitle-small">TOURNA-<br>MENT</span>
-    </a>
-
-    <a href="#leaderboard" class="cell cell-menu" style="grid-column: 7 / 8; grid-row: 1 / 2;">
-      <span class="subtitle-small">LEADER-<br>BOARD</span>
-    </a>
-
-    <a href="#profile" class="cell cell-menu" style="grid-column: 8 / 9; grid-row: 1 / 2;">
-      <span class="subtitle-small">PRO-<br>FILE</span>
-    </a>
-
-    <!-- ROW 2 -->
-    <a href="#friends" class="cell cell-menu" style="grid-column: 2 / 3; grid-row: 2 / 3;">
-      <span class="subtitle-small">FRIENDS</span>
-    </a>
-
-    <a href="#settings" class="cell cell-menu" style="grid-column: 6 / 7; grid-row: 2 / 3;">
-      <span class="subtitle-small">SETTINGS</span>
-    </a>
-
-    <a href="#logout" class="cell cell-menu" style="grid-column: 7 / 9; grid-row: 2 / 3;">
-      <span class="subtitle-small">LOGOUT</span>
-    </a>
-
-    <!-- ROW 3: PONG GAME MODULE -->
-    <div class="cell cell-image" style="grid-column: 1 / 3; grid-row: 3 / 5;">
-      <img src="assets/images/ping_pong_irl.jpg" alt="Ping Pong IRL">
-    </div>
-
-    <div class="cell" style="grid-column: 3 / 5; grid-row: 3 / 6;">
-      <div style="text-align: center;">
-        <span class="mono-number" style="font-size: 72px;">42</span>
-        <span class="subtitle" style="display: block; margin-top: 20px;">THE LAST<br>PROJECT</span>
-      </div>
-    </div>
-
-    <div class="cell cell-image" style="grid-column: 5 / 7; grid-row: 3 / 6; padding: 0;">
-      <img src="assets/images/two_kids_pong.jpg" alt="Two Kids Playing Pong">
-    </div>
-
-    <div class="cell" style="grid-column: 7 / 9; grid-row: 3 / 5;">
-      <span class="title-black-bg-small">PONG GAME</span>
-      <span class="mono-text" style="display: block; margin-top: 12px;">
-        Server-Side Logic
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        WebSocket API
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        Real-Time Sync
-      </span>
-    </div>
-
-    <!-- ROW 4 -->
-    <div class="cell cell-empty" style="grid-column: 7 / 9; grid-row: 4 / 5;"></div>
-
-    <!-- ROW 5 -->
-    <div class="cell" style="grid-column: 1 / 3; grid-row: 5 / 6;">
-      <span class="subtitle-small">READY TO PLAY?</span>
-    </div>
-
-    <div class="cell cell-empty" style="grid-column: 7 / 8; grid-row: 5 / 6;"></div>
-
-    <div class="cell" style="grid-column: 8 / 9; grid-row: 5 / 6;">
-      <span class="corner-number" style="font-size: 18px;">01</span>
-      <span class="mono-text" style="display: block; margin-top: 8px; font-size: 10px;">ULYSSE</span>
-    </div>
-
-    <!-- ROW 6: TOURNAMENT MODULE -->
-    <div class="cell" style="grid-column: 1 / 2; grid-row: 6 / 10;">
-      <span class="vertical-text vertical-text-top-left">FEATURES</span>
-    </div>
-
-    <div class="cell" style="grid-column: 2 / 4; grid-row: 6 / 8;">
-      <span class="title-black-bg-small">TOURNAMENT</span>
-      <span class="mono-text" style="display: block; margin-top: 12px;">
-        Single Elimination
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        8-16 Players
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        Blockchain Scores
-      </span>
-    </div>
-
-    <div class="cell cell-empty" style="grid-column: 4 / 5; grid-row: 6 / 7;"></div>
-
-    <div class="cell cell-image" style="grid-column: 5 / 7; grid-row: 6 / 8;">
-      <img src="assets/images/screen_pong.jpg" alt="Screen Pong">
-    </div>
-
-    <div class="cell cell-empty" style="grid-column: 7 / 8; grid-row: 6 / 7;"></div>
-
-    <div class="cell" style="grid-column: 8 / 9; grid-row: 6 / 7;">
-      <span class="corner-number" style="font-size: 18px;">02</span>
-      <span class="mono-text" style="display: block; margin-top: 8px; font-size: 10px;">MARGAUX</span>
-    </div>
-
-    <!-- ROW 7 -->
-    <div class="cell cell-empty" style="grid-column: 4 / 5; grid-row: 7 / 8;"></div>
-
-    <div class="cell" style="grid-column: 7 / 9; grid-row: 7 / 9;">
-      <span class="title-black-bg-small">BLOCKCHAIN</span>
-      <span class="mono-text" style="display: block; margin-top: 12px;">
-        Avalanche Testnet
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        Solidity Contract
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        Score Verification
-      </span>
-    </div>
-
-    <!-- ROW 8 -->
-    <div class="cell cell-empty" style="grid-column: 2 / 5; grid-row: 8 / 9;"></div>
-
-    <div class="cell" style="grid-column: 5 / 7; grid-row: 8 / 10;">
-      <span class="title-black-bg-small">AUTHENTICATION</span>
-      <span class="mono-text" style="display: block; margin-top: 12px;">
-        User Registration
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        Login System
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        Session Management
-      </span>
-    </div>
-
-    <div class="cell cell-empty" style="grid-column: 7 / 9; grid-row: 8 / 9;"></div>
-
-    <!-- ROW 9 -->
-    <div class="cell" style="grid-column: 2 / 4; grid-row: 9 / 11;">
-      <span class="title-black-bg-small">SECURITY</span>
-      <span class="mono-text" style="display: block; margin-top: 12px;">
-        2FA Authentication
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        JWT Tokens
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        HTTPS / WSS
-      </span>
-    </div>
-
-    <div class="cell cell-empty" style="grid-column: 4 / 5; grid-row: 9 / 10;"></div>
-
-    <div class="cell cell-empty" style="grid-column: 7 / 9; grid-row: 9 / 10;"></div>
-
-    <!-- ROW 10 -->
-    <div class="cell cell-empty" style="grid-column: 4 / 6; grid-row: 10 / 11;"></div>
-
-    <div class="cell" style="grid-column: 6 / 8; grid-row: 10 / 12;">
-      <span class="title-black-bg-small">DATABASE</span>
-      <span class="mono-text" style="display: block; margin-top: 12px;">
-        SQLite
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        User Data
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        Match History
-      </span>
-    </div>
-
-    <div class="cell cell-empty" style="grid-column: 8 / 9; grid-row: 10 / 11;"></div>
-
-    <!-- ROW 11 -->
-    <div class="cell cell-empty" style="grid-column: 1 / 3; grid-row: 11 / 12;"></div>
-
-    <div class="cell" style="grid-column: 3 / 4; grid-row: 11 / 12;">
-      <span class="corner-number" style="font-size: 18px;">03</span>
-      <span class="mono-text" style="display: block; margin-top: 8px; font-size: 10px;">QUENTIN</span>
-    </div>
-
-    <div class="cell cell-empty" style="grid-column: 4 / 8; grid-row: 11 / 12;"></div>
-
-    <div class="cell" style="grid-column: 8 / 9; grid-row: 11 / 12;">
-      <span class="corner-number" style="font-size: 18px;">04</span>
-      <span class="mono-text" style="display: block; margin-top: 8px; font-size: 10px;">ANTHONY</span>
-    </div>
-
-    <!-- ROW 12-14: USER PROFILE & TECH STACK -->
-    <div class="cell cell-image" style="grid-column: 1 / 3; grid-row: 12 / 14;">
-      <img src="assets/images/arcade.jpg" alt="Arcade">
-    </div>
-
-    <div class="cell cell-empty" style="grid-column: 3 / 4; grid-row: 12 / 13;"></div>
-
-    <div class="cell" style="grid-column: 4 / 6; grid-row: 12 / 14;">
-      <span class="title-black-bg-small">USER PROFILE</span>
-      <span class="mono-text" style="display: block; margin-top: 12px;">
-        Friends System
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        Stats & Ranking
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        Match History
-      </span>
-    </div>
-
-    <div class="cell cell-empty" style="grid-column: 6 / 7; grid-row: 12 / 13;"></div>
-
-    <div class="cell cell-empty" style="grid-column: 7 / 9; grid-row: 12 / 13;"></div>
-
-    <!-- ROW 13 -->
-    <div class="cell cell-empty" style="grid-column: 3 / 4; grid-row: 13 / 14;"></div>
-
-    <div class="cell cell-empty" style="grid-column: 6 / 7; grid-row: 13 / 14;"></div>
-
-    <div class="cell" style="grid-column: 7 / 9; grid-row: 13 / 15;">
-      <span class="title-black-bg-small">TECH STACK</span>
-      <span class="mono-text" style="display: block; margin-top: 12px;">
-        Docker Compose
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        Fastify + Node.js
-      </span>
-      <span class="mono-text" style="display: block; margin-top: 4px;">
-        TS + Tailwind CSS
-      </span>
-    </div>
-
-    <!-- ROW 14-15: EMPTY ROWS -->
-    <div class="cell cell-empty" style="grid-column: 3 / 7; grid-row: 14 / 15;"></div>
-
-    <div class="cell cell-empty" style="grid-column: 1 / 9; grid-row: 15 / 16;"></div>
-
-    <!-- ROW 16: FOOTER -->
-    <div class="cell" style="grid-column: 1 / 9; grid-row: 16 / 17; background: #000000; color: #FFFFFF;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span class="subtitle">TRANSCENDENCE / 2025</span>
-        <span class="mono-text">TYPESCRIPT / TAILWIND / DOCKER</span>
-        <span class="mono-text">42 SCHOOL PROJECT</span>
-      </div>
-    </div>
-
-  </div>
 
 </body>
+
 </html>

@@ -7,14 +7,14 @@ class Navbar extends HTMLElement {
         this.innerHTML = `
       <!-- HOME - Vertical text, 1 column, 2 rows -->
       <a data-navigate="/"
-         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex flex-col justify-center items-start row-span-2 cursor-pointer relative">
-        <span class="vertical-text-left">HOME</span>
+         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex flex-col justify-end items-center row-span-2 cursor-pointer relative">
+        <span class="vertical-text-left font-medium uppercase tracking-wide">HOME</span>
       </a>
 
-      <!-- PLAY - 3 columns -->
-      <a data-navigate="/game"
+      <!-- TOURNAMENT - 3 columns -->
+      <a data-navigate="/tournament"
          class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-3">
-        <span class="font-medium uppercase tracking-wide">PLAY</span>
+        <span class="font-medium uppercase tracking-wide leading-tight">TOURNA-<br>MENT</span>
       </a>
 
       <!-- TITLE - Spans 6 columns and 2 rows -->
@@ -42,10 +42,10 @@ class Navbar extends HTMLElement {
 
       <!-- ROW 2 -->
 
-      <!-- TOURNAMENT - 3 columns -->
-      <a data-navigate="/tournament"
+      <!-- PLAY - 3 columns -->
+      <a data-navigate="/game"
          class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-3">
-        <span class="font-medium uppercase tracking-wide leading-tight">TOURNAMENT</span>
+        <span class="font-medium uppercase tracking-wide">PLAY</span>
       </a>
 
       <!-- DESIGN - 2 columns -->
