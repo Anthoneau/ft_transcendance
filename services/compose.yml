@@ -1,10 +1,11 @@
 services:
-  
+
   nginx:
     build: nginx/.
     container_name: nginx
     ports:
       - "8080:80"
+      - "443:443"
     volumes:
       - ./frontend:/var/www/html
     networks:
@@ -32,8 +33,7 @@ services:
         - node_modules_users:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
     networks:
         - transcendance
-  #   # ports:
-  #   #      - "3000:3000"
+
   auth:
     build: auth/.
     container_name: auth
@@ -45,18 +45,16 @@ services:
       - .env
     networks:
         - transcendance
-  #   # ports:
-  #   #      - "3000:3000"
 
-  # game:
-  #   build: game/.
-  #   container_name: game
-  #   tty: true
-  #   volumes:
-  #       - ./game:/usr/src/app/
-  #       - node_modules_game:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
-  #   networks:
-  #       - transcendance
+  game:
+    build: game/.
+    container_name: game
+    tty: true
+    volumes:
+        - ./game:/usr/src/app/
+        - node_modules_game:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
+    networks:
+        - transcendance
 
 networks:
   transcendance:

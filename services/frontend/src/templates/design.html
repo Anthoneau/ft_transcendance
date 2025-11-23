@@ -1,0 +1,234 @@
+<div class="min-h-screen bg-white p-10">
+    <!-- Grid Container - 16 columns with auto rows -->
+    <div class="grid grid-cols-16 auto-rows-[minmax(3rem,auto)] gap-[2px] bg-black p-[2px] min-h-[calc(100vh-5rem)]">
+
+        <!-- Navbar Section - uses display: contents, spans 2 rows -->
+        <app-navbar></app-navbar>
+
+        <!-- Empty row above content -->
+        <div class="col-span-16 bg-white"></div>
+
+        <!-- Left border column spanning all content rows -->
+        <div class="col-span-1 row-span-9 bg-white"></div>
+
+        <!-- Text -->
+        <div class="col-span-5 bg-white p-5">
+            <h2 class="title-black-bg inline-block">TEXT</h2>
+            <p class="mono-text text-sm">Typography samples and text styles</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex flex-col gap-4">
+            <div>
+                <h2 class="title-black-bg inline-block">TITLE</h2>
+                <p>Default paragraph text uses Arial.</p>
+            </div>
+            <div>
+                <p class="mono-text">Mono text for technical content.</p>
+                <p class="mono-text uppercase">Uppercase mono text.</p>
+                <p class="mono-text text-sm">Small mono text.</p>
+            </div>
+        </div>
+
+        <!-- Right border column spanning all content rows -->
+        <div class="col-span-1 row-span-9 bg-white"></div>
+
+        <!-- Decorative box -->
+        <div class="col-span-5 bg-white p-5">
+            <h2 class="title-black-bg inline-block">DECO BOX</h2>
+            <p class="mono-text text-sm">To add context or decoration</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex items-center gap-4">
+            <!-- Box with vertical text -->
+            <div class="border-2 border-black h-32 w-32 flex items-end justify-start p-2">
+                <span class="vertical-text-left">VERTICAL</span>
+            </div>
+
+            <!-- Box with number top-right and text bottom-left -->
+            <div class="border-2 border-black p-6 h-32 w-32 relative">
+                <span class="mono-number-lg absolute top-3 right-3">01</span>
+                <span class="mono-text text-xs absolute bottom-3 left-3 uppercase">PLAYER</span>
+            </div>
+
+            <!-- Image box -->
+            <div class="border-2 border-black h-32 w-32 overflow-hidden">
+                <img src="/assets/images/two_kids_pong.jpg" alt="Ping Pong Players"
+                    class="w-full h-full object-cover img-brutalist">
+            </div>
+
+            <!-- Box with centered "42" -->
+            <div class="border-2 border-black h-32 w-32 flex items-center justify-center">
+                <span class="mono-number-huge">42</span>
+            </div>
+        </div>
+
+        <!-- Navigation Button -->
+        <div class="col-span-5 bg-white p-5">
+            <h2 class="title-black-bg inline-block">BUTTON</h2>
+            <p class="mono-text text-sm">Two flavors</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex items-center gap-4">
+            <a class="btn-brutalist btn-secondary">
+                CLICK ME
+            </a>
+            <a class="btn-brutalist btn-primary">
+                PLAY GAME
+            </a>
+        </div>
+
+        <!-- Grid System -->
+        <div class="col-span-5 bg-white p-5">
+            <h2 class="title-black-bg inline-block">16-COL GRID</h2>
+            <p class="mono-text text-sm">The bones of the layout system</p>
+        </div>
+        <div class="col-span-9 bg-white p-5">
+            <div class="grid grid-cols-16 gap-[2px] bg-black p-[2px] h-24">
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+                <div class="col-span-1 bg-white"></div>
+            </div>
+        </div>
+
+        <!-- Color Palette -->
+        <div class="col-span-5 bg-white p-5">
+            <h2 class="title-black-bg inline-block">COLORS</h2>
+            <p class="mono-text text-sm">Not so many...</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex items-center gap-4">
+            <div class="w-24 h-24 bg-black border-2 border-black flex items-center justify-center">
+                <span class="text-white mono-text text-xs">#000</span>
+            </div>
+            <div class="w-24 h-24 bg-white border-2 border-black flex items-center justify-center">
+                <span class="text-black mono-text text-xs">#FFF</span>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="col-span-5 bg-white p-5">
+            <h2 class="title-black-bg inline-block">FORM</h2>
+            <p class="mono-text text-sm">Login inputs</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex flex-col gap-4">
+            <div class="flex flex-col gap-2">
+                <label class="mono-text text-xs uppercase">Username</label>
+                <input type="text" placeholder="Enter username"
+                    class="border-2 border-black p-3 input-brutalist bg-white focus:outline-none focus:bg-black focus:text-white focus:placeholder-white hover:bg-black hover:text-white hover:placeholder-white transition-colors duration-200">
+            </div>
+            <div class="flex flex-col gap-2">
+                <label class="mono-text text-xs uppercase">Password</label>
+                <input type="password" placeholder="Enter password"
+                    class="border-2 border-black p-3 input-brutalist bg-white focus:outline-none focus:bg-black focus:text-white focus:placeholder-white hover:bg-black hover:text-white hover:placeholder-white transition-colors duration-200">
+            </div>
+            <button class="btn-brutalist btn-primary self-start">
+                LOGIN
+            </button>
+        </div>
+
+        <!-- Checkbox -->
+        <div class="col-span-5 bg-white p-5">
+            <h2 class="title-black-bg inline-block">CHECKBOX</h2>
+            <p class="mono-text text-sm">Selection options</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex flex-col gap-3">
+            <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox">
+                <span class="mono-text uppercase">Enable 2FA</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" checked>
+                <span class="mono-text uppercase">Remember me</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox">
+                <span class="mono-text uppercase">Notifications</span>
+            </label>
+        </div>
+
+        <!-- Table -->
+        <div class="col-span-5 bg-white p-5">
+            <h2 class="title-black-bg inline-block">TABLE</h2>
+            <p class="mono-text text-sm">Leaderboard style</p>
+        </div>
+        <div class="col-span-9 bg-white p-5">
+            <table class="table-brutalist">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Player</th>
+                        <th class="text-right">Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>01</td>
+                        <td class="uppercase">Alice</td>
+                        <td class="text-right">42</td>
+                    </tr>
+                    <tr>
+                        <td>02</td>
+                        <td class="uppercase">Bob</td>
+                        <td class="text-right">38</td>
+                    </tr>
+                    <tr>
+                        <td>03</td>
+                        <td class="uppercase">Charlie</td>
+                        <td class="text-right">35</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Symbols -->
+        <div class="col-span-5 bg-white p-5">
+            <h2 class="title-black-bg inline-block">SYMBOLS</h2>
+            <p class="mono-text text-sm">Unicode decoration</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex flex-wrap gap-6 items-center">
+            <span class="text-4xl">■</span>
+            <span class="text-4xl">□</span>
+            <span class="text-4xl">▲</span>
+            <span class="text-4xl">△</span>
+            <span class="text-4xl">▼</span>
+            <span class="text-4xl">▽</span>
+            <span class="text-4xl">◀</span>
+            <span class="text-4xl">▶</span>
+            <span class="text-4xl">●</span>
+            <span class="text-4xl">○</span>
+            <span class="text-4xl">◆</span>
+            <span class="text-4xl">◇</span>
+            <span class="text-4xl">┌</span>
+            <span class="text-4xl">┐</span>
+            <span class="text-4xl">└</span>
+            <span class="text-4xl">┘</span>
+            <span class="text-4xl">├</span>
+            <span class="text-4xl">┤</span>
+            <span class="text-4xl">┬</span>
+            <span class="text-4xl">┴</span>
+            <span class="text-4xl">│</span>
+            <span class="text-4xl">─</span>
+        </div>
+
+        <!-- Empty row below content -->
+        <div class="col-span-16 bg-white"></div>
+
+        <!-- Footer Section - uses display: contents -->
+        <app-footer></app-footer>
+
+    </div>
+</div>
