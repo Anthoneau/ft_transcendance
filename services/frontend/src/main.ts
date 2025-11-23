@@ -82,12 +82,20 @@ class Router {
         console.log('Login data', data);
         const loginMessage: {error?: string} = await sendLoginData(data)
         const login_message = document.getElementById("login_message") as HTMLDivElement;
+        const emailVerificationPopup = document.getElementById("emailVerificationPopup") as HTMLDivElement;
         if (loginMessage?.error){
           console.log("show error");
             login_message.textContent = loginMessage.error;
             login_message.classList.remove("hidden");
         } else {
-          this.navigate('game');
+          console.log("popup for two fa")
+          emailVerificationPopup.classList.remove("hidden");
+          emailVerificationPopup.classList.add("flex");
+          const verificationForm: HTMLFormElement = document.getElementById('verificationForm') as HTMLFormElement;
+          verificationForm.addEventListener("submit", (e) =>{
+            e.preventDefault;
+          })
+          // this.navigate('game');
         }
       });
     }

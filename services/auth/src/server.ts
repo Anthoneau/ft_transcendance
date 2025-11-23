@@ -5,7 +5,8 @@ import { verify_password,
       createTokens,
       get_two_fa
     } from './utils.js'
-import {send_mail} from './email.js'
+import {send_mail, generateCode} from './email.js'
+import {saveTwoFACode, clearTwoFACode, getTwoFAData} from './db.js'
 
 import Jwt from 'jsonwebtoken';
 import 'dotenv/config'
@@ -40,29 +41,82 @@ const setupRoutes = () => {
     const id = (await get_user_idAndTokenVersion(email))?.id;
     if (!id) return reply.code(500).send({ error: 'can\'t reach user id' })
     const twoFa = await get_two_fa(id);
-    if (!twoFa) return reply.code(500).send({ error: 'can\'t reach user twoFa' })
+    if (twoFa == undefined) return reply.code(500).send({ error: 'can\'t reach user twoFa' })
     if (twoFa == 1){
         //send email et stack the secret key in the db
-        await send_mail("alpesse.q@outlook.fr", "123");
-        return reply.code(200).send({ message: "2FA ready to be accept"})
+        let code: string = generateCode(6);
+        const expires = new Date(Date.now() + 5 * 60 * 1000); // expire dans 5 min
+        await saveTwoFACode(id, email, code, expires);
+        await send_mail(email, code);
+        return reply.code(200).send({ 'access_token': accessToken, message: "access token fore 2FA"})
     }
    
-
-
-
     // Set HTTP-only cookie
-    // reply.setCookie('refresh_token', refreshToken, {
-    //   httpOnly: true,
-    //   secure: false,        // set to false only in local dev without HTTPS
-    //   sameSite: 'lax',
-    //   path: '/',
-    //   maxAge: 7 * 24 * 60 * 60 // 7 days
-    // })
-    // console.log("send tokens")
-    // return reply.code(200).send({ 'access_token': accessToken, message: "access token"})
+    reply.setCookie('refresh_token', refreshToken, {
+      httpOnly: true,
+      secure: false,        // set to false only in local dev without HTTPS
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 // 7 days
+    })
+    console.log("send tokens")
+    return reply.code(200).send({ 'access_token': accessToken, message: "access token"})
   })
 
-  server.post('/jwt_check', async (req, reply) => {
+  server.post('/verify-2fa', async (request, reply) => {
+  interface VerifyBody { email?: string; code?: string }
+
+  const { email, code } = request.body as VerifyBody;
+
+  if (!email) return reply.code(400).send({ error: "email required" });
+  if (!code) return reply.code(400).send({ error: "code required" });
+
+  // Récupération du 2FA depuis la DB
+  const record = await getTwoFAData(email);
+  if (!record) {
+    return reply.code(400).send({ error: "No 2FA code found for this email" });
+  }
+
+  // Vérifier expiration
+  const now = new Date();
+  const expiresAt = new Date(record.two_fa_expires_at);
+
+  if (now > expiresAt) {
+    return reply.code(403).send({ error: "2FA code expired" });
+  }
+
+  // Vérifier code
+  if (record.two_fa_code !== code) {
+    return reply.code(403).send({ error: "Invalid 2FA code" });
+  }
+
+  // Si OK : supprimer le code de la DB
+  await clearTwoFACode(record.user_id);
+
+  // Générer les tokens
+  const { refreshToken, accessToken, error } = await createTokens(email);
+  if (error) {
+    return reply.code(500).send({ error: "Failed to create tokens" });
+  }
+
+  // Set HTTP-only refresh cookie
+  reply.setCookie("refresh_token", refreshToken, {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60,
+  });
+
+  return reply.code(200).send({
+    access_token: accessToken,
+    message: "2FA validated, login complete"
+  });
+  
+});
+
+
+  server.post('/jwt_check', async (req: any, reply: any) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
