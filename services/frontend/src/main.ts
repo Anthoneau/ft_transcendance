@@ -12,8 +12,11 @@ router.addRoute('/friends', 'friends');
 router.addRoute('/tournament', 'tournament');
 router.addRoute('/design', 'design');
 router.addRoute('/profile', 'profile');
+router.addRoute('/login', 'login');
+router.addRoute('/register', 'register');
 
 // Start the application
 router.start();
 
 console.log('🚀 Transcendence started!');
+

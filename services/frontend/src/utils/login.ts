@@ -74,4 +74,11 @@ export async function sendTwoFACode(data: TwoFAData): Promise<{ error?: string }
   }
 }
 
-
+export function loginListener(){
+  const element: HTMLElement | null = document.getElementById('formClass') as HTMLElement | null;
+  if (element){
+      element.addEventListener("click", () =>{
+          console.log("we are in login")
+      })
+  }
+}

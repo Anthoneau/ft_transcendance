@@ -6,5 +6,9 @@
   {
     "type": "sqlite",
     "path": "/Users/quentin/code/transcendance/services/auth/auth.db"
+  },
+  {
+    "type": "sqlite",
+    "path": "/Users/quentin/code/transcendance/services/users/users.db"
   }
 ]

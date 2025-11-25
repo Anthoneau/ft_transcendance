@@ -1,5 +1,7 @@
 // SPA Router using History API
 // Loads HTML templates dynamically and handles navigation
+import { loginListener } from '../utils/login.js';
+import { registerListener } from '../utils/register.js';
 class Router {
     constructor() {
         this.routes = new Map();
@@ -50,6 +52,9 @@ class Router {
             if (navbar && typeof navbar.updateActiveLink === 'function') {
                 navbar.updateActiveLink();
             }
+            //set up the listeners
+            await registerListener();
+            await loginListener();
         }
         catch (error) {
             console.error('Failed to load template:', error);

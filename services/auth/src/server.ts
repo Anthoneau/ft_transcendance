@@ -1,122 +1,129 @@
-import Fastify, { FastifyInstance } from 'fastify'
-import { verify_password,
-      get_user_idAndTokenVersion,
-      get_token_version,
-      createTokens,
-      get_two_fa
-    } from './utils.js'
-import {send_mail, generateCode} from './email.js'
-import {saveTwoFACode, clearTwoFACode, getTwoFAData} from './db.js'
+import Fastify, { FastifyInstance } from "fastify";
+import { clearTwoFACode, getTwoFAData, saveTwoFACode } from "./db.js";
+import { generateCode, send_mail } from "./email.js";
+import {
+  createTokens,
+  get_token_version,
+  get_two_fa,
+  get_user_idAndTokenVersion,
+  verify_password,
+} from "./utils.js";
 
-import Jwt from 'jsonwebtoken';
-import 'dotenv/config'
-import cookie from '@fastify/cookie'
+import cookie from "@fastify/cookie";
+import "dotenv/config";
+import Jwt from "jsonwebtoken";
 
 const jwt = Jwt;
 const server: FastifyInstance = Fastify({
-  logger: true
-})
+  logger: true,
+});
 
 // Main route
 const setupRoutes = () => {
-  server.post('/login', async (request, reply) => {
-
-    interface LoginBody { email?: string; password?: string }
-
-    const { email, password } = request.body as LoginBody
-    if (!email) return reply.code(400).send({ error: 'email required' })
-    if (!password) return reply.code(400).send({ error: 'password required' })
-
-    //verify password and email
-    const response = await verify_password(email, password)
-    if (!response.valid) {
-      return reply.code(403).send({ error: response.error || "Wrong password or email" });
+  server.post("/login", async (request: any, reply: any) => {
+    interface LoginBody {
+      email?: string;
+      password?: string;
     }
 
-    const {refreshToken, accessToken, error} = await createTokens(email);
-    if (error){
-      return reply.code(500).send({ error: 'create jwts failed' })
+    const { email, password } = request.body as LoginBody;
+    if (!email) return reply.code(400).send({ error: "email required" });
+    if (!password) return reply.code(400).send({ error: "password required" });
+
+    //verify password and email
+    const response = await verify_password(email, password);
+    if (!response.valid) {
+      return reply
+        .code(403)
+        .send({ error: response.error || "Wrong password or email" });
+    }
+
+    const { refreshToken, accessToken, error } = await createTokens(email);
+    if (error) {
+      return reply.code(500).send({ error: "create jwts failed" });
     }
 
     const id = (await get_user_idAndTokenVersion(email))?.id;
-    if (!id) return reply.code(500).send({ error: 'can\'t reach user id' })
+    if (!id) return reply.code(500).send({ error: "can't reach user id" });
     const twoFa = await get_two_fa(id);
-    if (twoFa == undefined) return reply.code(500).send({ error: 'can\'t reach user twoFa' })
-    if (twoFa == 1){
-        //send email et stack the secret key in the db
-        let code: string = generateCode(6);
-        const expires = new Date(Date.now() + 5 * 60 * 1000); // expire dans 5 min
-        await saveTwoFACode(id, email, code, expires);
-        await send_mail(email, code);
-        return reply.code(200).send({ 'access_token': accessToken, message: "access token fore 2FA"})
+    if (twoFa == undefined)
+      return reply.code(500).send({ error: "can't reach user twoFa" });
+    if (twoFa == 1) {
+      //send email et stack the secret key in the db
+
+      return reply
+        .code(200)
+        .send({ access_token: accessToken, message: "access token fore 2FA" });
     }
-   
+
     // Set HTTP-only cookie
-    reply.setCookie('refresh_token', refreshToken, {
+    reply.setCookie("refresh_token", refreshToken, {
       httpOnly: true,
-      secure: false,        // set to false only in local dev without HTTPS
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 7 * 24 * 60 * 60 // 7 days
-    })
-    console.log("send tokens")
-    return reply.code(200).send({ 'access_token': accessToken, message: "access token"})
-  })
+      secure: false, // set to false only in local dev without HTTPS
+      sameSite: "lax",
+      path: "/",
+      maxAge: 7 * 24 * 60 * 60, // 7 days
+    });
+    console.log("send tokens");
+    return reply
+      .code(200)
+      .send({ access_token: accessToken, message: "access token" });
+  });
+  server.post("/send-email-code", async (req: any, res: any) => {
+    interface reqBody {
+      email: string;
+    }
+    const { email } = req.body as reqBody;
+    if (!email) return res.code(400).send({ error: "email required" });
 
-  server.post('/verify-2fa', async (request, reply) => {
-  interface VerifyBody { email?: string; code?: string }
-
-  const { email, code } = request.body as VerifyBody;
-
-  if (!email) return reply.code(400).send({ error: "email required" });
-  if (!code) return reply.code(400).send({ error: "code required" });
-
-  // Récupération du 2FA depuis la DB
-  const record = await getTwoFAData(email);
-  if (!record) {
-    return reply.code(400).send({ error: "No 2FA code found for this email" });
-  }
-
-  // Vérifier expiration
-  const now = new Date();
-  const expiresAt = new Date(record.two_fa_expires_at);
-
-  if (now > expiresAt) {
-    return reply.code(403).send({ error: "2FA code expired" });
-  }
-
-  // Vérifier code
-  if (record.two_fa_code !== code) {
-    return reply.code(403).send({ error: "Invalid 2FA code" });
-  }
-
-  // Si OK : supprimer le code de la DB
-  await clearTwoFACode(record.user_id);
-
-  // Générer les tokens
-  const { refreshToken, accessToken, error } = await createTokens(email);
-  if (error) {
-    return reply.code(500).send({ error: "Failed to create tokens" });
-  }
-
-  // Set HTTP-only refresh cookie
-  reply.setCookie("refresh_token", refreshToken, {
-    httpOnly: true,
-    secure: false,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 7 * 24 * 60 * 60,
+    let code: string = generateCode(6);
+    const expires = new Date(Date.now() + 5 * 60 * 1000); // expire dans 5 min
+    await saveTwoFACode(email, code, expires);
+    await send_mail(email, code);
+    return res.code(200).send({ message: "access token fore 2FA" });
   });
 
-  return reply.code(200).send({
-    access_token: accessToken,
-    message: "2FA validated, login complete"
+  server.post("/verify-2fa", async (request: any, reply: any) => {
+    interface VerifyBody {
+      email?: string;
+      code?: string;
+    }
+
+    const { email, code } = request.body as VerifyBody;
+
+    if (!email) return reply.code(400).send({ error: "email required" });
+    if (!code) return reply.code(400).send({ error: "code required" });
+
+    // Récupération du 2FA depuis la DB
+    const record = await getTwoFAData(email);
+    if (!record) {
+      return reply
+        .code(400)
+        .send({ error: "No 2FA code found for this email" });
+    }
+
+    // Vérifier expiration
+    const now = new Date();
+    const expiresAt = new Date(record.two_fa_expires_at);
+
+    if (now > expiresAt) {
+      return reply.code(403).send({ error: "2FA code expired" });
+    }
+
+    // Vérifier code
+    if (record.two_fa_code !== code) {
+      return reply.code(403).send({ error: "Invalid 2FA code" });
+    }
+
+    // Si OK : supprimer le code de la DB
+    await clearTwoFACode(record.user_id);
+
+    return reply.code(200).send({
+      message: "2FA validated",
+    });
   });
-  
-});
 
-
-  server.post('/jwt_check', async (req: any, reply: any) => {
+  server.post("/jwt_check", async (req: any, reply: any) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -128,37 +135,51 @@ const setupRoutes = () => {
 
     if (!accessTokenSecret) {
       req.log.error("ACCESS_TOKEN_SECRET is not set in environment variables");
-      return reply.code(500).send({ error: "internal error"});
+      return reply.code(500).send({ error: "internal error" });
     }
 
     try {
       const payload = jwt.verify(token, accessTokenSecret) as { sub: string };
-      return reply.code(200).send({ id: payload.sub, version: payload.version });
+      return reply
+        .code(200)
+        .send({ id: payload.sub, version: payload.version });
     } catch (err) {
-      return reply.code(403).send({ error: "forbidden"});
+      return reply.code(403).send({ error: "forbidden" });
     }
-  })
+  });
 
-  server.post('/refresh', async (req, res) =>{
+  server.post("/refresh", async (req, res) => {
     const refreshToken = (req.cookies as any)?.refresh_token;
     const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
     const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
 
     if (!refreshTokenSecret || !accessTokenSecret) {
       req.log.error("ACCESS_TOKEN_SECRET or REFRESH_TOKEN_SECRET is not set");
-      return res.code(500).send({ error: "internal_error", message: "Server misconfiguration" });
+      return res
+        .code(500)
+        .send({ error: "internal_error", message: "Server misconfiguration" });
     }
 
     if (!refreshToken) {
-      return res.code(401).send({ error: "unauthorized", message: "No refresh token provided" });
+      return res
+        .code(401)
+        .send({ error: "unauthorized", message: "No refresh token provided" });
     }
 
     try {
-      const payload = jwt.verify(refreshToken, refreshTokenSecret) as { sub: number, version: number };
+      const payload = jwt.verify(refreshToken, refreshTokenSecret) as {
+        sub: number;
+        version: number;
+      };
       //get the version
       const version = await get_token_version(payload.sub);
       if (!version || version !== payload.version)
-         return res.code(403).send({ error: "forbidden", message: payload.version.toString() + version?.toString() });
+        return res
+          .code(403)
+          .send({
+            error: "forbidden",
+            message: payload.version.toString() + version?.toString(),
+          });
       // Créer un nouvel access token
       const newAccessToken = jwt.sign({ sub: payload.sub }, accessTokenSecret, {
         algorithm: "HS256",
@@ -167,40 +188,44 @@ const setupRoutes = () => {
 
       return res.code(200).send({ accessToken: newAccessToken });
     } catch (err) {
-      return res.code(403).send({ error: "forbidden", message: "Invalid refresh token" });
+      return res
+        .code(403)
+        .send({ error: "forbidden", message: "Invalid refresh token" });
     }
-  })
+  });
 
-  server.post('/logout', async (req, reply) => {
+  server.post("/logout", async (req, reply) => {
     const refreshToken = (req.cookies as any)?.refresh_token;
     const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
-    const payload = jwt.verify(refreshToken, refreshTokenSecret) as { sub: number, version: number };
+    const payload = jwt.verify(refreshToken, refreshTokenSecret) as {
+      sub: number;
+      version: number;
+    };
 
     const response = await fetch("http://users:3000/modifyUserTokenVersion", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: payload.sub}),
+      body: JSON.stringify({ id: payload.sub }),
     });
 
-    reply.clearCookie('refresh_token', {
-        path: '/'
+    reply.clearCookie("refresh_token", {
+      path: "/",
     });
-    return reply.code(200).send({ message: 'Logged out' });
+    return reply.code(200).send({ message: "Logged out" });
   });
-
-}
+};
 
 const startServer = async () => {
   try {
-    await server.register(cookie)
+    await server.register(cookie);
     // If startServer is the only place you call it, also:
     await server.listen({
       port: 3000,
-      host: '0.0.0.0'
-    })
+      host: "0.0.0.0",
+    });
     server.log.info(`Server listening on port 3000`);
   } catch (err) {
-    server.log.error(err)
+    server.log.error(err);
   }
-}
-export { setupRoutes, startServer }
+};
+export { setupRoutes, startServer };
