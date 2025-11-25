@@ -64,10 +64,6 @@ export async function registerListener() {
       password: formData.get("password"),
       confirmPassword: formData.get("password_confirm"),
     };
-
-    console.log("Subscribe data", data);
-    await sendEmail((data.email)?.toString()) // send the verification email
-
     
     const subscribeMessage = await sendRegisterData(data);
     const message_display = document.getElementById(

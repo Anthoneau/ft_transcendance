@@ -48,7 +48,7 @@ const setupRoutes = () => {
             console.log("mail sent");
             return reply
                 .code(200)
-                .send({ message: "email sent with 2FA code" });
+                .send({ twoFa: true, message: "email sent with 2FA code" });
         }
         // Set HTTP-only cookie
         reply.setCookie("refresh_token", refreshToken, {
@@ -61,7 +61,17 @@ const setupRoutes = () => {
         console.log("send tokens");
         return reply
             .code(200)
-            .send({ access_token: accessToken, message: "access token" });
+            .send({ twoFa: false, access_token: accessToken, message: "access token" });
+    });
+    server.post("/send-email-code", async (req, res) => {
+        const { email } = req.body;
+        if (!email)
+            return res.code(400).send({ error: "email required" });
+        let code = generateCode(6);
+        const expires = new Date(Date.now() + 5 * 60 * 1000); // expire dans 5 min
+        await saveTwoFACode(email, code, expires);
+        // await send_mail(email, code);
+        return res.code(200).send({ message: "email sent" });
     });
     server.post("/verify-2fa", async (request, reply) => {
         const { email, code } = request.body;
@@ -107,25 +117,28 @@ const setupRoutes = () => {
             .code(200)
             .send({ access_token: accessToken, message: "access token, twofa valide" });
     });
-    server.post("/jwt_check", async (req, reply) => {
+    server.get("/jwt_check", async (req, reply) => {
         const authHeader = req.headers.authorization;
+        // Pas de token → refus d’accès
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            return reply.code(401).send({ error: "unauthorized, no token provided" });
+            return reply.code(401).send();
         }
-        const token = authHeader.split(" ")[1]; // on récupère le token après "Bearer"
+        const token = authHeader.split(" ")[1];
         const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
         if (!accessTokenSecret) {
-            req.log.error("ACCESS_TOKEN_SECRET is not set in environment variables");
-            return reply.code(500).send({ error: "internal error" });
+            req.log.error("ACCESS_TOKEN_SECRET is not set");
+            return reply.code(500).send();
         }
         try {
-            const payload = jwt.verify(token, accessTokenSecret);
-            return reply
-                .code(200)
-                .send({ id: payload.sub, version: payload.version });
+            // Vérification du JWT
+            jwt.verify(token, accessTokenSecret);
+            // IMPORTANT POUR NGINX :
+            // 204 = No Content (parfait pour auth_request)
+            return reply.code(204).send();
         }
         catch (err) {
-            return reply.code(403).send({ error: "forbidden" });
+            // Token invalide
+            return reply.code(401).send();
         }
     });
     server.post("/refresh", async (req, res) => {
@@ -197,15 +210,3 @@ const startServer = async () => {
     }
 };
 export { setupRoutes, startServer };
-// server.post("/send-email-code", async (req: any, res: any) => {
-//   interface reqBody {
-//     email: string;
-//   }
-//   const { email } = req.body as reqBody;
-//   if (!email) return res.code(400).send({ error: "email required" });
-//   let code: string = generateCode(6);
-//   const expires = new Date(Date.now() + 5 * 60 * 1000); // expire dans 5 min
-//   await saveTwoFACode(email, code, expires);
-//   await send_mail(email, code);
-//   return res.code(200).send({ message: "access token fore 2FA" });
-// });
