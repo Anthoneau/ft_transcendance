@@ -10,5 +10,9 @@
   {
     "type": "sqlite",
     "path": "/Users/quentin/code/transcendance/services/users/users.db"
+  },
+  {
+    "type": "sqlite",
+    "path": "/home/qalpesse/Documents/transcendance/services/auth/auth.db"
   }
 ]

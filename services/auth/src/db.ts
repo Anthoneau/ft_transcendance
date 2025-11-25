@@ -13,13 +13,13 @@ export async function initDb() {
 
   await db.exec(`
     CREATE TABLE IF NOT EXISTS auth_data (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      email TEXT NOT NULL UNIQUE,
-      two_fa_code TEXT,
-      two_fa_expires_at DATETIME,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    two_fa_code TEXT,
+    two_fa_expires_at DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
   `);
   console.log("✅ Auth data table ready!");
 }

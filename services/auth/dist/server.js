@@ -1,6 +1,6 @@
 import Fastify from "fastify";
 import { clearTwoFACode, getTwoFAData, saveTwoFACode } from "./db.js";
-import { generateCode, send_mail } from "./email.js";
+import { generateCode } from "./email.js";
 import { createTokens, get_token_version, get_two_fa, get_user_idAndTokenVersion, verify_password, } from "./utils.js";
 import cookie from "@fastify/cookie";
 import "dotenv/config";
@@ -24,6 +24,7 @@ const setupRoutes = () => {
                 .code(403)
                 .send({ error: response.error || "Wrong password or email" });
         }
+        //create the tokens
         const { refreshToken, accessToken, error } = await createTokens(email);
         if (error) {
             return reply.code(500).send({ error: "create jwts failed" });
@@ -35,10 +36,19 @@ const setupRoutes = () => {
         if (twoFa == undefined)
             return reply.code(500).send({ error: "can't reach user twoFa" });
         if (twoFa == 1) {
+            console.log("setup two fa");
             //send email et stack the secret key in the db
+            console.log("generate code");
+            let code = generateCode(6);
+            const expires = new Date(Date.now() + 5 * 60 * 1000); // expire dans 5 min
+            console.log("save code");
+            await saveTwoFACode(email, code, expires);
+            console.log("send mail");
+            // await send_mail(email, code);
+            console.log("mail sent");
             return reply
                 .code(200)
-                .send({ access_token: accessToken, message: "access token fore 2FA" });
+                .send({ message: "email sent with 2FA code" });
         }
         // Set HTTP-only cookie
         reply.setCookie("refresh_token", refreshToken, {
@@ -52,16 +62,6 @@ const setupRoutes = () => {
         return reply
             .code(200)
             .send({ access_token: accessToken, message: "access token" });
-    });
-    server.post("/send-email-code", async (req, res) => {
-        const { email } = req.body;
-        if (!email)
-            return res.code(400).send({ error: "email required" });
-        let code = generateCode(6);
-        const expires = new Date(Date.now() + 5 * 60 * 1000); // expire dans 5 min
-        await saveTwoFACode(email, code, expires);
-        await send_mail(email, code);
-        return res.code(200).send({ message: "access token fore 2FA" });
     });
     server.post("/verify-2fa", async (request, reply) => {
         const { email, code } = request.body;
@@ -88,9 +88,24 @@ const setupRoutes = () => {
         }
         // Si OK : supprimer le code de la DB
         await clearTwoFACode(record.user_id);
-        return reply.code(200).send({
-            message: "2FA validated",
+        // response with jwts
+        //create the tokens
+        const { refreshToken, accessToken, error } = await createTokens(email);
+        if (error) {
+            return reply.code(500).send({ error: "create jwts failed" });
+        }
+        // Set HTTP-only cookie
+        reply.setCookie("refresh_token", refreshToken, {
+            httpOnly: true,
+            secure: false, // set to false only in local dev without HTTPS
+            sameSite: "lax",
+            path: "/",
+            maxAge: 7 * 24 * 60 * 60, // 7 days
         });
+        console.log("send tokens");
+        return reply
+            .code(200)
+            .send({ access_token: accessToken, message: "access token, twofa valide" });
     });
     server.post("/jwt_check", async (req, reply) => {
         const authHeader = req.headers.authorization;
@@ -182,3 +197,15 @@ const startServer = async () => {
     }
 };
 export { setupRoutes, startServer };
+// server.post("/send-email-code", async (req: any, res: any) => {
+//   interface reqBody {
+//     email: string;
+//   }
+//   const { email } = req.body as reqBody;
+//   if (!email) return res.code(400).send({ error: "email required" });
+//   let code: string = generateCode(6);
+//   const expires = new Date(Date.now() + 5 * 60 * 1000); // expire dans 5 min
+//   await saveTwoFACode(email, code, expires);
+//   await send_mail(email, code);
+//   return res.code(200).send({ message: "access token fore 2FA" });
+// });
