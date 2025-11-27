@@ -57,7 +57,7 @@ const setupRoutes = () => {
         console.log("send tokens");
         return reply
             .code(200)
-            .send({ twoFa: false, access_token: accessToken, message: "access token" });
+            .send({ twoFa: false, accessToken: accessToken, message: "access token" });
     });
     server.post("/send-email-code", async (req, res) => {
         const { email } = req.body;
@@ -111,7 +111,7 @@ const setupRoutes = () => {
         console.log("send tokens");
         return reply
             .code(200)
-            .send({ access_token: accessToken, message: "access token, twofa valide" });
+            .send({ accessToken: accessToken, message: "access token, twofa valide" });
     });
     server.get("/jwt_check", async (req, reply) => {
         const authHeader = req.headers.authorization;

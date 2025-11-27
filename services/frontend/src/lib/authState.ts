@@ -10,10 +10,9 @@ type AuthUser = {
 type AuthListener = () => void;
 
 class AuthState {
-    private user: AuthUser | null = null;
     private listeners: Set<AuthListener> = new Set();
 
-    // --- Token Management (using sessionStorage like Quentin's implementation) ---
+    // --- Token Management ---
 
     getAccessToken(): string | null {
         return sessionStorage.getItem('access_token');
@@ -27,14 +26,15 @@ class AuthState {
         sessionStorage.removeItem('access_token');
     }
 
-    // --- User Management ---
+    // --- User Management (persisted in sessionStorage) ---
 
     getUser(): AuthUser | null {
-        return this.user;
+        const stored = sessionStorage.getItem('user');
+        return stored ? JSON.parse(stored) : null;
     }
 
     setUser(user: AuthUser): void {
-        this.user = user;
+        sessionStorage.setItem('user', JSON.stringify(user));
         this.notifyListeners();
     }
 
@@ -42,13 +42,13 @@ class AuthState {
 
     setAuth(token: string, user: AuthUser): void {
         this.setAccessToken(token);
-        this.user = user;
+        sessionStorage.setItem('user', JSON.stringify(user));
         this.notifyListeners();
     }
 
     clearAuth(): void {
         this.clearAccessToken();
-        this.user = null;
+        sessionStorage.removeItem('user');
         this.notifyListeners();
     }
 

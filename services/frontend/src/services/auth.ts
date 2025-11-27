@@ -5,6 +5,33 @@ import { authState } from '../lib/authState.js';
 
 const AUTH_API = '/auth';
 
+// --- Helper: Decode user ID from JWT ---
+
+function getUserIdFromToken(token: string): number {
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        return payload.sub;
+    } catch {
+        return 0;
+    }
+}
+
+// --- Helper: Fetch user profile to get username ---
+
+async function fetchUserProfile(token: string): Promise<{ username?: string }> {
+    try {
+        const response = await fetch('/users/me', {
+            headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (response.ok) {
+            return await response.json();
+        }
+    } catch {
+        // Ignore errors, username is optional
+    }
+    return {};
+}
+
 // --- Types ---
 
 export interface LoginResult {
@@ -40,25 +67,25 @@ export async function login(email: string, password: string): Promise<LoginResul
         }
 
         const result = await response.json();
-        console.log('Login response:', result);
 
         // Check if 2FA is required
         if (result.twoFa) {
             return { success: true, twoFaRequired: true };
         }
 
-        // Check if we got a token
-        if (!result.access_token) {
-            console.warn('⚠️ Login succeeded but no access_token received!');
-            console.warn('Backend needs to return { access_token: "..." }');
-            // Still return success so user sees something, but auth won't work fully
-            return { success: true, twoFaRequired: false };
+        // Check if we got a token (now using camelCase)
+        if (!result.accessToken) {
+            return { success: false, error: 'No access token received' };
         }
 
-        // No 2FA, save token and user
-        authState.setAuth(result.access_token, {
-            id: result.id,
+        // Save token and user (decode ID from JWT, fetch username)
+        const userId = getUserIdFromToken(result.accessToken);
+        const profile = await fetchUserProfile(result.accessToken);
+
+        authState.setAuth(result.accessToken, {
+            id: userId,
             email: email,
+            username: profile.username,
         });
 
         return { success: true, twoFaRequired: false };
@@ -86,11 +113,15 @@ export async function verify2FA(email: string, code: string): Promise<TwoFAResul
 
         const result = await response.json();
 
-        // Save token after successful 2FA
-        if (result.access_token) {
-            authState.setAuth(result.access_token, {
-                id: result.id,
+        // Save token after successful 2FA (now using camelCase)
+        if (result.accessToken) {
+            const userId = getUserIdFromToken(result.accessToken);
+            const profile = await fetchUserProfile(result.accessToken);
+
+            authState.setAuth(result.accessToken, {
+                id: userId,
                 email: email,
+                username: profile.username,
             });
         }
 
@@ -117,8 +148,7 @@ export async function resend2FACode(email: string): Promise<{ success: boolean; 
         }
 
         return { success: true };
-    } catch (error) {
-        console.error('Resend code error:', error);
+    } catch {
         return { success: false, error: 'Network or server error' };
     }
 }
@@ -131,8 +161,8 @@ export async function logout(): Promise<void> {
             method: 'POST',
             credentials: 'include',
         });
-    } catch (error) {
-        console.error('Logout error:', error);
+    } catch {
+        // Ignore logout errors
     } finally {
         // Always clear local state, even if API call fails
         authState.clearAuth();
@@ -149,48 +179,13 @@ export async function refreshSession(): Promise<boolean> {
         });
 
         if (!response.ok) {
-            console.log('Refresh token invalid or expired');
             return false;
         }
 
         const result = await response.json();
         authState.setAccessToken(result.accessToken);
         return true;
-    } catch (error) {
-        console.error('Refresh error:', error);
-        return false;
-    }
-}
-
-// --- Token Validation ---
-
-export async function checkToken(): Promise<boolean> {
-    const token = authState.getAccessToken();
-
-    // No token? Try to refresh
-    if (!token) {
-        console.log('No access token, trying refresh...');
-        return await refreshSession();
-    }
-
-    // Validate current token
-    try {
-        const response = await fetch(`${AUTH_API}/jwt_check`, {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-            },
-        });
-
-        if (response.ok) {
-            return true;
-        }
-
-        // Token invalid, try refresh
-        console.log('Token invalid, trying refresh...');
-        return await refreshSession();
-    } catch (error) {
-        console.error('Token check error:', error);
+    } catch {
         return false;
     }
 }
@@ -203,26 +198,20 @@ export async function register(
     password: string
 ): Promise<RegisterResult> {
     try {
-        console.log('Registering user:', { username, email });
-
         const response = await fetch('/users/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username, email, password }),
         });
 
-        console.log('Register response status:', response.status);
-
         const data = await response.json().catch(() => ({}));
-        console.log('Register response data:', data);
 
         if (!response.ok) {
             return { success: false, error: data.error || 'Registration failed' };
         }
 
         return { success: true };
-    } catch (error) {
-        console.error('Register error:', error);
+    } catch {
         return { success: false, error: 'Network or server error' };
     }
 }

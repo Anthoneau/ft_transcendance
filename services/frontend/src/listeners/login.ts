@@ -4,8 +4,20 @@
 import { login, verify2FA, resend2FACode } from '../services/auth.js';
 import { router } from '../lib/router.js';
 
-// Store email for 2FA flow
-let pendingEmail: string = '';
+// Helper to manage pending 2FA email in sessionStorage
+const PENDING_EMAIL_KEY = 'pending2FAEmail';
+
+function getPendingEmail(): string {
+    return sessionStorage.getItem(PENDING_EMAIL_KEY) || '';
+}
+
+function setPendingEmail(email: string): void {
+    sessionStorage.setItem(PENDING_EMAIL_KEY, email);
+}
+
+function clearPendingEmail(): void {
+    sessionStorage.removeItem(PENDING_EMAIL_KEY);
+}
 
 /**
  * Initialize login form listeners
@@ -21,6 +33,11 @@ export function loginListener(): void {
     setupVerificationPopup();
     setupCancelButton();
     setupResendButton();
+
+    // Check if there's a pending 2FA (e.g., page was refreshed)
+    if (getPendingEmail()) {
+        show2FAPopup();
+    }
 }
 
 // --- Login Form ---
@@ -35,11 +52,12 @@ async function handleLoginSubmit(e: Event): Promise<void> {
     const password = formData.get('password') as string;
 
     // Store email for potential 2FA
-    pendingEmail = email;
+    setPendingEmail(email);
 
     const result = await login(email, password);
 
     if (!result.success) {
+        clearPendingEmail();
         showError(result.error || 'Login failed');
         return;
     }
@@ -47,7 +65,8 @@ async function handleLoginSubmit(e: Event): Promise<void> {
     if (result.twoFaRequired) {
         show2FAPopup();
     } else {
-        // Success! Navigate to home or saved redirect
+        // Success! Clear pending and navigate
+        clearPendingEmail();
         const redirect = sessionStorage.getItem('redirectAfterLogin') || '/';
         sessionStorage.removeItem('redirectAfterLogin');
         router.navigate(redirect);
@@ -89,15 +108,23 @@ function setupVerificationPopup(): void {
 
         const formData = new FormData(verificationForm);
         const code = formData.get('verification_code') as string;
+        const email = getPendingEmail();
 
-        const result = await verify2FA(pendingEmail, code);
+        if (!email) {
+            showVerificationError('Session expired. Please login again.');
+            hide2FAPopup();
+            return;
+        }
+
+        const result = await verify2FA(email, code);
 
         if (!result.success) {
             showVerificationError(result.error || 'Verification failed');
             return;
         }
 
-        // Success! Hide popup and navigate
+        // Success! Clear pending, hide popup and navigate
+        clearPendingEmail();
         hide2FAPopup();
         const redirect = sessionStorage.getItem('redirectAfterLogin') || '/';
         sessionStorage.removeItem('redirectAfterLogin');
@@ -110,7 +137,7 @@ function setupCancelButton(): void {
     if (cancelBtn) {
         cancelBtn.addEventListener('click', () => {
             hide2FAPopup();
-            pendingEmail = '';
+            clearPendingEmail();
         });
     }
 }
@@ -120,14 +147,12 @@ function setupResendButton(): void {
     if (!resendBtn) return;
 
     resendBtn.addEventListener('click', async () => {
-        if (!pendingEmail) return;
+        const email = getPendingEmail();
+        if (!email) return;
 
-        const result = await resend2FACode(pendingEmail);
+        const result = await resend2FACode(email);
 
-        if (result.success) {
-            // Could show a success message here
-            console.log('Code resent successfully');
-        } else {
+        if (!result.success) {
             showVerificationError(result.error || 'Failed to resend code');
         }
     });

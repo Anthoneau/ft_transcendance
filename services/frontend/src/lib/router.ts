@@ -2,7 +2,7 @@
 // Loads HTML templates dynamically and handles navigation
 // Includes route guards for protected pages
 
-import { checkToken } from '../services/auth.js';
+import { refreshSession } from '../services/auth.js';
 import { authState } from './authState.js';
 import { loginListener, registerListener, profileListener } from '../listeners/index.js';
 
@@ -74,7 +74,12 @@ class Router {
 
         // Check if this is a protected route
         if (protectedRoutes.has(templateName)) {
-            const isAuth = await checkToken();
+            // Check if authenticated, try refresh if not
+            let isAuth = authState.isAuthenticated();
+            if (!isAuth) {
+                isAuth = await refreshSession();
+            }
+
             if (!isAuth) {
                 console.log(`Protected route "${templateName}" - redirecting to login`);
                 // Save the intended destination
