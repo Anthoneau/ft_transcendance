@@ -3,9 +3,8 @@ import { clearTwoFACode, getTwoFAData, saveTwoFACode } from "./db.js";
 import { generateCode, send_mail } from "./email.js";
 import {
   createTokens,
-  get_token_version,
-  get_two_fa,
-  get_user_idAndTokenVersion,
+  getUserByEmail,
+  getUserById,
   verify_password,
 } from "./utils.js";
 
@@ -37,20 +36,15 @@ const setupRoutes = () => {
         .code(403)
         .send({ error: response.error || "Wrong password or email" });
     }
+    const user = await getUserByEmail(email);
+    if (!user)
+      return reply.code(500).send({error: "can't fetch user data"})
+    console.log(user)
 
     //create the tokens
-    const { refreshToken, accessToken, error } = await createTokens(email);
-    if (error) {
-      return reply.code(500).send({ error: "create jwts failed" });
-    }
+    const { refreshToken, accessToken} = await createTokens(email, user.id, user.token_Version);
 
-    const id = (await get_user_idAndTokenVersion(email))?.id;
-    if (!id) return reply.code(500).send({ error: "can't reach user id" });
-
-    const twoFa = await get_two_fa(id);
-    if (twoFa == undefined)
-      return reply.code(500).send({ error: "can't reach user twoFa" });
-    if (twoFa == 1) {
+    if (user.twoFa == 1) {
       console.log("setup two fa")
       //send email et stack the secret key in the db
       console.log("generate code")
@@ -131,10 +125,10 @@ const setupRoutes = () => {
 
     // response with jwts
     //create the tokens
-    const { refreshToken, accessToken, error } = await createTokens(email);
-    if (error) {
-      return reply.code(500).send({ error: "create jwts failed" });
-    }
+    const user = await getUserByEmail(email);
+    if (!user)
+      return reply.code(500).send({error: "can't fetch user data"})
+    const { refreshToken, accessToken} = await createTokens(email, user.id, user.token_Version);
     // Set HTTP-only cookie
     reply.setCookie("refresh_token", refreshToken, {
       httpOnly: true,
@@ -151,13 +145,16 @@ const setupRoutes = () => {
 
   server.get("/jwt_check", async (req: any, reply: any) => {
     const authHeader = req.headers.authorization;
+    console.log("checking JWT!")
 
     // Pas de token → refus d’accès
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      console.log("no bearer header")
       return reply.code(401).send();
     }
-
+    console.log("authHeader: " + authHeader)
     const token = authHeader.split(" ")[1];
+    console.log("token: " + token);
     const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
 
     if (!accessTokenSecret) {
@@ -167,13 +164,17 @@ const setupRoutes = () => {
 
     try {
       // Vérification du JWT
-      jwt.verify(token, accessTokenSecret);
 
-      // IMPORTANT POUR NGINX :
-      // 204 = No Content (parfait pour auth_request)
-      return reply.code(204).send();
+     const payload = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+      console.log("id form payload " + payload.sub)
+    reply
+      .header("X-User-Id", payload.sub)
+      .code(204)
+      .send();
+      return reply.send();
     } catch (err) {
       // Token invalide
+      console.log(err)
       return reply.code(401).send();
     }
 });
@@ -203,7 +204,10 @@ const setupRoutes = () => {
         version: number;
       };
       //get the version
-      const version = await get_token_version(payload.sub);
+      const user = await getUserById(payload.sub);
+    if (!user)
+      return res.code(500).send({error: "can't fetch user data"})
+      const version = user.token_version;
       if (!version || version !== payload.version)
         return res
           .code(403)

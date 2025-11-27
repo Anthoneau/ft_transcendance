@@ -2,6 +2,7 @@
 // Loads HTML templates dynamically and handles navigation
 import { loginListener } from '../utils/login.js';
 import { registerListener } from '../utils/register.js';
+import { profileListener } from '../utils/profile.js';
 class Router {
     constructor() {
         this.routes = new Map();
@@ -55,6 +56,7 @@ class Router {
             //set up the listeners
             await registerListener();
             await loginListener();
+            await profileListener();
         }
         catch (error) {
             console.error('Failed to load template:', error);
