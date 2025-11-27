@@ -5,7 +5,7 @@ SSL_DIR="/etc/nginx/ssl"
 CRT="/transcendance.crt"
 KEY="/transcendance.key"
 
-if [ ! -f "${SSL_DIR}${CRT}" ] || [ ! f "${SSL_DIR}${KEY}" ]; then
+if [ ! -f "${SSL_DIR}${CRT}" ] || [ ! -f "${SSL_DIR}${KEY}" ]; then
    openssl req -x509 -nodes \
    -out ${SSL_DIR}${CRT} \
    -keyout ${SSL_DIR}${KEY} \
