@@ -1,0 +1,6 @@
+// Listeners barrel export
+// Re-exports all listeners for easy importing
+
+export { loginListener } from './login.js';
+export { registerListener } from './register.js';
+export { profileListener } from './profile.js';

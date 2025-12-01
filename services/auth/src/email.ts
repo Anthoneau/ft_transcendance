@@ -1,39 +1,72 @@
-import nodemailer from 'nodemailer';
+import nodemailer from "nodemailer";
+import "dotenv/config";
 
-export function generateCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-}
+const mailer = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: Number(process.env.SMTP_PORT),
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS
+  }
+});
 
-export async function sendEmail(to: string, code: string) {
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.SMTP_PORT || '587'),
-    secure: false,
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
-  });
+export async function send_mail(mail: string, code: string) {
+  const htmlContent = `
+  <div style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 20px; background-color: #f7f7f7; border-radius: 8px;">
+    <h2 style="text-align: center; color: #4A90E2;">🔐 Verification Code</h2>
 
-  const mailOptions = {
-    from: process.env.SMTP_FROM || process.env.SMTP_USER,
-    to: to,
-    subject: '2FA Code - Transcendance',
-    html: `
-      <h2>Code de vérification</h2>
-      <p>Votre code de vérification à 2 facteurs est :</p>
-      <h1 style="color: #4CAF50; font-size: 32px; letter-spacing: 5px;">${code}</h1>
-      <p>Ce code expire dans 5 minutes.</p>
-      <p>Si vous n'avez pas demandé ce code, ignorez cet email.</p>
-    `,
-  };
+    <p style="font-size: 16px; color: #333;">
+      Hello,
+    </p>
+
+    <p style="font-size: 16px; color: #333;">
+      Here is your <strong>Transcendance</strong> verification code.  
+      This code is valid for <strong>5 minutes</strong>.
+    </p>
+
+    <div style="text-align: center; margin-top: 20px; margin-bottom: 20px;">
+      <span style="
+        display: inline-block;
+        background-color: #4A90E2;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-size: 24px;
+        letter-spacing: 4px;
+        font-weight: bold;">
+        ${code}
+      </span>
+    </div>
+
+    <p style="font-size: 14px; color: #777;">
+      If you did not request this code, please ignore this email.
+    </p>
+
+    <p style="font-size: 14px; color: #aaa; margin-top: 30px; text-align: center;">
+      Transcendance — 42 Project
+    </p>
+  </div>
+  `;
 
   try {
-    await transporter.sendMail(mailOptions);
-    console.log(`✅ Email sent to ${to}`);
-    return true;
+    await mailer.sendMail({
+      from: process.env.SMTP_FROM,
+      to: mail,
+      subject: "Transcendance – Your verification code",
+      html: htmlContent
+    });
+
+    console.log(`📧 HTML Email sent to ${mail}`);
   } catch (error) {
-    console.error('❌ Error sending email:', error);
-    return false;
+    console.error("Email sending error:", error);
   }
 }
+
+export function generateCode(length = 6): string {
+  let code = "";
+  for (let i = 0; i < length; i++) {
+    code += Math.floor(Math.random() * 10); // chiffre entre 0 et 9
+  }
+  return code;
+}
+

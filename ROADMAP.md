@@ -61,8 +61,8 @@
 - [ ] **margaux**: Tournament data models & database schema implementation
 - [ ] **margaux**: Start tournament business logic (bracket generation algorithms)
 - [x] **ulysse**: Base UI components (navbar, forms, layouts)
-- [ ] **all**: End-to-end test of microservices communication
-- [ ] **all**: First team demo (backend + frontend skeleton)
+- [x] **all**: End-to-end test of microservices communication
+- [x] **all**: First team demo (backend + frontend skeleton)
 - [x] **all**: Integration testing between services
 
 **Milestone**: Backend services operational, frontend scaffolding ready, database integrated
@@ -73,10 +73,14 @@
 
 - [x] **quentin**: User registration & login (backend with password hashing via bcrypt)
 - [x] **quentin**: Session management
-- [ ] **ulysse**: Login/register UI forms
-- [ ] **all**: User profile CRUD operations (display name, avatar upload, profile updates)
+- [x] **ulysse**: Login/register UI forms
+- [x] **ulysse**: Auth state management (authState.ts)
+- [x] **ulysse**: API service layer (api.ts, auth.ts)
+- [x] **ulysse**: Login/register/profile listeners
+- [x] **ulysse**: Logout functionality
+- [🟡] **all**: User profile CRUD operations (display name, avatar upload, profile updates) - IN PROGRESS
 
-**Milestone**: Basic user authentication working
+**Milestone**: Basic user authentication working ✅
 
 ---
 
@@ -109,9 +113,10 @@
 
 ### Week 7 (Dec 8 - Dec 14): 2FA & JWT + Tournament Polish
 
-- [ ] **quentin**: JWT token generation & validation
-- [ ] **quentin**: 2FA implementation (TOTP with authenticator apps)
-- [ ] **quentin**: Protected API routes with JWT middleware
+- [x] **quentin**: JWT token generation & validation
+- [x] **quentin**: 2FA implementation (TOTP with authenticator apps)
+- [x] **quentin**: Protected API routes with JWT middleware
+- [x] **quentin**: Nginx gateway security enhancements
 - [ ] **ulysse**: 2FA setup UI flow
 - [ ] **margaux**: Tournament bug fixes & edge cases handling
 - [ ] **margaux**: Tournament data validation & error handling
@@ -119,20 +124,22 @@
 - [ ] **all**: Match history tracking
 - [ ] **all**: Integration tournament with user accounts
 
-**Milestone**: Complete authentication (2FA + JWT modules), tournament system stable
+**Milestone**: Complete authentication (2FA + JWT modules) ✅, tournament system stable
 
 ---
 
 ### Week 8 (Dec 15 - Dec 21): Blockchain Integration
 
-- [ ] **margaux**: Adapt existing Solidity smart contracts for tournament scores
-- [ ] **margaux**: Deploy contracts to Avalanche testnet
-- [ ] **margaux**: Backend service integration with blockchain (web3.js/ethers.js)
-- [ ] **margaux**: API endpoints for blockchain score storage/retrieval
+- [x] **margaux**: Adapt existing Solidity smart contracts for tournament scores (Score.sol with Ownable)
+- [x] **margaux**: Hardhat configuration and deployment scripts
+- [x] **margaux**: TypeChain types generation
+- [x] **margaux**: Backend service integration with blockchain (setup complete)
+- [🟡] **margaux**: Deploy contracts to Avalanche testnet - READY
+- [🟡] **margaux**: API endpoints for blockchain score storage/retrieval - IN PROGRESS
 - [ ] **margaux**: Test blockchain score storage
 - [ ] **ulysse**: Display blockchain-verified scores in UI
 
-**Milestone**: Blockchain integration complete
+**Milestone**: Blockchain integration complete 🟡 (core implementation done, testing/deployment pending)
 
 ---
 

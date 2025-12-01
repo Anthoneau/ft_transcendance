@@ -22,75 +22,10 @@ export async function verify_password(email: string, password: string) {
     error: data.error
   };
 }
-interface UserIdTokenResponse {
-    id?: number;
-    token_version?: number,
-    error?: string;
-    message?: string;
-}
 
-export async function get_user_idAndTokenVersion(email: string): Promise<UserIdTokenResponse|undefined>{
-  console.log("ry to fetch userid and token version")
-  const response = await fetch("http://users:3000/userIdAndTokenVersion", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email }),
-  });
-
-  if (!response.ok) {
-    console.error("User service error:", response.status);
-    return undefined;
-  }
-
-  // 2️⃣ Parser le JSON
-  const data = (await response.json()) as UserIdTokenResponse;
-
-  return data;
-}
-export async function get_token_version(id: number){
-   const response = await fetch("http://users:3000/userTokenVersion", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id: id }),
-  });
-
-  if (!response.ok) {
-    console.error("User service error:", response.status);
-    return undefined;
-  }
-
-  // 2️⃣ Parser le JSON
-  const data = (await response.json()) as UserIdTokenResponse;
-  console.log(data?.message + " " + data.token_version);
-
-  return data.token_version;
-}
-
-export async function get_two_fa(id: number){
-   const response = await fetch("http://users:3000/userTwoFa", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id: id }),
-  });
-
-  if (!response.ok) {
-    console.error("User service error:", response.status);
-    return undefined;
-  }
-
-  // 2️⃣ Parser le JSON
-  const data = (await response.json());
-
-  return data.twoFa;
-}
-export async function createTokens(email: string){
-  //get the id of the user for the payload
-    const data:{id?: number, token_version?: number, error?: string}|undefined = await get_user_idAndTokenVersion(email);
-    if (!data)
-      return {error: "Issue while getting user id"};
-
+export async function createTokens(email: string, id: number, token_version: number){
     // creating refresh and access jwt
-    const userPayload = { sub: data.id , version: data.token_version}
+    const userPayload = { sub: id , version: token_version}
     const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
     const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
 
@@ -98,9 +33,9 @@ export async function createTokens(email: string){
       console.log('ACCESS_TOKEN_SECRET || REFRESH_TOKEN_SECRET  is not set in environment variables');
       return { error: 'internal error'};
     }
-    const accessToken = jwt.sign({ sub: data.id }, accessTokenSecret, {
+    const accessToken = jwt.sign({ sub: id }, accessTokenSecret, {
       algorithm: 'HS256',
-      expiresIn: '1m'
+      expiresIn: '5m'
     })
     
     const refreshToken = jwt.sign(userPayload, refreshTokenSecret, {
@@ -108,4 +43,32 @@ export async function createTokens(email: string){
       expiresIn: '7d'
     })
     return {refreshToken, accessToken}
+}
+//////////////////////////////////////////////
+export async function getUserByEmail(email: string){
+  const response = await fetch(`http://users:3000/users/search`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email })
+    });
+
+    if (!response.ok) {
+      // 404 ou 400 → user non trouvé
+      return undefined;
+    }
+
+    return await response.json();
+}
+
+export async function getUserById(id: number){
+  const response = await fetch(`http://users:3000/users/${id}`, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" }
+  });
+
+  if (!response.ok) {
+    return undefined;
+  }
+
+  return await response.json();
 }

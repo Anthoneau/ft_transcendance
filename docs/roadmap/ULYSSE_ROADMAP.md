@@ -40,11 +40,11 @@ Structure de base de l'application single-page avec routing client-side.
 Bibliothèque de composants réutilisables.
 
 ### Tâches
-- [ ] Définir la charte graphique (couleurs, typographie, espacements)
-- [ ] Créer les composants de base (Button, Input, Card, Modal, Alert)
-- [ ] Créer les composants de formulaires (Form Group, Select, Checkbox/Radio)
-- [ ] Créer les composants de layout (Container, Grid/Flex)
-- [ ] Intégrer les composants de navigation dans la navbar (logo, menu utilisateur)
+- [x] Définir la charte graphique (couleurs, typographie, espacements)
+- [x] Créer les composants de base (Button, Input, Card, Modal, Alert)
+- [x] Créer les composants de formulaires (Form Group, Select, Checkbox/Radio)
+- [x] Créer les composants de layout (Container, Grid/Flex)
+- [x] Intégrer les composants de navigation dans la navbar (logo, menu utilisateur)
 - [ ] Documenter les composants créés
 
 ### Livrable
@@ -58,13 +58,13 @@ Bibliothèque de composants réutilisables.
 Design complet de toutes les pages.
 
 ### Tâches
-- [ ] Compléter la page d'accueil (Hero, Features, Footer)
-- [ ] Créer les formulaires Login/Register avec validation client-side
-- [ ] Designer la page Profile (avatar, infos, stats, friends, match history)
+- [🟡] Compléter la page d'accueil (Hero, Features, Footer) - DESIGN IN PROGRESS
+- [x] Créer les formulaires Login/Register avec validation client-side
+- [🟡] Designer la page Profile (avatar, infos, stats, friends, match history) - IN PROGRESS
 - [ ] Designer la page Game (canvas, scores, contrôles)
 - [ ] Designer la page Tournament (création, liste, bracket)
-- [ ] Préparer le service API (`src/services/api.ts`) avec les types TypeScript
-- [ ] Démo interne avec l'équipe
+- [x] Préparer le service API (`src/services/api.ts`) avec les types TypeScript
+- [x] Démo interne avec l'équipe
 
 ### Livrable
 ✅ Toutes les pages ont un design complet
@@ -78,14 +78,16 @@ Design complet de toutes les pages.
 Intégration des formulaires d'authentification avec le backend.
 
 ### Tâches
-- [ ] Connecter Login à l'API (gestion session/token)
-- [ ] Connecter Register à l'API
-- [ ] Implémenter la gestion de l'état utilisateur (store/context)
-- [ ] Protéger les routes (redirection si non authentifié)
-- [ ] Ajouter le logout
-- [ ] Afficher et éditer le profil utilisateur
+- [x] Connecter Login à l'API (gestion session/token)
+- [x] Connecter Register à l'API
+- [x] Implémenter la gestion de l'état utilisateur (authState.ts)
+- [x] Protéger les routes (redirection si non authentifié)
+- [x] Ajouter le logout
+- [x] Créer les listeners (login.ts, register.ts, profile.ts)
+- [x] Créer le service d'authentification (auth.ts)
+- [🟡] Afficher et éditer le profil utilisateur - IN PROGRESS
 - [ ] Implémenter l'upload d'avatar
-- [ ] Gérer les erreurs et loading states
+- [x] Gérer les erreurs et loading states
 
 ### Livrable
 ✅ Authentification complète et fonctionnelle
