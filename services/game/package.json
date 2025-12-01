@@ -3,9 +3,14 @@
   "type": "module",
   "scripts": {
     "dev": "tsc --watch",
-    "build": "tsc"
+    "build": "tsc",
+    "start": "node dist/server.js"
   },
   "dependencies": {
-    "typescript": "^5.9.2"
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "@types/ws": "^8.5.10"
   }
 }

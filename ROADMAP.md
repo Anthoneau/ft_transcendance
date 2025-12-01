@@ -90,6 +90,7 @@
 - [ ] **anthony**: Canvas/WebGL rendering
 - [ ] **ulysse**: Game UI integration
 - [ ] **margaux**: Continue tournament backend logic (bracket generation, matchmaking)
+- [ ] add .env.example files for blockchain service
 - [ ] **all**: Test basic gameplay (1v1, same keyboard)
 
 **Milestone**: Playable local Pong game
