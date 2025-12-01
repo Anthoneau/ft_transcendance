@@ -28,6 +28,8 @@ export class GameEngine {
   private inputLeft: InputState;
   private inputRight: InputState;
   private callCount: number;
+  private finished: boolean;
+  private winner: string | null;
 
   constructor(height: number, width: number) {
     this.canvas_size = {height: height, width: width, midH: height / 2, midW: width / 2};
@@ -38,6 +40,8 @@ export class GameEngine {
     this.inputLeft = {up: false, down: false};
     this.inputRight = {up: false, down: false};
     this.callCount = 0;
+    this.finished = false;
+    this.winner = null;
   }
 
   getInputRight(input: InputState){
@@ -128,6 +132,10 @@ export class GameEngine {
       this.left_paddle.y = this.updatePaddle(this.inputLeft, this.left_paddle.y, dt);
       this.updateBallPos(dt);
     }
+    else {
+      this.finished = true;
+      this.winner = (this.score.left === MAX_SCORE ? 'left' : 'right');
+    }
     let msg = {
       type: 'gameState',
       payload: {
@@ -140,7 +148,9 @@ export class GameEngine {
         score: {
           left: this.score.left,
           right: this.score.right
-        }
+        },
+        finished: this.finished,
+        winner: this.winner
       }
     };
     return msg;

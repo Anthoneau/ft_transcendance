@@ -9,8 +9,24 @@ let gameEngine: GameEngine | null;
 gameEngine = null;
 let flagGameEngineReady = false;
 let lastUpdate = Date.now();
+let intervalId: NodeJS.Timeout;
+let width: number;
+let height: number;
 
 wss.on('connection', (socket: WebSocket) => {
+
+	const startGameLoop = () => {
+		if (flagGameEngineReady){
+			intervalId = setInterval(() => {
+				const now = Date.now();
+				const rawDt = (now - lastUpdate) / 1000;
+				const dt = Math.min(rawDt, 0.05);
+				socket.send(JSON.stringify(gameEngine?.getState(dt)));
+				lastUpdate = now;
+			}, FRAME_RATE);
+		}
+	};
+
 	socket.on('message', (data: RawData) => {
 		const raw = data.toString();
 		let msg;
@@ -22,33 +38,28 @@ wss.on('connection', (socket: WebSocket) => {
 		}
 
 		if (msg.type === 'canvas_info' && msg.payload){
-			const {width, height} = msg.payload;
+			width = msg.payload.width;
+			height = msg.payload.height;
 			gameEngine = new GameEngine(height, width);
 			flagGameEngineReady = true;
-			socket.send(JSON.stringify({type: 'info_backend', payload: "le backend a recu les informations du canvas, l'objet est crée"}));
-			if (flagGameEngineReady){
-				socket.send(JSON.stringify({type: 'info_backend', payload: "le flag pour l'objet est vrai"}));
-				setInterval(() => {
-					const now = Date.now();
-					const rawDt = (now - lastUpdate) / 1000;
-					const dt = Math.min(rawDt, 0.05);
-					socket.send(JSON.stringify(gameEngine?.getState(dt)));
-					lastUpdate = now;
-				}, FRAME_RATE);
-			}
+			startGameLoop();
 		}
-		else if (msg.type === 'input_left' && msg.payload){
+		else if (msg.type === 'input_left' && msg.payload)
 			gameEngine?.getInputLeft(msg.payload);
-			socket.send(JSON.stringify({type: 'info_backend', payload: "le backend recoit les inputs"}));
-		}
-		else if (msg.type === 'input_right' && msg.payload){
+		else if (msg.type === 'input_right' && msg.payload)
 			gameEngine?.getInputRight(msg.payload);
-			socket.send(JSON.stringify({type: 'info_backend', payload: "le backend recoit les inputs"}));
+		else if (msg.type === 'reset'){
+			clearInterval(intervalId);
+			gameEngine = null;
+			flagGameEngineReady = false;
+			gameEngine = new GameEngine(height, width);
+			flagGameEngineReady = true;
+			lastUpdate = Date.now();
+			startGameLoop();
 		}
 	});
 
 	socket.on('close', () => {
-    	console.log('[game] Client disconnected');
 		flagGameEngineReady = false;
 		gameEngine = null;
   	});
