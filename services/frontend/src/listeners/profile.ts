@@ -1,7 +1,9 @@
 // Profile Listener - DOM logic for profile page
-// Handles loading user data and form submission
+// Handles loading user data, form submission, and logout
 
 import { apiGet, apiPatch } from '../services/api.js';
+import { logout } from '../services/auth.js';
+import { router } from '../lib/router.js';
 
 interface UserProfile {
     id: number;
@@ -15,13 +17,19 @@ interface UserProfile {
  */
 export function profileListener(): void {
     const profileForm = document.getElementById('profile-form') as HTMLFormElement | null;
-    if (!profileForm) return;
+    const logoutBtn = document.getElementById('logout-btn');
 
     // Load user data
-    loadProfile();
+    if (profileForm) {
+        loadProfile();
+        // Setup form submission
+        profileForm.addEventListener('submit', handleProfileSubmit);
+    }
 
-    // Setup form submission
-    profileForm.addEventListener('submit', handleProfileSubmit);
+    // Setup logout button
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', handleLogout);
+    }
 }
 
 async function loadProfile(): Promise<void> {
@@ -68,6 +76,11 @@ async function handleProfileSubmit(e: Event): Promise<void> {
         console.error('Error updating profile:', error);
         showMessage('An error occurred', 'error');
     }
+}
+
+async function handleLogout(): Promise<void> {
+    await logout();
+    router.navigate('/');
 }
 
 function showMessage(message: string, type: 'success' | 'error'): void {

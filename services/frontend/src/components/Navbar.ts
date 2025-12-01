@@ -1,11 +1,9 @@
 // Grid-Based Navbar Component
 // Uses display: contents to make navbar transparent in grid layout
 // Navbar items become direct children of parent grid
-// Subscribes to authState to show login/logout dynamically
+// Subscribes to authState to show login/profile dynamically
 
 import { authState } from '../lib/authState.js';
-import { logout } from '../services/auth.js';
-import { router } from '../lib/router.js';
 
 class Navbar extends HTMLElement {
     private unsubscribe: (() => void) | null = null;
@@ -61,10 +59,10 @@ class Navbar extends HTMLElement {
         <span class="font-medium uppercase tracking-wide leading-tight">LEADER-<br>BOARD</span>
       </a>
 
-      <!-- FRIENDS - 2 columns -->
-      <a data-navigate="/friends"
+      <!-- SOCIAL - 2 columns -->
+      <a data-navigate="/social"
          class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-2">
-        <span class="font-medium uppercase tracking-wide">FRIENDS</span>
+        <span class="font-medium uppercase tracking-wide">SOCIAL</span>
       </a>
 
       <!-- ROW 2 -->
@@ -83,40 +81,19 @@ class Navbar extends HTMLElement {
 
       <!-- AUTH SECTION - 4 columns (dynamic based on auth state) -->
       ${isLoggedIn ? `
-        <!-- PROFILE - 2 columns when logged in -->
+        <!-- PROFILE - 4 columns when logged in -->
         <a data-navigate="/profile"
-           class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-2">
+           class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-4">
           <span class="font-medium uppercase tracking-wide">PROFILE</span>
         </a>
-        <!-- LOGOUT - 2 columns when logged in -->
-        <button id="logout-btn"
-           class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-2 text-left">
-          <span class="font-medium uppercase tracking-wide">LOGOUT</span>
-        </button>
       ` : `
-        <!-- LOGIN - 2 columns when logged out -->
+        <!-- LOGIN - 4 columns when logged out -->
         <a data-navigate="/login"
-           class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-2">
+           class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-4">
           <span class="font-medium uppercase tracking-wide">LOGIN</span>
-        </a>
-        <!-- REGISTER - 2 columns when logged out -->
-        <a data-navigate="/register"
-           class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-2">
-          <span class="font-medium uppercase tracking-wide">REGISTER</span>
         </a>
       `}
     `;
-
-        // Setup logout button listener if logged in
-        if (isLoggedIn) {
-            const logoutBtn = this.querySelector('#logout-btn');
-            if (logoutBtn) {
-                logoutBtn.addEventListener('click', async () => {
-                    await logout();
-                    router.navigate('/');
-                });
-            }
-        }
     }
 
     updateActiveLink() {
