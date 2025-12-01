@@ -2,7 +2,7 @@ import cookie from "@fastify/cookie";
 import "dotenv/config";
 import Fastify from "fastify";
 import Jwt from "jsonwebtoken";
-import { addUser, getUserByEmail, getUserById, getUserHashPassword, getUserTokenVersion, ModifyUserTokenVersion, updateUser } from "./db.js";
+import { addUser, getUserByEmail, getUserById, getUserHashPassword, getUserTokenVersion, ModifyUserTokenVersion, updateUser, addAvatarUrl } from "./db.js";
 import { hashPassword, verifyPassword } from "./utils.js";
 //for uploads
 import { pipeline } from 'stream/promises';
@@ -39,6 +39,7 @@ const setupRoutes = () => {
         const filePath = path.join(uploadsDir, safeName);
         try {
             await pipeline(file.file, createWriteStream(filePath));
+            addAvatarUrl(safeName, request.userId);
             return reply.code(201).send({
                 success: true,
                 file: {
@@ -56,7 +57,6 @@ const setupRoutes = () => {
     //fetch user data based on his id
     server.get("/me", async (req, reply) => {
         const userId = req.headers["x-user-id"];
-        // const userId = req.user.id; // extrait depuis le JWT côté auth middleware
         if (!userId)
             console.log("no userId in request");
         const user = await getUserById(userId);

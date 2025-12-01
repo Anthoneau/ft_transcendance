@@ -9,7 +9,8 @@ import {
   getUserHashPassword,
   getUserTokenVersion,
   ModifyUserTokenVersion,
-  updateUser
+  updateUser,
+  addAvatarUrl
 } from "./db.js";
 import { hashPassword, verifyPassword } from "./utils.js";
 //for uploads
@@ -57,7 +58,7 @@ const setupRoutes = () => {
 
     try {
       await pipeline(file.file, createWriteStream(filePath));
-
+      addAvatarUrl(safeName, request.userId)
       return reply.code(201).send({
         success: true,
         file: {
@@ -76,7 +77,6 @@ const setupRoutes = () => {
   server.get("/me", async (req: any, reply: any) => {
     const userId = req.headers["x-user-id"];
 
-    // const userId = req.user.id; // extrait depuis le JWT côté auth middleware
     if(!userId)
       console.log("no userId in request")
     const user = await getUserById(userId);
@@ -84,6 +84,7 @@ const setupRoutes = () => {
 
     reply.code(200).send(user);
   });
+
   server.patch("/me", async (req: any, reply: any) => {
      const userId = req.headers["x-user-id"];
     const { username, email } = req.body;

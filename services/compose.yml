@@ -7,6 +7,7 @@ services:
       - "8080:80"
       - "4343:443"
     volumes:
+      - avatar_imgs:/var/www/avatars
       - ./frontend:/var/www/html
     networks:
         - transcendance
@@ -30,6 +31,7 @@ services:
     tty: true
     volumes:
         - ./users:/usr/src/app/
+        - avatar_imgs:/usr/src/app/uploads
         - node_modules_users:/usr/src/app/node_modules  # Isolate node_modules in Docker volume
     networks:
         - transcendance
@@ -65,3 +67,4 @@ volumes:
   node_modules_users:
   node_modules_game:
   node_modules_auth:
+  avatar_imgs:

@@ -12,19 +12,30 @@ export async function initDb() {
   const db = await openDb();
 
   await db.exec(`
-    CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT NOT NULL UNIQUE,
-      email TEXT NOT NULL UNIQUE,
-      password_hash TEXT NOT NULL,
-      token_version INTEGER DEFAULT 1,
-      twoFa INTEGER DEFAULT 1,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    avatar_url TEXT DEFAULT NULL,
+    token_version INTEGER DEFAULT 1,
+    twoFa INTEGER DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
 
   console.log("✅ Users table ready!!!");
+}
+
+export async function addAvatarUrl(url: string, id: number) {
+  const db = await openDb();
+    const result = await db.run(
+      "UPDATE users SET avatar_url = ?  WHERE id = ?", [url, id]
+    );
+    console.log(`user id ${id} new url => ${url}`);
+    await db.close()
 }
 
 export async function addUser(name: string, email: string, password: string) {
