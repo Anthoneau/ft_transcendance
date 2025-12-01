@@ -1,7 +1,7 @@
 // Login Listener - DOM logic for login page
-// Handles form submission, error display, and 2FA popup
+// Handles both login and register form submissions, error display, and 2FA popup
 
-import { login, verify2FA, resend2FACode } from '../services/auth.js';
+import { login, verify2FA, resend2FACode, register } from '../services/auth.js';
 import { router } from '../lib/router.js';
 
 // Helper to manage pending 2FA email in sessionStorage
@@ -20,14 +20,20 @@ function clearPendingEmail(): void {
 }
 
 /**
- * Initialize login form listeners
+ * Initialize login and register form listeners
  * Called when login template is loaded
  */
 export function loginListener(): void {
     const loginForm = document.getElementById('loginForm') as HTMLFormElement | null;
-    if (!loginForm) return;
+    const registerForm = document.getElementById('registerForm') as HTMLFormElement | null;
 
-    loginForm.addEventListener('submit', handleLoginSubmit);
+    if (loginForm) {
+        loginForm.addEventListener('submit', handleLoginSubmit);
+    }
+
+    if (registerForm) {
+        registerForm.addEventListener('submit', handleRegisterSubmit);
+    }
 
     // Setup 2FA popup listeners
     setupVerificationPopup();
@@ -71,6 +77,44 @@ async function handleLoginSubmit(e: Event): Promise<void> {
         sessionStorage.removeItem('redirectAfterLogin');
         router.navigate(redirect);
     }
+}
+
+// --- Register Form ---
+
+async function handleRegisterSubmit(e: Event): Promise<void> {
+    e.preventDefault();
+
+    const form = e.target as HTMLFormElement;
+    const formData = new FormData(form);
+
+    const username = formData.get('username') as string;
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
+    const confirmPassword = formData.get('password_confirm') as string;
+
+    // Validate passwords match
+    if (password !== confirmPassword) {
+        showRegisterError('Passwords do not match');
+        return;
+    }
+
+    // Validate password strength
+    if (password.length < 6) {
+        showRegisterError('Password must be at least 6 characters');
+        return;
+    }
+
+    const result = await register(username, email, password);
+
+    if (!result.success) {
+        showRegisterError(result.error || 'Registration failed');
+        return;
+    }
+
+    // Success! Show success message and clear form
+    console.log('Registration successful');
+    showRegisterSuccess('Account created successfully! Please login.');
+    form.reset();
 }
 
 // --- 2FA Popup ---
@@ -161,10 +205,32 @@ function setupResendButton(): void {
 // --- Error Display ---
 
 function showError(message: string): void {
-    const errorDiv = document.getElementById('message_display');
+    const errorDiv = document.getElementById('login_message_display');
     if (errorDiv) {
         errorDiv.textContent = message;
         errorDiv.classList.remove('hidden');
+        errorDiv.classList.remove('text-green-500');
+        errorDiv.classList.add('text-red-500');
+    }
+}
+
+function showRegisterError(message: string): void {
+    const errorDiv = document.getElementById('register_message_display');
+    if (errorDiv) {
+        errorDiv.textContent = message;
+        errorDiv.classList.remove('hidden');
+        errorDiv.classList.remove('text-green-500');
+        errorDiv.classList.add('text-red-500');
+    }
+}
+
+function showRegisterSuccess(message: string): void {
+    const errorDiv = document.getElementById('register_message_display');
+    if (errorDiv) {
+        errorDiv.textContent = message;
+        errorDiv.classList.remove('hidden');
+        errorDiv.classList.remove('text-red-500');
+        errorDiv.classList.add('text-green-500');
     }
 }
 
