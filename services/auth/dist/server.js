@@ -27,9 +27,11 @@ const setupRoutes = () => {
         const user = await getUserByEmail(email);
         if (!user)
             return reply.code(500).send({ error: "can't fetch user data" });
-        console.log(user);
+        console.log("User object:", user);
+        console.log("user.token_Version:", user.token_Version);
+        console.log("user.token_version:", user.token_version);
         //create the tokens
-        const { refreshToken, accessToken } = await createTokens(email, user.id, user.token_Version);
+        const { refreshToken, accessToken } = await createTokens(email, user.id, user.token_version);
         if (user.twoFa == 1) {
             console.log("setup two fa");
             //send email et stack the secret key in the db
@@ -100,7 +102,11 @@ const setupRoutes = () => {
         const user = await getUserByEmail(email);
         if (!user)
             return reply.code(500).send({ error: "can't fetch user data" });
-        const { refreshToken, accessToken } = await createTokens(email, user.id, user.token_Version);
+        console.log("User object in 2FA route:", user);
+        console.log("user.token_Version:", user.token_Version);
+        console.log("user.token_version:", user.token_version);
+        console.log("create token after two fa");
+        const { refreshToken, accessToken } = await createTokens(email, user.id, user.token_version);
         // Set HTTP-only cookie
         reply.setCookie("refresh_token", refreshToken, {
             httpOnly: true,
@@ -163,11 +169,17 @@ const setupRoutes = () => {
         }
         try {
             const payload = jwt.verify(refreshToken, refreshTokenSecret);
+            console.log("payload: ", payload);
+            console.log("payload.sub:", payload.sub);
+            console.log("payload.version:", payload.version);
             //get the version
+            console.log("try to refresh token for user " + payload.sub);
             const user = await getUserById(payload.sub);
             if (!user)
                 return res.code(500).send({ error: "can't fetch user data" });
-            const version = user.token_version;
+            console.log(user);
+            const version = user.user.token_version;
+            console.log("version " + version + " payload version " + payload.version);
             if (!version || version !== payload.version)
                 return res
                     .code(403)
@@ -175,7 +187,9 @@ const setupRoutes = () => {
                     error: "forbidden",
                     message: payload.version.toString() + version?.toString(),
                 });
+            console.log("debug");
             // Créer un nouvel access token
+            console.log("create new access token");
             const newAccessToken = jwt.sign({ sub: payload.sub }, accessTokenSecret, {
                 algorithm: "HS256",
                 expiresIn: "15m",

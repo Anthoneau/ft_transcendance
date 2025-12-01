@@ -18,7 +18,6 @@ export async function verify_password(email, password) {
 }
 export async function createTokens(email, id, token_version) {
     // creating refresh and access jwt
-    const userPayload = { sub: id, version: token_version };
     const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
     const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
     if (!accessTokenSecret || !refreshTokenSecret) {
@@ -29,7 +28,8 @@ export async function createTokens(email, id, token_version) {
         algorithm: 'HS256',
         expiresIn: '5m'
     });
-    const refreshToken = jwt.sign(userPayload, refreshTokenSecret, {
+    console.log("token payload", { sub: id, version: token_version });
+    const refreshToken = jwt.sign({ sub: id, version: token_version }, refreshTokenSecret, {
         algorithm: 'HS256',
         expiresIn: '7d'
     });

@@ -10,8 +10,21 @@
     <div class="col-span-16 bg-white p-20">
       <span class="title-black-bg">PROFILE</span>
       <p class="mono-text mt-6">Manage your account and settings</p>
-<<<<<<< HEAD
       <form id="profile-form" class="mt-10 max-w-xl space-y-6">
+        <div class="flex flex-col">
+          <label for="profile-image" class="mono-text text-sm uppercase tracking-wide mb-2">Profile Image</label>
+          <div class="flex items-center space-x-4">
+            <div class="w-20 h-20 border border-black rounded overflow-hidden bg-gray-100">
+              <img id="profile-image-preview" src="#" alt="Profile preview" class="w-full h-full object-cover hidden">
+              <div id="profile-image-placeholder" class="w-full h-full flex items-center justify-center mono-text text-xs text-gray-500">NO IMAGE</div>
+            </div>
+            <div class="flex-1">
+              <input id="profile-image" name="profile_image" type="file" accept="image/*" 
+                     class="w-full px-4 py-3 border border-black rounded focus:outline-none focus:ring-2 focus:ring-black focus:border-black" />
+              <p class="mono-text text-xs text-gray-600 mt-1">JPG, PNG or GIF (max 2MB)</p>
+            </div>
+          </div>
+        </div>
         <div class="flex flex-col">
           <label for="profile-username" class="mono-text text-sm uppercase tracking-wide mb-2">Username</label>
           <input id="profile-username" name="username" type="text" required placeholder="your_username"
@@ -28,15 +41,6 @@
           <a data-navigate="/home" class="flex-1 bg-white text-black px-6 py-4 uppercase tracking-wide font-medium border border-black hover:bg-black hover:text-white transition-colors text-center cursor-pointer">Cancel</a>
         </div>
       </form>
-=======
-
-      <!-- Logout Button -->
-      <div class="mt-10">
-        <button id="logout-btn" class="bg-black text-white px-6 py-4 uppercase tracking-wide font-medium hover:bg-white hover:text-black border border-black transition-colors">
-          Logout
-        </button>
-      </div>
->>>>>>> main
     </div>
 
     <!-- Footer Section - uses display: contents -->

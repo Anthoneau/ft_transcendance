@@ -62,13 +62,36 @@ async function handleProfileSubmit(e: Event): Promise<void> {
 
     const username = formData.get('username') as string;
     const email = formData.get('email') as string;
+    const profileImage = formData.get('profile_image') as File;
 
     try {
-        const response = await apiPatch('/users/me', { username, email });
+        // Update profile data (username, email)
+        const profileResponse = await apiPatch('/users/me', { username, email });
 
-        if (!response.ok) {
+        if (!profileResponse.ok) {
             showMessage('Failed to update profile', 'error');
             return;
+        }
+
+        // Upload profile image if one is selected
+        if (profileImage && profileImage.size > 0) {
+            const imageFormData = new FormData();
+            imageFormData.append('image', profileImage);
+
+            const accessToken = sessionStorage.getItem('access_token');
+
+            const imageResponse = await fetch('/users/avatar', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
+                },
+                body: imageFormData,
+            });
+
+            if (!imageResponse.ok) {
+                showMessage('Profile updated but image upload failed', 'error');
+                return;
+            }
         }
 
         showMessage('Profile updated successfully', 'success');

@@ -17,14 +17,13 @@ const server = Fastify({
 });
 // Register multipart plugin for file uploads
 await server.register(fastifyMultipart);
-// Create uploads directory
 server.addHook("preHandler", async (req, reply) => {
     req.userId = req.headers["x-user-id"]; // string
 });
 // Main route
 const setupRoutes = () => {
     //upload
-    server.post("/upload", async (request, reply) => {
+    server.post("/avatar", async (request, reply) => {
         const file = await request.file();
         if (!file) {
             return reply.code(400).send({ error: "No file uploaded" });
@@ -87,6 +86,28 @@ const setupRoutes = () => {
         catch (err) {
             console.error("POST /users/search", err);
             return res.code(500).send({ error: "internal error" });
+        }
+    });
+    //get user based on id 
+    server.get('/users/:id', async (req, res) => {
+        const id = Number(req.params.id);
+        // Vérification basique de l'ID
+        if (isNaN(id)) {
+            return res.code(400).send({ error: "Invalid user id" });
+        }
+        try {
+            const user = await getUserById(id);
+            if (!user) {
+                return res.code(404).send({ error: "User not found" });
+            }
+            return res.code(200).send({
+                message: "user found",
+                user: user
+            });
+        }
+        catch (err) {
+            console.error("GET /users/:id error:", err);
+            return res.code(500).send({ error: "Internal server error" });
         }
     });
     server.post("/modifyUserTokenVersion", async (req, res) => {
