@@ -57,7 +57,7 @@ export const GRID_LAYOUTS = {
             { colStart: 11, colEnd: 13, rowStart: 1, rowEnd: 2, type: 'menu' }, // TOURNAMENT (2 cols)
             { colStart: 13, colEnd: 15, rowStart: 1, rowEnd: 2, type: 'menu' }, // LEADERBOARD (2 cols)
             { colStart: 15, colEnd: 17, rowStart: 1, rowEnd: 2, type: 'menu' }, // PROFILE (2 cols)
-            { colStart: 3, colEnd: 5, rowStart: 2, rowEnd: 3, type: 'menu' }, // FRIENDS (2 cols)
+            { colStart: 3, colEnd: 5, rowStart: 2, rowEnd: 3, type: 'menu' }, // SOCIAL (2 cols)
             { colStart: 11, colEnd: 13, rowStart: 2, rowEnd: 3, type: 'menu' }, // SETTINGS (2 cols)
             { colStart: 13, colEnd: 17, rowStart: 2, rowEnd: 3, type: 'menu' }, // LOGOUT (4 cols)
         ],

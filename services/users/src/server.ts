@@ -12,11 +12,28 @@ import {
   updateUser
 } from "./db.js";
 import { hashPassword, verifyPassword } from "./utils.js";
+//for uploads
+import { pipeline } from 'stream/promises';
+import { createWriteStream } from 'fs';
+import path from 'path';
+import {uploadsDir} from "./uploads_utils.js";
+import {fastifyMultipart} from "@fastify/multipart";
+import { randomUUID } from "crypto";
+
 
 const jwt = Jwt;
 const server: FastifyInstance = Fastify({
   logger: true,
 });
+
+
+// Register multipart plugin for file uploads
+
+
+await server.register(fastifyMultipart);
+// Create uploads directory
+
+
 
 server.addHook("preHandler", async (req: any, reply: any) => {
   req.userId = req.headers["x-user-id"]; // string
@@ -24,6 +41,43 @@ server.addHook("preHandler", async (req: any, reply: any) => {
 
 // Main route
 const setupRoutes = () => {
+  //upload
+
+  server.post("/upload", async (request, reply) => {
+    const file = await request.file();
+
+    if (!file) {
+      return reply.code(400).send({ error: "No file uploaded" });
+    }
+
+    // Validate MIME type
+    const allowedMime = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
+    if (!allowedMime.includes(file.mimetype)) {
+      return reply.code(400).send({ error: "Invalid file type" });
+    }
+
+    // Generate safe filename
+    const ext = path.extname(file.filename) || ".png";
+    const safeName = `${randomUUID()}${ext}`;
+    const filePath = path.join(uploadsDir, safeName);
+
+    try {
+      await pipeline(file.file, createWriteStream(filePath));
+
+      return reply.code(201).send({
+        success: true,
+        file: {
+          filename: safeName,
+          mimetype: file.mimetype,
+          path: filePath,
+        },
+      });
+    } catch (err) {
+      request.log.error(err);
+      return reply.code(500).send({ error: "Failed to save file" });
+    }
+  });
+
   //fetch user data based on his id
   server.get("/me", async (req: any, reply: any) => {
     const userId = req.headers["x-user-id"];

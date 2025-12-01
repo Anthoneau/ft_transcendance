@@ -1,8 +1,18 @@
 // SPA Router using History API
 // Loads HTML templates dynamically and handles navigation
-import { loginListener } from '../utils/login.js';
-import { registerListener } from '../utils/register.js';
-import { profileListener } from '../utils/profile.js';
+// Includes route guards for protected pages
+import { refreshSession } from '../services/auth.js';
+import { authState } from './authState.js';
+import { loginListener, profileListener, gameListener } from '../listeners/index.js';
+const listenerMap = {
+    'login': loginListener,
+    'profile': profileListener,
+    'game': gameListener,
+};
+// Routes that require authentication
+const protectedRoutes = new Set(['profile', 'social', 'history', 'tournament']);
+// Routes that should redirect to home if already logged in
+const guestOnlyRoutes = new Set(['login']);
 class Router {
     constructor() {
         this.routes = new Map();
@@ -42,6 +52,35 @@ class Router {
             this.navigate('/');
             return;
         }
+        // --- Route Guards ---
+        // Check if this is a protected route
+        if (protectedRoutes.has(templateName)) {
+            // Check if authenticated, try refresh if not
+            let isAuth = authState.isAuthenticated();
+            if (!isAuth) {
+                isAuth = await refreshSession();
+            }
+            if (!isAuth) {
+                console.log(`Protected route "${templateName}" - redirecting to login`);
+                // Save the intended destination
+                sessionStorage.setItem('redirectAfterLogin', path);
+                window.history.replaceState({}, '', '/login');
+                await this.renderTemplate('login');
+                return;
+            }
+        }
+        // Check if this is a guest-only route (login/register)
+        if (guestOnlyRoutes.has(templateName)) {
+            if (authState.isAuthenticated()) {
+                console.log(`Guest-only route "${templateName}" - redirecting to home`);
+                window.history.replaceState({}, '', '/');
+                await this.renderTemplate('home');
+                return;
+            }
+        }
+        await this.renderTemplate(templateName);
+    }
+    async renderTemplate(templateName) {
         try {
             const html = await this.loadTemplate(templateName);
             // Find page container or use app element
@@ -53,10 +92,11 @@ class Router {
             if (navbar && typeof navbar.updateActiveLink === 'function') {
                 navbar.updateActiveLink();
             }
-            //set up the listeners
-            await registerListener();
-            await loginListener();
-            await profileListener();
+            // Call the appropriate listener for this template (if any)
+            const listener = listenerMap[templateName];
+            if (listener) {
+                await listener();
+            }
         }
         catch (error) {
             console.error('Failed to load template:', error);

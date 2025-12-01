@@ -1,10 +1,5 @@
 // SPA Router using History API
 // Loads HTML templates dynamically and handles navigation
-<<<<<<< HEAD
-import {loginListener} from '../utils/login.js'
-import {registerListener} from '../utils/register.js'
-import {profileListener} from '../utils/profile.js'
-=======
 // Includes route guards for protected pages
 
 import { refreshSession } from '../services/auth.js';
@@ -25,7 +20,6 @@ const protectedRoutes = new Set(['profile', 'social', 'history', 'tournament']);
 // Routes that should redirect to home if already logged in
 const guestOnlyRoutes = new Set(['login']);
 
->>>>>>> main
 class Router {
     private routes = new Map<string, string>();
     private appElement: HTMLElement | null;
@@ -124,21 +118,12 @@ class Router {
             if (navbar && typeof (navbar as any).updateActiveLink === 'function') {
                 (navbar as any).updateActiveLink();
             }
-<<<<<<< HEAD
-            //set up the listeners
-            await registerListener();
-            await loginListener();
-            await profileListener();
-            
-            
-=======
 
             // Call the appropriate listener for this template (if any)
             const listener = listenerMap[templateName];
             if (listener) {
                 await listener();
             }
->>>>>>> main
         } catch (error) {
             console.error('Failed to load template:', error);
         }
