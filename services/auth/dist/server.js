@@ -40,7 +40,6 @@ const setupRoutes = () => {
             await saveTwoFACode(email, code, expires);
             console.log("send mail");
             // await send_mail(email, code);
-            console.log(`📧 [DEV] 2FA Code for ${email}: ${code}`); // Log code for development
             console.log("mail sent");
             return reply
                 .code(200)
