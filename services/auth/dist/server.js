@@ -40,6 +40,7 @@ const setupRoutes = () => {
             await saveTwoFACode(email, code, expires);
             console.log("send mail");
             // await send_mail(email, code);
+            console.log(`📧 [DEV] 2FA Code for ${email}: ${code}`);
             console.log("mail sent");
             return reply
                 .code(200)
@@ -56,7 +57,7 @@ const setupRoutes = () => {
         console.log("send tokens");
         return reply
             .code(200)
-            .send({ twoFa: false, access_token: accessToken, message: "access token" });
+            .send({ twoFa: false, accessToken: accessToken, message: "access token" });
     });
     server.post("/send-email-code", async (req, res) => {
         const { email } = req.body;
@@ -66,6 +67,7 @@ const setupRoutes = () => {
         const expires = new Date(Date.now() + 5 * 60 * 1000); // expire dans 5 min
         await saveTwoFACode(email, code, expires);
         // await send_mail(email, code);
+        console.log(`📧 [DEV] 2FA Code for ${email}: ${code}`);
         return res.code(200).send({ message: "email sent" });
     });
     server.post("/verify-2fa", async (request, reply) => {
@@ -110,7 +112,7 @@ const setupRoutes = () => {
         console.log("send tokens");
         return reply
             .code(200)
-            .send({ access_token: accessToken, message: "access token, twofa valide" });
+            .send({ accessToken: accessToken, message: "access token, twofa valide" });
     });
     server.get("/jwt_check", async (req, reply) => {
         const authHeader = req.headers.authorization;

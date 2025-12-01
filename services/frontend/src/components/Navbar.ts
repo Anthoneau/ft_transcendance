@@ -1,9 +1,34 @@
 // Grid-Based Navbar Component
 // Uses display: contents to make navbar transparent in grid layout
 // Navbar items become direct children of parent grid
+// Subscribes to authState to show login/profile dynamically
+
+import { authState } from '../lib/authState.js';
 
 class Navbar extends HTMLElement {
+    private unsubscribe: (() => void) | null = null;
+
     connectedCallback() {
+        this.render();
+        this.updateActiveLink();
+
+        // Subscribe to auth changes
+        this.unsubscribe = authState.subscribe(() => {
+            this.render();
+            this.updateActiveLink();
+        });
+    }
+
+    disconnectedCallback() {
+        // Clean up subscription when element is removed
+        if (this.unsubscribe) {
+            this.unsubscribe();
+        }
+    }
+
+    private render() {
+        const isLoggedIn = authState.isAuthenticated();
+
         this.innerHTML = `
       <!-- HOME - Vertical text, 1 column, 2 rows -->
       <a data-navigate="/"
@@ -34,10 +59,10 @@ class Navbar extends HTMLElement {
         <span class="font-medium uppercase tracking-wide leading-tight">LEADER-<br>BOARD</span>
       </a>
 
-      <!-- FRIENDS - 2 columns -->
-      <a data-navigate="/friends"
+      <!-- SOCIAL - 2 columns -->
+      <a data-navigate="/social"
          class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-2">
-        <span class="font-medium uppercase tracking-wide">FRIENDS</span>
+        <span class="font-medium uppercase tracking-wide">SOCIAL</span>
       </a>
 
       <!-- ROW 2 -->
@@ -54,13 +79,21 @@ class Navbar extends HTMLElement {
         <span class="font-medium uppercase tracking-wide">DESIGN</span>
       </a>
 
-      <!-- PROFILE - Spans 4 columns -->
-      <a data-navigate="/profile"
-         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-4">
-        <span class="font-medium uppercase tracking-wide">PROFILE</span>
-      </a>
+      <!-- AUTH SECTION - 4 columns (dynamic based on auth state) -->
+      ${isLoggedIn ? `
+        <!-- PROFILE - 4 columns when logged in -->
+        <a data-navigate="/profile"
+           class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-4">
+          <span class="font-medium uppercase tracking-wide">PROFILE</span>
+        </a>
+      ` : `
+        <!-- LOGIN - 4 columns when logged out -->
+        <a data-navigate="/login"
+           class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-4">
+          <span class="font-medium uppercase tracking-wide">LOGIN</span>
+        </a>
+      `}
     `;
-        this.updateActiveLink();
     }
 
     updateActiveLink() {

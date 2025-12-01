@@ -53,44 +53,47 @@
 - [x] **ulysse**: Polished microservices architecture & file structure
 
 **Reste de la semaine (12-16 Nov):**
-- [ ] **all**: Setup SQLite database & migrations
-- [ ] **quentin**: User service endpoints (CRUD operations)
-- [ ] **quentin**: Game service endpoints (score tracking, match creation)
-- [ ] **quentin**: Finalize user service integration with database
+- [x] **all**: Setup SQLite database & migrations
+- [x] **quentin**: User service endpoints (CRUD operations)
+- [ ] **anthony**: Game service endpoints (score tracking, match creation)
+- [x] **quentin**: Finalize user service integration with database
 - [ ] **margaux**: Tournament service endpoints (basic structure)
 - [ ] **margaux**: Tournament data models & database schema implementation
 - [ ] **margaux**: Start tournament business logic (bracket generation algorithms)
-- [ ] **ulysse**: Base UI components (navbar, forms, layouts)
-- [ ] **all**: End-to-end test of microservices communication
-- [ ] **all**: First team demo (backend + frontend skeleton)
-- [ ] **all**: Integration testing between services
+- [x] **ulysse**: Base UI components (navbar, forms, layouts)
+- [x] **all**: End-to-end test of microservices communication
+- [x] **all**: First team demo (backend + frontend skeleton)
+- [x] **all**: Integration testing between services
 
 **Milestone**: Backend services operational, frontend scaffolding ready, database integrated
-
-**Note**: Le rush du 10-11 novembre permet de rattraper le retard des deux premières semaines
 
 ---
 
 ### Week 4 (Nov 17 - Nov 23): User System
 
-- [ ] **quentin**: User registration & login (backend with password hashing via bcrypt)
-- [ ] **quentin**: Session management
-- [ ] **ulysse**: Login/register UI forms
-- [ ] **all**: User profile CRUD operations (display name, avatar upload, profile updates)
+- [x] **quentin**: User registration & login (backend with password hashing via bcrypt)
+- [x] **quentin**: Session management
+- [x] **ulysse**: Login/register UI forms
+- [x] **ulysse**: Auth state management (authState.ts)
+- [x] **ulysse**: API service layer (api.ts, auth.ts)
+- [x] **ulysse**: Login/register/profile listeners
+- [x] **ulysse**: Logout functionality
+- [🟡] **all**: User profile CRUD operations (display name, avatar upload, profile updates) - IN PROGRESS
 
-**Milestone**: Basic user authentication working
+**Milestone**: Basic user authentication working ✅
 
 ---
 
 ### Week 5 (Nov 24 - Nov 30): Core Pong Game (Mandatory)
 
-- [ ] **anthony**: Implement basic Pong game logic (ball physics, paddle controls for same keyboard 2 players, scoring system, game loop)
-- [ ] **anthony**: Canvas/WebGL rendering
-- [ ] **ulysse**: Game UI integration with Tailwind
+- [x] **anthony**: Implement basic Pong game logic (ball physics, paddle controls for same keyboard 2 players, scoring system, game loop)
+- [x] **anthony**: Canvas/WebGL rendering
+- [x] **ulysse**: Game UI integration
 - [ ] **margaux**: Continue tournament backend logic (bracket generation, matchmaking)
-- [ ] **all**: Test basic gameplay (1v1, same keyboard)
+- [ ] add .env.example files for blockchain service
+- [x] **all**: Test basic gameplay (1v1, same keyboard)
 
-**Milestone**: Playable local Pong game
+**Milestone**: Playable local Pong game ✅
 
 ---
 
@@ -111,41 +114,44 @@
 
 ### Week 7 (Dec 8 - Dec 14): 2FA & JWT + Tournament Polish
 
-- [ ] **quentin**: JWT token generation & validation
-- [ ] **quentin**: 2FA implementation (TOTP with authenticator apps)
-- [ ] **quentin**: Protected API routes with JWT middleware
+- [x] **quentin**: JWT token generation & validation
+- [x] **quentin**: 2FA implementation (email-based code verification)
+- [x] **quentin**: Protected API routes with JWT middleware
+- [x] **quentin**: Nginx gateway security enhancements
+- [x] **quentin**: User profile endpoints (/me GET/PATCH)
 - [ ] **ulysse**: 2FA setup UI flow
+- [ ] **ulysse**: Profile page UI (display/edit user data)
 - [ ] **margaux**: Tournament bug fixes & edge cases handling
 - [ ] **margaux**: Tournament data validation & error handling
 - [ ] **all**: Friends system (add/remove friends, online status)
 - [ ] **all**: Match history tracking
 - [ ] **all**: Integration tournament with user accounts
 
-**Milestone**: Complete authentication (2FA + JWT modules), tournament system stable
+**Milestone**: Complete authentication (2FA + JWT modules) ✅, tournament system stable
 
 ---
 
 ### Week 8 (Dec 15 - Dec 21): Blockchain Integration
 
-- [ ] **margaux**: Adapt existing Solidity smart contracts for tournament scores (already experienced from previous project)
-- [ ] **margaux**: Deploy contracts to Avalanche testnet
-- [ ] **margaux**: Backend service integration with blockchain (web3.js/ethers.js)
-- [ ] **margaux**: API endpoints for blockchain score storage/retrieval
-- [ ] **all**: Test blockchain score storage
+- [x] **margaux**: Adapt existing Solidity smart contracts for tournament scores (Score.sol with Ownable)
+- [x] **margaux**: Hardhat configuration and deployment scripts
+- [x] **margaux**: TypeChain types generation
+- [x] **margaux**: Backend service integration with blockchain (setup complete)
+- [🟡] **margaux**: Deploy contracts to Avalanche testnet - READY
+- [🟡] **margaux**: API endpoints for blockchain score storage/retrieval - IN PROGRESS
+- [ ] **margaux**: Test blockchain score storage
 - [ ] **ulysse**: Display blockchain-verified scores in UI
 
-**Milestone**: Blockchain integration complete
-
-**Note**: Margaux a déjà l'expérience blockchain d'un projet précédent, cette semaine devrait être plus rapide que prévu.
+**Milestone**: Blockchain integration complete 🟡 (core implementation done, testing/deployment pending)
 
 ---
 
 ### Week 9 (Dec 22 - Dec 28): Testing & Bug Fixes
 
 - [ ] **all**: End-to-end testing of all modules
-- [ ] **all**: Security testing (SQL injection, XSS, HTTPS)
+- [ ] **anthony**: Security testing - HTTPS/SSL configuration
 - [ ] **all**: Performance optimization
-- [ ] **all**: UI/UX polish
+- [ ] **ulysse**: UI/UX polish (design brutalist)
 - [ ] **all**: Cross-browser testing (Firefox required)
 - [ ] **all**: Fix critical bugs
 

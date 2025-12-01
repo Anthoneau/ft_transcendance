@@ -32,3 +32,10 @@
 ---
 
 "Le container webpage actuel utilise sleep infinity pour rester actif. Pour la prochaine fois, tu devrais modifier le Dockerfile pour qu'il installe automatiquement les dépendances au build. Je peux t'aider avec ça si tu veux ! Vas-y, teste dans ton navigateur ! "
+
+## 🔧 Useful Commands
+
+### Get 2FA code for testing:
+```bash
+docker logs auth 2>&1 | grep "📧 \[DEV\] 2FA Code" | tail -1
+```
