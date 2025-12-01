@@ -86,14 +86,14 @@
 
 ### Week 5 (Nov 24 - Nov 30): Core Pong Game (Mandatory)
 
-- [ ] **anthony**: Implement basic Pong game logic (ball physics, paddle controls for same keyboard 2 players, scoring system, game loop)
-- [ ] **anthony**: Canvas/WebGL rendering
-- [ ] **ulysse**: Game UI integration
+- [x] **anthony**: Implement basic Pong game logic (ball physics, paddle controls for same keyboard 2 players, scoring system, game loop)
+- [x] **anthony**: Canvas/WebGL rendering
+- [x] **ulysse**: Game UI integration
 - [ ] **margaux**: Continue tournament backend logic (bracket generation, matchmaking)
 - [ ] add .env.example files for blockchain service
-- [ ] **all**: Test basic gameplay (1v1, same keyboard)
+- [x] **all**: Test basic gameplay (1v1, same keyboard)
 
-**Milestone**: Playable local Pong game
+**Milestone**: Playable local Pong game ✅
 
 ---
 
@@ -115,10 +115,12 @@
 ### Week 7 (Dec 8 - Dec 14): 2FA & JWT + Tournament Polish
 
 - [x] **quentin**: JWT token generation & validation
-- [x] **quentin**: 2FA implementation (TOTP with authenticator apps)
+- [x] **quentin**: 2FA implementation (email-based code verification)
 - [x] **quentin**: Protected API routes with JWT middleware
 - [x] **quentin**: Nginx gateway security enhancements
+- [x] **quentin**: User profile endpoints (/me GET/PATCH)
 - [ ] **ulysse**: 2FA setup UI flow
+- [ ] **ulysse**: Profile page UI (display/edit user data)
 - [ ] **margaux**: Tournament bug fixes & edge cases handling
 - [ ] **margaux**: Tournament data validation & error handling
 - [ ] **all**: Friends system (add/remove friends, online status)
