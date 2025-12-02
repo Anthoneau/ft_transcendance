@@ -1,17 +1,7 @@
-import Fastify, { FastifyInstance } from "fastify";
+import { FastifyInstance } from "fastify";
 import {addFriendship, updateStatus, getUserFriendships} from './friend_db.js';
 
-const server: FastifyInstance = Fastify({
-  logger: true,
-});
-
-// Register multipart plugin for file uploads
-
-server.addHook("preHandler", async (req: any, reply: any) => {
-  req.userId = req.headers["x-user-id"]; // string
-});
-
-export function setupFriendsRoutes () {
+export function setupFriendsRoutes (server: FastifyInstance) {
 
 server.post("/friends/request", async (req: any, reply: any) => {
   try {

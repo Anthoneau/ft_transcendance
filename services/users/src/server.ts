@@ -216,7 +216,7 @@ const startServer = async () => {
     server.log.error(err);
   }
 };
-export { setupRoutes, startServer };
+export { setupRoutes, startServer, server };
 
 // server.get('/users/:id', async (req: any, res: any) => {
 //     const id = Number(req.params.id);

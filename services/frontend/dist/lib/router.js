@@ -3,11 +3,12 @@
 // Includes route guards for protected pages
 import { refreshSession } from '../services/auth.js';
 import { authState } from './authState.js';
-import { loginListener, profileListener, gameListener } from '../listeners/index.js';
+import { loginListener, profileListener, gameListener, socialListener } from '../listeners/index.js';
 const listenerMap = {
     'login': loginListener,
     'profile': profileListener,
     'game': gameListener,
+    'social': socialListener,
 };
 // Routes that require authentication
 const protectedRoutes = new Set(['profile', 'social', 'history', 'tournament']);
