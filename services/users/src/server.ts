@@ -12,6 +12,7 @@ import {
   updateUser
 } from "./db.js";
 import { hashPassword, verifyPassword } from "./utils.js";
+import { registerTournamentRoutes } from "./tournament.js";
 
 const jwt = Jwt;
 const server: FastifyInstance = Fastify({
@@ -127,6 +128,8 @@ const setupRoutes = () => {
       return reply.code(500).send({ error: "internal error" });
     }
   });
+
+  registerTournamentRoutes(server);
 };
 
 const startServer = async () => {
