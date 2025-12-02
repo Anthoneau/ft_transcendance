@@ -10,7 +10,8 @@ import {
   getUserTokenVersion,
   ModifyUserTokenVersion,
   updateUser,
-  addAvatarUrl
+  addAvatarUrl,
+  updateUserLastActivity
 } from "./db.js";
 import { hashPassword, verifyPassword } from "./utils.js";
 //for uploads
@@ -32,6 +33,16 @@ await server.register(fastifyMultipart);
 
 server.addHook("preHandler", async (req: any, reply: any) => {
   req.userId = req.headers["x-user-id"]; // string
+  
+  // Auto-update user activity for authenticated requests (except activity endpoint itself)
+  if (req.userId && req.url !== '/users/activity') {
+    try {
+      await updateUserLastActivity(Number(req.userId));
+    } catch (err) {
+      // Don't fail the request if activity update fails
+      console.log('Failed to update user activity:', err);
+    }
+  }
 });
 
 // Main route
@@ -93,6 +104,22 @@ const setupRoutes = () => {
     reply.code(200).send({ message: "User updated", updated });
   });
 
+  // Update user activity (for nginx middleware)
+  server.patch('/users/activity', async (req: any, reply: any) => {
+    const userId = req.headers['x-user-id'];
+    
+    if (!userId) {
+      return reply.code(400).send({ error: 'x-user-id header required' });
+    }
+
+    try {
+      const success = await updateUserLastActivity(Number(userId));
+      return reply.code(200).send({ success });
+    } catch (err) {
+      console.error('Error updating user activity:', err);
+      return reply.code(500).send({ error: 'Failed to update activity' });
+    }
+  });
 
   //fetch the user data based on the email but can be expends to other key
   server.post("/users/search", async (req: any, res: any) => {
@@ -141,7 +168,7 @@ const setupRoutes = () => {
     }
   });
 
-  server.post("/modifyUserTokenVersion", async (req, res) => {
+  server.post("/modifyUserTokenVersion", async (req: any, res: any) => {
     const id = req.body?.id;
     if (!id) return res.code(400).send({ error: "no id in the request" });
     ModifyUserTokenVersion(id);
