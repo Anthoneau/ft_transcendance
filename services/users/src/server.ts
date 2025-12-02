@@ -35,14 +35,14 @@ server.addHook("preHandler", async (req: any, reply: any) => {
   req.userId = req.headers["x-user-id"]; // string
   
   // Auto-update user activity for authenticated requests (except activity endpoint itself)
-  if (req.userId && req.url !== '/users/activity') {
-    try {
-      await updateUserLastActivity(Number(req.userId));
-    } catch (err) {
-      // Don't fail the request if activity update fails
-      console.log('Failed to update user activity:', err);
-    }
-  }
+  // if (req.userId && req.url !== '/users/activity') {
+  //   try {
+  //     await updateUserLastActivity(Number(req.userId));
+  //   } catch (err) {
+  //     // Don't fail the request if activity update fails
+  //     console.log('Failed to update user activity:', err);
+  //   }
+  // }
 });
 
 // Main route
