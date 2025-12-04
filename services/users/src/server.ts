@@ -9,9 +9,19 @@ import {
   getUserHashPassword,
   getUserTokenVersion,
   ModifyUserTokenVersion,
-  updateUser
+  updateUser,
+  addAvatarUrl,
+  updateUserLastActivity
 } from "./db.js";
 import { hashPassword, verifyPassword } from "./utils.js";
+//for uploads
+import { pipeline } from 'stream/promises';
+import { createWriteStream } from 'fs';
+import path from 'path';
+import {uploadsDir} from "./uploads_utils.js";
+import {fastifyMultipart} from "@fastify/multipart";
+import { randomUUID } from "crypto";
+
 import { registerTournamentRoutes } from "./tournament.js";
 
 const jwt = Jwt;
@@ -19,17 +29,66 @@ const server: FastifyInstance = Fastify({
   logger: true,
 });
 
+// Register multipart plugin for file uploads
+await server.register(fastifyMultipart);
+
 server.addHook("preHandler", async (req: any, reply: any) => {
   req.userId = req.headers["x-user-id"]; // string
+  
+  // Auto-update user activity for authenticated requests (except activity endpoint itself)
+  // if (req.userId && req.url !== '/users/activity') {
+  //   try {
+  //     await updateUserLastActivity(Number(req.userId));
+  //   } catch (err) {
+  //     // Don't fail the request if activity update fails
+  //     console.log('Failed to update user activity:', err);
+  //   }
+  // }
 });
 
 // Main route
 const setupRoutes = () => {
+  //upload
+
+  server.post("/avatar", async (request, reply) => {
+    const file = await request.file();
+
+    if (!file) {
+      return reply.code(400).send({ error: "No file uploaded" });
+    }
+
+    // Validate MIME type
+    const allowedMime = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
+    if (!allowedMime.includes(file.mimetype)) {
+      return reply.code(400).send({ error: "Invalid file type" });
+    }
+
+    // Generate safe filename
+    const ext = path.extname(file.filename) || ".png";
+    const safeName = `${randomUUID()}${ext}`;
+    const filePath = path.join(uploadsDir, safeName);
+
+    try {
+      await pipeline(file.file, createWriteStream(filePath));
+      addAvatarUrl(safeName, request.userId)
+      return reply.code(201).send({
+        success: true,
+        file: {
+          filename: safeName,
+          mimetype: file.mimetype,
+          path: filePath,
+        },
+      });
+    } catch (err) {
+      request.log.error(err);
+      return reply.code(500).send({ error: "Failed to save file" });
+    }
+  });
+
   //fetch user data based on his id
   server.get("/me", async (req: any, reply: any) => {
     const userId = req.headers["x-user-id"];
 
-    // const userId = req.user.id; // extrait depuis le JWT côté auth middleware
     if(!userId)
       console.log("no userId in request")
     const user = await getUserById(userId);
@@ -37,6 +96,7 @@ const setupRoutes = () => {
 
     reply.code(200).send(user);
   });
+
   server.patch("/me", async (req: any, reply: any) => {
      const userId = req.headers["x-user-id"];
     const { username, email } = req.body;
@@ -45,6 +105,22 @@ const setupRoutes = () => {
     reply.code(200).send({ message: "User updated", updated });
   });
 
+  // Update user activity (for nginx middleware)
+  server.patch('/users/activity', async (req: any, reply: any) => {
+    const userId = req.headers['x-user-id'];
+    
+    if (!userId) {
+      return reply.code(400).send({ error: 'x-user-id header required' });
+    }
+
+    try {
+      const success = await updateUserLastActivity(Number(userId));
+      return reply.code(200).send({ success });
+    } catch (err) {
+      console.error('Error updating user activity:', err);
+      return reply.code(500).send({ error: 'Failed to update activity' });
+    }
+  });
 
   //fetch the user data based on the email but can be expends to other key
   server.post("/users/search", async (req: any, res: any) => {
@@ -67,8 +143,33 @@ const setupRoutes = () => {
       return res.code(500).send({ error: "internal error" });
     }
   });
+  //get user based on id 
+  server.get('/users/:id', async (req: any, res: any) => {
+    const id = Number(req.params.id);
 
-  server.post("/modifyUserTokenVersion", async (req, res) => {
+    // Vérification basique de l'ID
+    if (isNaN(id)) {
+      return res.code(400).send({ error: "Invalid user id" });
+    }
+
+    try {
+      const user = await getUserById(id);
+
+      if (!user) {
+        return res.code(404).send({ error: "User not found" });
+      }
+
+      return res.code(200).send({
+        message: "user found",
+        user: user
+      });
+    } catch (err) {
+      console.error("GET /users/:id error:", err);
+      return res.code(500).send({ error: "Internal server error" });
+    }
+  });
+
+  server.post("/modifyUserTokenVersion", async (req: any, res: any) => {
     const id = req.body?.id;
     if (!id) return res.code(400).send({ error: "no id in the request" });
     ModifyUserTokenVersion(id);
@@ -145,7 +246,7 @@ const startServer = async () => {
     server.log.error(err);
   }
 };
-export { setupRoutes, startServer };
+export { setupRoutes, startServer, server };
 
 // server.get('/users/:id', async (req: any, res: any) => {
 //     const id = Number(req.params.id);

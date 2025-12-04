@@ -8,7 +8,54 @@
     <!-- Main Content Area -->
     <div class="col-span-16 bg-white p-20">
       <span class="title-black-bg">SOCIAL</span>
-      <p class="mono-text mt-6">Manage your social connections</p>
+      <p class="mono-text mt-6 mb-8">Manage your social connections</p>
+
+      <!-- Search Section -->
+      <div class="mb-12 p-6 border-2 border-black bg-gray-50">
+        <h2 class="mono-text text-xl mb-4">ADD FRIENDS</h2>
+        <div class="flex gap-4">
+          <input 
+            type="email" 
+            id="searchEmail" 
+            placeholder="Search by email..." 
+            class="flex-1 p-3 border-2 border-black font-mono"
+          >
+          <button id="searchBtn" class="px-6 py-3 bg-black text-white font-mono hover:bg-gray-800">
+            SEARCH
+          </button>
+        </div>
+        <div id="searchResult" class="mt-4"></div>
+      </div>
+
+      <!-- Friends Lists -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Pending Requests -->
+        <div class="border-2 border-black p-6">
+          <h2 class="mono-text text-xl mb-4">PENDING REQUESTS</h2>
+          <div id="pendingRequests">
+            <p class="mono-text text-gray-500">Loading...</p>
+          </div>
+        </div>
+
+        <!-- Friends List -->
+        <div class="border-2 border-black p-6">
+          <h2 class="mono-text text-xl mb-4">FRIENDS</h2>
+          <div id="friendsList">
+            <p class="mono-text text-gray-500">Loading...</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sent Requests -->
+      <div class="mt-8 border-2 border-black p-6">
+        <h2 class="mono-text text-xl mb-4">SENT REQUESTS</h2>
+        <div id="sentRequests">
+          <p class="mono-text text-gray-500">Loading...</p>
+        </div>
+      </div>
+
     </div>
 
     <!-- Footer Section - uses display: contents -->

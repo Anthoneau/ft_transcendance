@@ -1,7 +1,4 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.setupRegister2FARoutes = setupRegister2FARoutes;
-function setupRegister2FARoutes(server) {
+export function setupRegister2FARoutes(server) {
     // Route pour enregistrer un utilisateur avec 2FA
     server.post('/register_2fa', async (request, reply) => {
         const { username, email, password } = request.body;

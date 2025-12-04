@@ -1,0 +1,4 @@
+- [ ] resent secret code
+- [ ] encrypt tmp code in database
+- [ ] adding verification email in register (maybe)
+- [ ] 

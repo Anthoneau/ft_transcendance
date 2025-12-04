@@ -9,6 +9,7 @@ interface UserProfile {
     id: number;
     username: string;
     email: string;
+    avatar_url: string;
 }
 
 /**
@@ -42,13 +43,25 @@ async function loadProfile(): Promise<void> {
         }
 
         const user: UserProfile = await response.json();
+        console.log("user: ", user)
 
         // Populate form fields
         const usernameInput = document.querySelector<HTMLInputElement>('input[name=username]');
         const emailInput = document.querySelector<HTMLInputElement>('input[name=email]');
+        const profileImage = document.querySelector<HTMLImageElement>('#profile-image-preview');
 
         if (usernameInput) usernameInput.value = user.username;
         if (emailInput) emailInput.value = user.email;
+        console.log("avatar url ", user.avatar_url)
+
+        if (profileImage && user.avatar_url) {
+            profileImage.src = "/avatars/" + user.avatar_url;
+            profileImage.classList.remove("hidden")
+        }
+        else{
+            console.log("no profile img element or no avatar url")
+        }
+
     } catch (error) {
         console.error('Error loading profile:', error);
     }
@@ -62,13 +75,36 @@ async function handleProfileSubmit(e: Event): Promise<void> {
 
     const username = formData.get('username') as string;
     const email = formData.get('email') as string;
+    const profileImage = formData.get('profile_image') as File;
 
     try {
-        const response = await apiPatch('/users/me', { username, email });
+        // Update profile data (username, email)
+        const profileResponse = await apiPatch('/users/me', { username, email });
 
-        if (!response.ok) {
+        if (!profileResponse.ok) {
             showMessage('Failed to update profile', 'error');
             return;
+        }
+
+        // Upload profile image if one is selected
+        if (profileImage && profileImage.size > 0) {
+            const imageFormData = new FormData();
+            imageFormData.append('image', profileImage);
+
+            const accessToken = sessionStorage.getItem('access_token');
+
+            const imageResponse = await fetch('/users/avatar', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
+                },
+                body: imageFormData,
+            });
+
+            if (!imageResponse.ok) {
+                showMessage('Profile updated but image upload failed', 'error');
+                return;
+            }
         }
 
         showMessage('Profile updated successfully', 'success');

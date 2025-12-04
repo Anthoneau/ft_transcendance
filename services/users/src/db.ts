@@ -12,19 +12,31 @@ export async function initDb() {
   const db = await openDb();
 
   await db.exec(`
-    CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT NOT NULL UNIQUE,
-      email TEXT NOT NULL UNIQUE,
-      password_hash TEXT NOT NULL,
-      token_version INTEGER DEFAULT 1,
-      twoFa INTEGER DEFAULT 1,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    avatar_url TEXT DEFAULT NULL,
+    token_version INTEGER DEFAULT 1,
+    twoFa INTEGER DEFAULT 0,
+    last_active_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
 
   console.log("✅ Users table ready!!!");
+}
+
+export async function addAvatarUrl(url: string, id: number) {
+  const db = await openDb();
+    const result = await db.run(
+      "UPDATE users SET avatar_url = ?  WHERE id = ?", [url, id]
+    );
+    console.log(`user id ${id} new url => ${url}`);
+    await db.close()
 }
 
 export async function addUser(name: string, email: string, password: string) {
@@ -87,6 +99,32 @@ export async function ModifyUserTokenVersion(id: number){
     );
     console.log("token version modified")
   await db.close();
+}
+
+export async function updateUserLastActivity(userId: number) {
+  const db = await openDb();
+  
+  try {
+    const result = await db.run(
+      "UPDATE users SET last_active_at = CURRENT_TIMESTAMP WHERE id = ?",
+      [userId]
+    );
+    
+    await db.close();
+    
+    if (result.changes === 0) {
+      console.log(`⚠️  No user found with id ${userId} for activity update`);
+      return false;
+    }
+    
+    console.log(`✅ Updated last_active_at for user ${userId}`);
+    return true;
+    
+  } catch (err) {
+    await db.close();
+    console.error('Error updating user activity:', err);
+    throw err;
+  }
 }
 
 export async function updateUser(
