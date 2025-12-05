@@ -62,8 +62,8 @@ services:
     tty: true
     volumes:
       - ./blockchain:/usr/src/app/blockchain
-      - node_modules_blockchain:usr/src/app/blockchain/node_modukes
-    env_files:
+      - node_modules_blockchain:/usr/src/app/blockchain/node_modules
+    env_file:
       - blockchain/.env
     networks:
       - transcendance

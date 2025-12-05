@@ -24,32 +24,6 @@ const setupRoutes = () => {
                 .code(403)
                 .send({ error: response.error || "Wrong password or email" });
         }
-<<<<<<< HEAD
-        // const {refreshToken, accessToken, error} = await createTokens(email);
-        // if (error){
-        //   return reply.code(500).send({ error: 'create jwts failed' })
-        // }
-        const id = (await get_user_idAndTokenVersion(email))?.id;
-        if (!id)
-            return reply.code(500).send({ error: 'can\'t reach user id' });
-        const twoFa = await get_two_fa(id);
-        if (!twoFa)
-            return reply.code(500).send({ error: 'can\'t reach user twoFa' });
-        if (twoFa == 1) {
-            //send email et stack the secret key in the db
-            return reply.code(200).send({ message: "2FA ready to be accept" });
-        }
-        // // Set HTTP-only cookie
-        // reply.setCookie('refresh_token', refreshToken, {
-        //   httpOnly: true,
-        //   secure: false,        // set to false only in local dev without HTTPS
-        //   sameSite: 'lax',
-        //   path: '/',
-        //   maxAge: 7 * 24 * 60 * 60 // 7 days
-        // })
-        // console.log("send tokens")
-        // return reply.code(200).send({ 'access_token': accessToken, message: "access token"})
-=======
         const user = await getUserByEmail(email);
         if (!user)
             return reply.code(500).send({ error: "can't fetch user data" });
@@ -84,7 +58,6 @@ const setupRoutes = () => {
         return reply
             .code(200)
             .send({ twoFa: false, accessToken: accessToken, message: "access token" });
->>>>>>> main
     });
     server.post("/send-email-code", async (req, res) => {
         const { email } = req.body;
