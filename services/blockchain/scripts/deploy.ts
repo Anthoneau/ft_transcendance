@@ -22,7 +22,7 @@ async function main() {
 
     // Save the contract's address and ABI (Application Binary Interface)
     const deploymentInfo = {
-        adress: contractAdress,
+        address: contractAdress,
         abi: Score.interface.formatJson()
     };
 
