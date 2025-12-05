@@ -36,13 +36,20 @@ export async function addUser(name: string, email: string, password: string) {
     console.log(`✅ User "${name}" added`);
 }
 
-export async function getUsers() {
+//for rest api
+export async function getUserById(id: number){
   const db = await openDb();
-  const users = await db.all("SELECT * FROM users");
-  
-  return users;
+  const data = await db.get("SELECT * FROM users WHERE id = ?", [id])
+  await db.close();
+  return data;
 }
-
+export async function getUserByEmail(email: string){
+  const db = await openDb();
+  const data = await db.get("SELECT * FROM users WHERE email = ?", [email])
+  await db.close();
+  return data;
+}
+/////////////////////////////////////
 export async function getUserHashPassword(email: string | undefined) {
   const db = await openDb();
   const result = await db.get("SELECT password_hash FROM users WHERE email = ?", email);
@@ -80,4 +87,54 @@ export async function ModifyUserTokenVersion(id: number){
     );
     console.log("token version modified")
   await db.close();
+}
+
+export async function updateUser(
+  userId: number,
+  updates: { username?: string; email?: string }
+) {
+  const db = await openDb();
+
+  // Build dynamic SQL depending on fields provided
+  const fields: string[] = [];
+  const values: any[] = [];
+
+  if (updates.username) {
+    fields.push("username = ?");
+    values.push(updates.username);
+  }
+  if (updates.email) {
+    fields.push("email = ?");
+    values.push(updates.email);
+  }
+
+  if (fields.length === 0) {
+    await db.close();
+    throw new Error("No fields to update");
+  }
+
+  // Add the WHERE id = ?
+  values.push(userId);
+
+  const sql = `
+    UPDATE users
+    SET ${fields.join(", ")},
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+  `;
+
+  try {
+    await db.run(sql, values);
+
+    // Return updated user
+    const updatedUser = await db.get("SELECT * FROM users WHERE id = ?", [
+      userId,
+    ]);
+
+    await db.close();
+    return updatedUser;
+  } catch (err) {
+    await db.close();
+    throw err;
+  }
 }

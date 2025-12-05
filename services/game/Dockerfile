@@ -3,6 +3,13 @@ FROM node:20-bullseye
 WORKDIR /usr/src/app
 
 COPY package*.json ./
-RUN npm install
+COPY tsconfig.json ./
 
-CMD ["npm", "run", "dev"]
+COPY src ./src
+
+COPY tools/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+EXPOSE 7777
+
+CMD ["/usr/local/bin/entrypoint.sh"]

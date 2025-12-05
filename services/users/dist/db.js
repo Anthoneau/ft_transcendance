@@ -6,12 +6,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.openDb = openDb;
 exports.initDb = initDb;
 exports.addUser = addUser;
-exports.getUsers = getUsers;
+exports.getUserById = getUserById;
+exports.getUserByEmail = getUserByEmail;
 exports.getUserHashPassword = getUserHashPassword;
 exports.getUserTokenVersion = getUserTokenVersion;
 exports.getUserTwoFa = getUserTwoFa;
 exports.getUserIdAndToken = getUserIdAndToken;
 exports.ModifyUserTokenVersion = ModifyUserTokenVersion;
+exports.updateUser = updateUser;
 const sqlite3_1 = __importDefault(require("sqlite3"));
 const sqlite_1 = require("sqlite");
 async function openDb() {
@@ -41,11 +43,20 @@ async function addUser(name, email, password) {
     const result = await db.run("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)", [name, email, password]);
     console.log(`✅ User "${name}" added`);
 }
-async function getUsers() {
+//for rest api
+async function getUserById(id) {
     const db = await openDb();
-    const users = await db.all("SELECT * FROM users");
-    return users;
+    const data = await db.get("SELECT * FROM users WHERE id = ?", [id]);
+    await db.close();
+    return data;
 }
+async function getUserByEmail(email) {
+    const db = await openDb();
+    const data = await db.get("SELECT * FROM users WHERE email = ?", [email]);
+    await db.close();
+    return data;
+}
+/////////////////////////////////////
 async function getUserHashPassword(email) {
     const db = await openDb();
     const result = await db.get("SELECT password_hash FROM users WHERE email = ?", email);
@@ -75,4 +86,43 @@ async function ModifyUserTokenVersion(id) {
     await db.run("UPDATE users SET token_version = token_version + 1 WHERE id = ?", id);
     console.log("token version modified");
     await db.close();
+}
+async function updateUser(userId, updates) {
+    const db = await openDb();
+    // Build dynamic SQL depending on fields provided
+    const fields = [];
+    const values = [];
+    if (updates.username) {
+        fields.push("username = ?");
+        values.push(updates.username);
+    }
+    if (updates.email) {
+        fields.push("email = ?");
+        values.push(updates.email);
+    }
+    if (fields.length === 0) {
+        await db.close();
+        throw new Error("No fields to update");
+    }
+    // Add the WHERE id = ?
+    values.push(userId);
+    const sql = `
+    UPDATE users
+    SET ${fields.join(", ")},
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+  `;
+    try {
+        await db.run(sql, values);
+        // Return updated user
+        const updatedUser = await db.get("SELECT * FROM users WHERE id = ?", [
+            userId,
+        ]);
+        await db.close();
+        return updatedUser;
+    }
+    catch (err) {
+        await db.close();
+        throw err;
+    }
 }
