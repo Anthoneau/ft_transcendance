@@ -34,15 +34,6 @@ await server.register(fastifyMultipart);
 server.addHook("preHandler", async (req: any, reply: any) => {
   req.userId = req.headers["x-user-id"]; // string
   
-  // Auto-update user activity for authenticated requests (except activity endpoint itself)
-  // if (req.userId && req.url !== '/users/activity') {
-  //   try {
-  //     await updateUserLastActivity(Number(req.userId));
-  //   } catch (err) {
-  //     // Don't fail the request if activity update fails
-  //     console.log('Failed to update user activity:', err);
-  //   }
-  // }
 });
 
 // Main route
@@ -245,27 +236,4 @@ const startServer = async () => {
 };
 export { setupRoutes, startServer, server };
 
-// server.get('/users/:id', async (req: any, res: any) => {
-//     const id = Number(req.params.id);
 
-//     // Vérification basique de l'ID
-//     if (isNaN(id)) {
-//       return res.code(400).send({ error: "Invalid user id" });
-//     }
-
-//     try {
-//       const user = await getUserById(id);
-
-//       if (!user) {
-//         return res.code(404).send({ error: "User not found" });
-//       }
-
-//       return res.code(200).send({
-//         message: "User found",
-//         user: user
-//       });
-//     } catch (err) {
-//       console.error("GET /users/:id error:", err);
-//       return res.code(500).send({ error: "Internal server error" });
-//     }
-//   });
