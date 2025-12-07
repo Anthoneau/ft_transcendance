@@ -20,9 +20,9 @@ export async function initDb() {
     avatar_url TEXT DEFAULT NULL,
     token_version INTEGER DEFAULT 1,
     twoFa INTEGER DEFAULT 0,
-    last_active_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    last_active_at DATETIME DEFAULT (datetime(CURRENT_TIMESTAMP, '+1 hour')),
+    created_at DATETIME DEFAULT (datetime(CURRENT_TIMESTAMP, '+1 hour')),
+    updated_at DATETIME DEFAULT (datetime(CURRENT_TIMESTAMP, '+1 hour'))
   )
 `);
 
@@ -106,7 +106,7 @@ export async function updateUserLastActivity(userId: number) {
   
   try {
     const result = await db.run(
-      "UPDATE users SET last_active_at = CURRENT_TIMESTAMP WHERE id = ?",
+      "UPDATE users SET last_active_at = datetime(CURRENT_TIMESTAMP, '+1 hour') WHERE id = ?",
       [userId]
     );
     
@@ -157,7 +157,7 @@ export async function updateUser(
   const sql = `
     UPDATE users
     SET ${fields.join(", ")},
-        updated_at = CURRENT_TIMESTAMP
+        updated_at = datetime(CURRENT_TIMESTAMP, '+1 hour')
     WHERE id = ?
   `;
 

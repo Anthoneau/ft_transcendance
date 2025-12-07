@@ -95,12 +95,12 @@ const setupRoutes = () => {
     reply.code(200).send({ message: "User updated", updated });
   });
 
-  // Update user activity (for nginx middleware)
-  server.patch('/users/activity', async (req: any, reply: any) => {
+  // Update user activity (for nginx middleware) - accept all methods
+  server.all('/users/activity', async (req: any, reply: any) => {
     const userId = req.headers['x-user-id'];
     
     if (!userId) {
-      return reply.code(400).send({ error: 'x-user-id header required' });
+      return reply.code(200).send({ success: false, error: 'x-user-id header required' });
     }
 
     try {
@@ -108,7 +108,7 @@ const setupRoutes = () => {
       return reply.code(200).send({ success });
     } catch (err) {
       console.error('Error updating user activity:', err);
-      return reply.code(500).send({ error: 'Failed to update activity' });
+      return reply.code(200).send({ success: false, error: 'Failed to update activity' });
     }
   });
 
