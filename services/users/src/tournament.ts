@@ -46,6 +46,46 @@ export async function initTournamentDb(): Promise<void> {
 }
 
 export function registerTournamentRoutes(server: FastifyInstance) {
+  server.post("/tournaments", async (req, reply) => {
+    const { name } = req.body as { name?: string };
+
+    if (!name || typeof name !== "string" || name.trim() === "") {
+      return reply.code(400).send({ error: "Tournament name is required" });
+    }
+
+    try {
+      const tournament = await createTournament(name.trim());
+      return reply.code(201).send({
+        id: tournament.id,
+        name: tournament.name,
+        created_at: tournament.created_at,
+      });
+    } catch (err) {
+      console.error("POST /tournaments error:", err);
+      return reply.code(500).send({ error: "Internal error while creating tournament" });
+    }
+  });
+
+  server.get("/tournaments/:id", async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const tournamentId = Number(id);
+
+    if (Number.isNaN(tournamentId)) {
+      return reply.code(400).send({ error: "Invalid tournament id" });
+    }
+
+    try {
+      const tournament = await getTournamentById(tournamentId);
+      if (!tournament) {
+        return reply.code(404).send({ error: "Tournament not found" });
+      }
+      return reply.code(200).send(tournament);
+    } catch (err) {
+      console.error("GET /tournaments/:id error:", err);
+      return reply.code(500).send({ error: "Internal error while reading tournament" });
+    }
+  });
+
 	server.post("/tournaments/matches", async (req, reply) => {
 		const body = req.body as TournamentMatch;
 		if (body.tournament_id == null || !body.player_left_alias ||
