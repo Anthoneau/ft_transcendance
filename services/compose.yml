@@ -70,6 +70,16 @@ services:
     ports:
       - "3003:3000"
 
+    tournament:
+      build: tournament/.
+      container_name: tournament
+      tty: true
+      volumes:
+        - ./tournaments:/usr/src/app/tournament
+        - node_modules_tournament:/usr/src/app/tournament/node_modules
+      networks: 
+        - transcendance
+
 networks:
   transcendance:
     driver: bridge
@@ -80,3 +90,4 @@ volumes:
   node_modules_game:
   node_modules_auth:
   node_modules_blockchain:
+  node_modules_tournament:
