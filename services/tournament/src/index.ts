@@ -7,7 +7,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 async function main() {
-  console.log("🎮 Starting Tournament Service...");
+  console.log("Starting Tournament Service...");
   
   // Initialize database
   await initTournamentDb();

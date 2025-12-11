@@ -1,6 +1,6 @@
 // Tournament page functionality
 export async function tournamentListener(): Promise<void> {
-    console.log('🎮 Tournament page loaded');
+    console.log('Tournament page loaded');
 
     const TOURNAMENT_API = 'http://localhost:3004';
 
@@ -125,12 +125,35 @@ export async function tournamentListener(): Promise<void> {
 
                 ${brackets.brackets?.length > 0 ? `
                     <div class="mt-6">
-                        <h3 class="font-bold text-lg mb-2">Brackets</h3>
+                        <h3 class="font-bold text-lg mb-2">Tournament Brackets</h3>
                         ${brackets.brackets.map((b: any) => `
-                            <div class="border border-gray-400 p-3 mb-2">
-                                <p class="mono-text">Round ${b.round}, Match ${b.position + 1}</p>
-                                <p class="font-bold">${b.player1_alias} vs ${b.player2_alias || 'BYE'}</p>
-                                ${b.winner_alias ? `<p class="text-green-600">Winner: ${b.winner_alias}</p>` : ''}
+                            <div class="border-2 border-gray-600 p-4 mb-3 ${b.winner_alias ? 'bg-gray-100' : 'bg-white'}">
+                                <p class="font-bold text-sm mb-2">Round ${b.round} - Match ${b.position + 1}</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex-1">
+                                        <p class="text-lg font-bold ${b.winner_alias === b.player1_alias ? 'text-green-600' : ''}">
+                                            ${b.player1_alias}
+                                        </p>
+                                        <p class="text-sm text-gray-600 my-2">VS</p>
+                                        <p class="text-lg font-bold ${b.winner_alias === b.player2_alias ? 'text-green-600' : ''}">
+                                            ${b.player2_alias || 'BYE'}
+                                        </p>
+                                    </div>
+                                    <div class="flex-1 text-right">
+                                        ${b.winner_alias ? `
+                                            <p class="text-green-600 font-bold">✓ Winner: ${b.winner_alias}</p>
+                                            <p class="text-xs text-gray-500">Match completed</p>
+                                        ` : b.player2_alias ? `
+                                            <button 
+                                                class="bg-blue-600 text-white px-6 py-3 hover:bg-blue-700 font-bold"
+                                                onclick="prepareMatch(${tournament.id}, '${b.player1_alias}', '${b.player2_alias}', ${b.round}, ${b.position})">
+                                                PLAY MATCH
+                                            </button>
+                                        ` : `
+                                            <p class="text-gray-500 italic">Bye - Auto Win</p>
+                                        `}
+                                    </div>
+                                </div>
                             </div>
                         `).join('')}
                     </div>
@@ -197,6 +220,129 @@ export async function tournamentListener(): Promise<void> {
         const details = document.getElementById('tournament-details');
         if (details) details.innerHTML = '';
         loadTournaments();
+    };
+
+    // Match preparation - both players confirm
+    (window as any).prepareMatch = (tournamentId: number, player1: string, player2: string, round: number, position: number) => {
+        const details = document.getElementById('tournament-details');
+        if (!details) return;
+
+        details.innerHTML = `
+            <div class="border-2 border-black p-8 max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold mb-6 text-center">🎮 MATCH PREPARATION</h2>
+                <p class="text-xl text-center mb-8">Round ${round} - Match ${position + 1}</p>
+                
+                <div class="grid grid-cols-2 gap-8 mb-8">
+                    <!-- Player 1 Confirmation -->
+                    <div class="border-2 border-blue-600 p-6 text-center">
+                        <h3 class="text-2xl font-bold mb-4">${player1}</h3>
+                        <p class="mono-text mb-4">Controls: W (UP) / S (DOWN)</p>
+                        <button 
+                            id="player1-ready"
+                            class="w-full bg-blue-600 text-white py-4 text-xl hover:bg-blue-700 disabled:opacity-50"
+                            onclick="confirmPlayer(1, '${player1}')">
+                            I'M READY!
+                        </button>
+                        <p id="player1-status" class="mt-4 text-sm text-gray-500">Waiting for confirmation...</p>
+                    </div>
+
+                    <!-- Player 2 Confirmation -->
+                    <div class="border-2 border-red-600 p-6 text-center">
+                        <h3 class="text-2xl font-bold mb-4">${player2}</h3>
+                        <p class="mono-text mb-4">Controls: ↑ (UP) / ↓ (DOWN)</p>
+                        <button 
+                            id="player2-ready"
+                            class="w-full bg-red-600 text-white py-4 text-xl hover:bg-red-700 disabled:opacity-50"
+                            onclick="confirmPlayer(2, '${player2}')">
+                            I'M READY!
+                        </button>
+                        <p id="player2-status" class="mt-4 text-sm text-gray-500">Waiting for confirmation...</p>
+                    </div>
+                </div>
+
+                <div id="match-start-area" class="text-center">
+                    <p class="text-gray-500 text-lg">Both players must confirm to start the match</p>
+                </div>
+
+                <button 
+                    class="bg-gray-600 text-white px-4 py-2 mt-6 hover:bg-gray-700"
+                    onclick="viewTournament(${tournamentId})">
+                    Cancel
+                </button>
+            </div>
+        `;
+
+        // Store match data for later
+        (window as any).currentMatch = {
+            tournamentId,
+            player1,
+            player2,
+            player1Ready: false,
+            player2Ready: false
+        };
+    };
+
+    // Player confirmation
+    (window as any).confirmPlayer = (playerNum: number, playerName: string) => {
+        const match = (window as any).currentMatch;
+        if (!match) return;
+
+        if (playerNum === 1) {
+            match.player1Ready = true;
+            const btn = document.getElementById('player1-ready') as HTMLButtonElement;
+            const status = document.getElementById('player1-status');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '✓ READY!';
+                btn.classList.add('bg-green-600');
+                btn.classList.remove('bg-blue-600');
+            }
+            if (status) status.textContent = '✓ Ready to play!';
+        } else {
+            match.player2Ready = true;
+            const btn = document.getElementById('player2-ready') as HTMLButtonElement;
+            const status = document.getElementById('player2-status');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '✓ READY!';
+                btn.classList.add('bg-green-600');
+                btn.classList.remove('bg-red-600');
+            }
+            if (status) status.textContent = '✓ Ready to play!';
+        }
+
+        // Check if both ready
+        if (match.player1Ready && match.player2Ready) {
+            const startArea = document.getElementById('match-start-area');
+            if (startArea) {
+                startArea.innerHTML = `
+                    <div class="bg-green-100 border-2 border-green-600 p-6 rounded">
+                        <p class="text-2xl font-bold text-green-600 mb-4">BOTH PLAYERS READY!</p>
+                        <button 
+                            class="bg-green-600 text-white px-8 py-4 text-2xl hover:bg-green-700 font-bold"
+                            onclick="startMatch()">
+                            START MATCH NOW!
+                        </button>
+                    </div>
+                `;
+            }
+        }
+    };
+
+    // Start the actual game
+    (window as any).startMatch = () => {
+        const match = (window as any).currentMatch;
+        if (!match) return;
+
+        // Store tournament match data in sessionStorage
+        sessionStorage.setItem('tournamentMatch', JSON.stringify({
+            tournamentId: match.tournamentId,
+            player1: match.player1,
+            player2: match.player2
+        }));
+
+        // Navigate to game page
+        window.location.href = '/game';
     };
 
     // Initial load

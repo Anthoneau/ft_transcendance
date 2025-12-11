@@ -216,6 +216,63 @@ class GameClient {
 		this.ctx.fillText(this.gameState.score.right.toString(), this.mid! + this.quarter!, 80);
 	}
 
+	handleGameEnd() {
+		if (!this.gameState) return;
+
+		// Check if this is a tournament match
+		const tournamentMatch = sessionStorage.getItem('tournamentMatch');
+		if (tournamentMatch) {
+			const match = JSON.parse(tournamentMatch);
+			const scoreLeft = this.gameState.score.left;
+			const scoreRight = this.gameState.score.right;
+			const winner = scoreLeft >= 10 ? 'left' : 'right';
+
+			// Small delay to let final score display
+			setTimeout(() => {
+				this.postTournamentResult(match, scoreLeft, scoreRight, winner);
+			}, 2000);
+		}
+	}
+
+	async postTournamentResult(match: any, scoreLeft: number, scoreRight: number, winner: string) {
+		const TOURNAMENT_API = 'http://localhost:3004';
+
+		try {
+			const response = await fetch(`${TOURNAMENT_API}/tournaments/matches`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					tournament_id: match.tournamentId,
+					player_left_alias: match.player1,
+					player_right_alias: match.player2,
+					winner: winner,
+					score_left: scoreLeft,
+					score_right: scoreRight
+				})
+			});
+
+			if (response.ok) {
+				const result = await response.json();
+				console.log('✅ Match result recorded:', result);
+				
+				// Clear tournament match data
+				sessionStorage.removeItem('tournamentMatch');
+
+				// Show result and redirect
+				setTimeout(() => {
+					alert(`🎉 GAME OVER!\n\nWinner: ${winner === 'left' ? match.player1 : match.player2}\nScore: ${scoreLeft} - ${scoreRight}\n\nReturning to tournament...`);
+					window.location.href = '/tournament';
+				}, 100);
+			} else {
+				console.error('Failed to post tournament result');
+				alert('Failed to record match result. Please record manually.');
+			}
+		} catch (error) {
+			console.error('Error posting tournament result:', error);
+			alert('Error recording match result.');
+		}
+	}
+
 	disconnect(){
 		if (this.socket && this.socket.readyState == WebSocket.OPEN){
 			this.socket.close();
