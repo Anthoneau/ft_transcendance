@@ -4,7 +4,7 @@
 
 import { refreshSession } from '../services/auth.js';
 import { authState } from './authState.js';
-import { loginListener, profileListener, gameListener, tournamentListener } from '../listeners/index.js';
+import { loginListener, profileListener, gameListener, tournamentListener, leaderboardListener } from '../listeners/index.js';
 
 // Map of template names to their listener functions
 type ListenerFunction = () => void | Promise<void>;
@@ -13,6 +13,7 @@ const listenerMap: Record<string, ListenerFunction> = {
     'profile': profileListener,
     'game': gameListener,
     'tournament': tournamentListener,
+    'leaderboard': leaderboardListener,
 };
 
 // Routes that require authentication
