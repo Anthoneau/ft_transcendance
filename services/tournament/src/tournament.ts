@@ -293,10 +293,22 @@ export async function updateBracketWithMatchResult(
   ) as { count: number } | undefined;
 
   if (remainingMatches?.count === 0) {
+    // Find the final winner (highest round winner)
+    const finalWinner = await db.get(
+      `SELECT winner_alias FROM tournament_brackets 
+       WHERE tournament_id = ? 
+       AND winner_alias IS NOT NULL
+       ORDER BY round DESC, position ASC
+       LIMIT 1`,
+      [tournamentId]
+    ) as { winner_alias: string } | undefined;
+
     await db.run(
       `UPDATE tournaments SET status = 'completed', completed_at = CURRENT_TIMESTAMP WHERE id = ?`,
       [tournamentId]
     );
+    
+    console.log(`🏆 Tournament ${tournamentId} completed! Winner: ${finalWinner?.winner_alias}`);
   }
 
   await db.close();

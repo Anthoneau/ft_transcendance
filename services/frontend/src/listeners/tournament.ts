@@ -229,7 +229,7 @@ export async function tournamentListener(): Promise<void> {
 
         details.innerHTML = `
             <div class="border-2 border-black p-8 max-w-4xl mx-auto">
-                <h2 class="text-3xl font-bold mb-6 text-center">🎮 MATCH PREPARATION</h2>
+                <h2 class="text-3xl font-bold mb-6 text-center">MATCH PREPARATION</h2>
                 <p class="text-xl text-center mb-8">Round ${round} - Match ${position + 1}</p>
                 
                 <div class="grid grid-cols-2 gap-8 mb-8">
