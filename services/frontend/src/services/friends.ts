@@ -7,6 +7,8 @@ export interface Friendship {
   is_requester: boolean;
   created_at: string;
   updated_at: string;
+  friend_username: string;
+  friend_last_active_at: string | null;
 }
 
 export interface FriendshipsResponse {

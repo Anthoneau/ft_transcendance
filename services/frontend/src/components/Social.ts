@@ -2,10 +2,14 @@ import { friendsService, type Friendship } from '../services/friends.js';
 
 export class SocialPage {
   private friendships: Friendship[] = [];
+  private frameRate = 1000;
 
   async init() {
     await this.loadFriendships();
     this.setupEventListeners();
+    setInterval(() => {
+      this.loadFriendships();
+    }, this.frameRate);
   }
 
   private async loadFriendships() {
@@ -215,6 +219,19 @@ export class SocialPage {
     `).join('');
   }
 
+  private isFriendOnline(friend: Friendship): boolean {
+    if (!friend.friend_last_active_at) {
+      return false
+    };
+    const last = new Date(friend.friend_last_active_at).getTime();
+    if (Number.isNaN(last)) {
+      return false
+    };
+    const now = Date.now();
+    const diff = (now - last) / 1000;
+    return diff < 6;
+  }
+
   private renderFriends(friends: Friendship[]) {
     const container = document.getElementById('friendsList');
     if (!container) return;
@@ -224,19 +241,25 @@ export class SocialPage {
       return;
     }
 
-    container.innerHTML = friends.map(friend => `
-      <div class="p-4 border border-gray-300 mb-3 bg-green-50">
-        <div class="flex justify-between items-center">
-          <div>
-            <p class="font-mono font-bold">User ID: ${friend.friend_id}</p>
-            <p class="mono-text text-sm text-gray-600">Friends since: ${new Date(friend.updated_at).toLocaleDateString()}</p>
+    container.innerHTML = friends.map(friend => {
+      return `
+        <div class="p-4 border border-gray-300 mb-3 bg-green-50">
+          <div class="flex justify-between items-center">
+            <div>
+              <p class="font-mono font-bold">User ID: ${friend.friend_id}</p>
+              <p class="mono-text text-sm text-gray-600">Friends since: ${new Date(friend.updated_at).toLocaleDateString()}</p>
+            </div>
+            <div>
+              <span class="px-3 py-2 bg-green-200 text-green-700 font-mono text-sm">FRIEND</span>
+              ${
+                this.isFriendOnline(friend)
+                ? '<span class="px-3 py-2 bg-green-200 text-green-700 font-mono text-sm">ONLINE</span>'
+                : '<span class="px-3 py-2 bg-red-200 text-red-700 font-mono text-sm">OFFLINE</span>'
+              }
+            </div>
           </div>
-          <div>
-            <span class="px-3 py-2 bg-green-200 text-green-700 font-mono text-sm">FRIEND</span>
-          </div>
-        </div>
-      </div>
-    `).join('');
+        </div>`;
+    }).join('');
   }
 
   private showError(message: string) {

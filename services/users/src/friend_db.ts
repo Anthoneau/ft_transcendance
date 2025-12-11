@@ -84,19 +84,26 @@ export async function getUserFriendships(userId: number) {
 
   const friendships = await db.all(
     `SELECT 
-      id,
+      f.id,
       CASE 
-        WHEN requester_id = ? THEN addressee_id
-        ELSE requester_id
+        WHEN f.requester_id = ? THEN f.addressee_id
+        ELSE f.requester_id
       END as friend_id,
-      status,
-      requester_id = ? as is_requester,
-      created_at,
-      updated_at
-    FROM friendships 
-    WHERE (requester_id = ? OR addressee_id = ?)
-    ORDER BY created_at DESC`,
-    [userId, userId, userId, userId]
+      f.status,
+      f.requester_id = ? as is_requester,
+      f.created_at,
+      f.updated_at,
+      u.username AS friend_username,
+      u.last_active_at AS friend_last_active_at
+    FROM friendships f
+    JOIN users u
+      ON u.id = CASE
+                  WHEN f.requester_id = ? THEN f.addressee_id
+                  ELSE f.requester_id
+                END
+    WHERE (f.requester_id = ? OR f.addressee_id = ?)
+    ORDER BY f.created_at DESC`,
+    [userId, userId, userId, userId, userId]
   );
 
   await db.close();
