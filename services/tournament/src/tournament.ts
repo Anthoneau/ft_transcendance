@@ -194,7 +194,7 @@ export async function startTournament(tournamentId: number): Promise<void> {
   // Generate single elimination bracket
   const players = registrations.map(r => r.player_alias);
   
-  // Create first round matches (only for real matchups, no byes)
+  // Create first round matches (only for real matchups - no byes shown)
   let position = 0;
   for (let i = 0; i < players.length; i += 2) {
     const player1 = players[i];
@@ -207,17 +207,10 @@ export async function startTournament(tournamentId: number): Promise<void> {
          VALUES (?, 1, ?, ?, ?, ?)`,
         [tournamentId, position, player1, player2, null]
       );
-    } else {
-      // Odd number - player1 gets a bye, advance directly to next round
-      const nextRound = 2;
-      const nextPosition = Math.floor(position / 2);
-      await db.run(
-        `INSERT INTO tournament_brackets (tournament_id, round, position, player1_alias, player2_alias, winner_alias) 
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [tournamentId, nextRound, nextPosition, player1, null, player1]
-      );
+      position++;
     }
-    position++;
+    // If no player2, player1 gets a bye - don't create any bracket entry
+    // They'll advance when we generate next round
   }
 
   await db.close();
