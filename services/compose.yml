@@ -70,15 +70,19 @@ services:
     ports:
       - "3003:3000"
 
-    tournament:
-      build: tournament/.
-      container_name: tournament
-      tty: true
-      volumes:
-        - ./tournaments:/usr/src/app/tournament
-        - node_modules_tournament:/usr/src/app/tournament/node_modules
-      networks: 
-        - transcendance
+  tournament:
+    build: tournament/.
+    container_name: tournament
+    tty: true
+    volumes:
+      - ./tournament:/usr/src/app/tournament
+      - node_modules_tournament:/usr/src/app/tournament/node_modules
+    networks: 
+      - transcendance
+    ports:
+      - "3004:3000"
+    depends_on:
+      - blockchain
 
 networks:
   transcendance:
