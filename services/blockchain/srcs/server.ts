@@ -16,7 +16,21 @@ app.post('/api/blockchain/scores', async (req: Request, res: Response) => {
     // extract data from the request body
     try {
         const { tournamentID, player1, player2, scorePlayer1, scorePlayer2 } = req.body;
-        const tx = await addScore({ tournamentID, player1, player2, scorePlayer1, scorePlayer2 });
+        
+        // Add timestamp
+        const scoreData = {
+            tournamentID,
+            player1,
+            player2,
+            scorePlayer1,
+            scorePlayer2,
+            timestamp: Math.floor(Date.now() / 1000) // Unix timestamp in seconds
+        };
+        
+        console.log('Storing score on blockchain:', scoreData);
+        const tx = await addScore(scoreData);
+        console.log('Transaction hash:', tx.hash);
+        
         res.status(201).json({ message: 'Score added successfully', transactionHash: tx.hash }); // 201 --> code for a successfully created resource
     } catch (error) {
         console.error(error);
