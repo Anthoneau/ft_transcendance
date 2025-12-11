@@ -247,6 +247,7 @@ export class SocialPage {
           <div class="flex justify-between items-center">
             <div>
               <p class="font-mono font-bold">User ID: ${friend.friend_id}</p>
+              <p class="font-mono font-bold">${friend.friend_username}</p>
               <p class="mono-text text-sm text-gray-600">Friends since: ${new Date(friend.updated_at).toLocaleDateString()}</p>
             </div>
             <div>
