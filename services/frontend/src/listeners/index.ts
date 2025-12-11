@@ -5,3 +5,4 @@ export { loginListener } from './login.js';
 export { registerListener } from './register.js';
 export { profileListener } from './profile.js';
 export { gameListener } from './game.js';
+export { tournamentListener } from './tournament.js';

@@ -1,17 +1,63 @@
 <div class="min-h-screen bg-white p-10">
-  <!-- Grid Container - 16 columns, 4 rows (2 for navbar, 1 for content, 1 for footer) -->
+  <!-- Grid Container -->
   <div class="grid grid-cols-16 grid-rows-[auto_auto_1fr_auto] gap-[2px] bg-black p-[2px] min-h-[calc(100vh-5rem)]">
 
-    <!-- Navbar Section - uses display: contents, spans 2 rows -->
+    <!-- Navbar Section -->
     <app-navbar></app-navbar>
 
     <!-- Main Content Area -->
-    <div class="col-span-16 bg-white p-20">
-      <span class="title-black-bg">TOURNAMENT</span>
-      <p class="mono-text mt-6">Join competitive tournaments and prove your skills</p>
+    <div class="col-span-16 bg-white p-8">
+      <h1 class="title-black-bg mb-6">TOURNAMENT</h1>
+      
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Create Tournament Section -->
+        <div class="border-2 border-black p-6">
+          <h2 class="text-xl font-bold mb-4">Create New Tournament</h2>
+          <form id="create-tournament-form" class="space-y-4">
+            <div>
+              <label class="block mono-text mb-2">Tournament Name:</label>
+              <input 
+                type="text" 
+                name="name" 
+                required
+                class="w-full border-2 border-black p-2"
+                placeholder="Winter Championship">
+            </div>
+            <div>
+              <label class="block mono-text mb-2">Max Players:</label>
+              <select 
+                name="max_players" 
+                class="w-full border-2 border-black p-2">
+                <option value="4">4 Players</option>
+                <option value="8" selected>8 Players</option>
+                <option value="16">16 Players</option>
+              </select>
+            </div>
+            <button 
+              type="submit"
+              class="w-full bg-black text-white py-3 hover:bg-gray-800 transition">
+              Create Tournament
+            </button>
+          </form>
+        </div>
+
+        <!-- Tournaments List -->
+        <div class="border-2 border-black p-6">
+          <h2 class="text-xl font-bold mb-4">Available Tournaments</h2>
+          <div id="tournament-list" class="space-y-4">
+            <p class="mono-text">Loading tournaments...</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tournament Details (shown when viewing a specific tournament) -->
+      <div id="tournament-details" class="mt-8"></div>
+
     </div>
 
-    <!-- Footer Section - uses display: contents -->
+    <!-- Footer Section -->
     <app-footer></app-footer>
 
   </div>
