@@ -18,6 +18,7 @@ interface TournamentScore {
     player2: string;
     scorePlayer1: number;
     scorePlayer2: number;
+    timestamp: number
 }
 
 // getting the contract instance 

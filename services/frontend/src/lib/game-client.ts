@@ -77,8 +77,17 @@ class GameClient {
 			try {
 				const msg = JSON.parse(event.data);
 				if (msg.type === 'gameState' && msg.payload){
+					const previousScore = this.gameState ? { left: this.gameState.score.left, right: this.gameState.score.right } : null;
 					this.gameState = msg.payload;
 					this.draw();
+					
+					// Check if game just ended (someone just reached 10)
+					if (previousScore && this.gameState) {
+						if ((this.gameState.score.left >= 10 && previousScore.left < 10) ||
+						    (this.gameState.score.right >= 10 && previousScore.right < 10)) {
+							this.handleGameEnd();
+						}
+					}
 				}
 			} catch (_) {
 			}
@@ -214,6 +223,193 @@ class GameClient {
 		this.ctx.font = "48px 'Press Start 2P'";
 		this.ctx.fillText(this.gameState.score.left.toString(), this.mid! - this.quarter!, 80);
 		this.ctx.fillText(this.gameState.score.right.toString(), this.mid! + this.quarter!, 80);
+	}
+
+	handleGameEnd() {
+		if (!this.gameState) return;
+
+		const scoreLeft = this.gameState.score.left;
+		const scoreRight = this.gameState.score.right;
+
+		// Disconnect from game
+		this.disconnect();
+
+		// Check if this is a tournament match
+		const tournamentMatch = sessionStorage.getItem('tournamentMatch');
+		if (tournamentMatch) {
+			const match = JSON.parse(tournamentMatch);
+			const winner = scoreLeft >= 10 ? 'left' : 'right';
+			const winnerName = winner === 'left' ? match.player1 : match.player2;
+
+			// Post result to tournament API
+			this.postTournamentResult(match, scoreLeft, scoreRight, winner, winnerName);
+		} else {
+			// Regular game - just show scores
+			this.showGameEndScreen(scoreLeft, scoreRight, null, null);
+		}
+	}
+
+	async postTournamentResult(match: any, scoreLeft: number, scoreRight: number, winner: string, winnerName: string) {
+		const TOURNAMENT_API = 'http://localhost:3004';
+
+		try {
+			console.log('📤 Posting match result to tournament API...');
+			const response = await fetch(`${TOURNAMENT_API}/tournaments/matches`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					tournament_id: match.tournamentId,
+					player_left_alias: match.player1,
+					player_right_alias: match.player2,
+					winner: winner,
+					score_left: scoreLeft,
+					score_right: scoreRight
+				})
+			});
+
+			if (response.ok) {
+				const result = await response.json();
+				console.log('✅ Match result recorded:', result);
+				
+				// Clear tournament match data
+				sessionStorage.removeItem('tournamentMatch');
+
+				// Show game end screen with tournament info
+				this.showGameEndScreen(scoreLeft, scoreRight, winnerName, match.tournamentId);
+			} else {
+				console.error('❌ Failed to post tournament result');
+				alert('Failed to record match result to tournament.');
+				this.showGameEndScreen(scoreLeft, scoreRight, winnerName, match.tournamentId);
+			}
+		} catch (error) {
+			console.error('❌ Error posting tournament result:', error);
+			alert('Error recording match result.');
+			this.showGameEndScreen(scoreLeft, scoreRight, winnerName, match.tournamentId);
+		}
+	}
+
+	showGameEndScreen(scoreLeft: number, scoreRight: number, winnerName: string | null, tournamentId: number | null) {
+		// Create a modal overlay
+		const modal = document.createElement('div');
+		modal.id = 'game-end-modal';
+		modal.style.cssText = `
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background-color: rgba(0, 0, 0, 0.8);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			z-index: 10000;
+		`;
+		
+		const isTournament = winnerName && tournamentId;
+		
+		modal.innerHTML = `
+			<div style="
+				background: white;
+				border: 4px solid black;
+				padding: 40px;
+				max-width: 600px;
+				width: 90%;
+				text-align: center;
+			">
+				<h1 style="font-size: 48px; font-weight: bold; margin-bottom: 30px;">GAME OVER</h1>
+				
+				<div style="
+					margin-bottom: 30px;
+					padding: 20px;
+					background: #f3f4f6;
+					border: 2px solid black;
+				">
+					<h2 style="font-size: 24px; font-weight: bold; margin-bottom: 15px;">Final Score</h2>
+					<div style="display: flex; justify-content: space-around; font-size: 32px; font-weight: bold;">
+						<div style="${scoreLeft >= 10 ? 'color: #16a34a;' : ''}">
+							<p style="font-size: 18px; margin-bottom: 10px;">Left Player</p>
+							<p>${scoreLeft}</p>
+						</div>
+						<div style="font-size: 24px;">-</div>
+						<div style="${scoreRight >= 10 ? 'color: #16a34a;' : ''}">
+							<p style="font-size: 18px; margin-bottom: 10px;">Right Player</p>
+							<p>${scoreRight}</p>
+						</div>
+					</div>
+				</div>
+
+				${isTournament ? `
+					<div style="
+						margin-bottom: 30px;
+						padding: 20px;
+						background: #dcfce7;
+						border: 2px solid #16a34a;
+					">
+						<h2 style="font-size: 28px; font-weight: bold; color: #16a34a; margin-bottom: 10px;">WINNER</h2>
+						<p style="font-size: 36px; font-weight: bold;">${winnerName}</p>
+						<p style="font-size: 14px; color: #6b7280; margin-top: 15px;">Match result recorded to tournament</p>
+						<p style="font-size: 14px; color: #6b7280;">Scores being deployed to blockchain...</p>
+					</div>
+
+					<div style="display: flex; flex-direction: column; gap: 15px;">
+						<a href="/tournament" 
+						   style="
+							   display: block;
+							   background: #2563eb;
+							   color: white;
+							   padding: 15px;
+							   font-size: 18px;
+							   font-weight: bold;
+							   text-decoration: none;
+						   ">
+							View Tournament Brackets
+						</a>
+						<a href="/tournament" 
+						   onclick="sessionStorage.setItem('viewLeaderboard', '${tournamentId}'); return true;"
+						   style="
+							   display: block;
+							   background: #16a34a;
+							   color: white;
+							   padding: 15px;
+							   font-size: 18px;
+							   font-weight: bold;
+							   text-decoration: none;
+						   ">
+							View Leaderboard
+						</a>
+					</div>
+				` : `
+					<div style="display: flex; flex-direction: column; gap: 15px;">
+						<a href="/game" 
+						   style="
+							   display: block;
+							   background: #2563eb;
+							   color: white;
+							   padding: 15px;
+							   font-size: 18px;
+							   font-weight: bold;
+							   text-decoration: none;
+						   ">
+							Play Again
+						</a>
+						<a href="/" 
+						   style="
+							   display: block;
+							   background: #6b7280;
+							   color: white;
+							   padding: 15px;
+							   font-size: 18px;
+							   font-weight: bold;
+							   text-decoration: none;
+						   ">
+							Back to Home
+						</a>
+					</div>
+				`}
+			</div>
+		`;
+		
+		document.body.appendChild(modal);
 	}
 
 	disconnect(){

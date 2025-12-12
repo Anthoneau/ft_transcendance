@@ -6,6 +6,7 @@ Thumbs.db
 .env
 .env.local
 .env.production
+./services/blockchain/.env
 
 # Node.js
 node_modules/
