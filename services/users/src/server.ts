@@ -90,9 +90,9 @@ const setupRoutes = () => {
 
   server.patch("/me", async (req: any, reply: any) => {
      const userId = req.headers["x-user-id"];
-    const { username, email } = req.body;
+    const { username, email, twoFA } = req.body;
 
-    const updated = await updateUser(userId, { username, email });
+    const updated = await updateUser(userId, { username, email, twoFA });
     reply.code(200).send({ message: "User updated", updated });
   });
 

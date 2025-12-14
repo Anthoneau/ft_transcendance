@@ -129,7 +129,7 @@ export async function updateUserLastActivity(userId: number) {
 
 export async function updateUser(
   userId: number,
-  updates: { username?: string; email?: string }
+  updates: { username?: string; email?: string, twoFA?: boolean }
 ) {
   const db = await openDb();
 
@@ -144,6 +144,11 @@ export async function updateUser(
   if (updates.email) {
     fields.push("email = ?");
     values.push(updates.email);
+  }
+  if (updates.twoFA !== undefined) {
+    console.log("le twoFA est modifié!");
+    fields.push("twoFa = ?");
+    values.push(updates.twoFA ? 1 : 0);
   }
 
   if (fields.length === 0) {

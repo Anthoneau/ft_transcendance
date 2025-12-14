@@ -111,10 +111,11 @@ async function handleProfileSubmit(e: Event): Promise<void> {
     const username = formData.get('username') as string;
     const email = formData.get('email') as string;
     const profileImage = formData.get('profile_image') as File;
+    const twoFA = formData.get('auth') !== null;
 
     try {
         // Update profile data (username, email)
-        const profileResponse = await apiPatch('/users/me', { username, email });
+        const profileResponse = await apiPatch('/users/me', { username, email, twoFA });
 
         if (!profileResponse.ok) {
             showMessage('Failed to update profile', 'error');
