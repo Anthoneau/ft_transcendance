@@ -2,7 +2,7 @@
 
 **Timeline:** 27 Oct 2025 → 31 Dec 2025 | **Evaluation:** Early January 2026
 
-**Target:** 14 points - see [NEW_SUBJECT.md](NEW_SUBJECT.md) for module selection
+**Target:** 15 points (1 margin) - see [NEW_SUBJECT.md](NEW_SUBJECT.md) for modules
 
 ---
 
@@ -44,14 +44,11 @@
 
 ### Week 8 (Dec 15 - Dec 21): Current Sprint
 
-**Blockchain (margaux):**
-- [x] Solidity contracts adapted (Score.sol)
-- [x] Hardhat configuration and deployment scripts
-- [x] TypeChain types generation
-- [x] Backend service setup
-- [ ] Deploy to Avalanche testnet
-- [ ] API endpoints for score storage/retrieval
-- [ ] Test blockchain score storage
+**Blockchain (margaux) - DONE:**
+- [x] Solidity contracts (Score.sol)
+- [x] Deployed to Avalanche testnet (`0xAB0c1850...`)
+- [x] API endpoints (`/api/blockchain/scores`)
+- [x] Tournament integration (blockchainClient.ts)
 
 **Tournament (margaux) - Backend ~90% complete:**
 - [x] Tournament CRUD API
@@ -67,6 +64,7 @@
 - [ ] Profile page UI (display/edit user data)
 - [ ] Tournament UI (bracket visualization)
 - [ ] Display blockchain-verified scores
+- [ ] Footer component
 
 **Game (anthony):**
 - [x] Game physics implementation (on `antho` branch, not merged)
@@ -77,22 +75,25 @@
 
 ### Week 8-9 (Dec 15 - Dec 28): Integration & Polish
 
+**New Modules:**
+- [ ] Game statistics UI (ulysse) - backend done, need frontend
+- [ ] Game customization (anthony) - power-ups, themes, settings
+- [ ] Additional browsers testing (anthony, margaux) - Firefox + 1
+
 **User Features:**
 - [ ] User profile CRUD (display name, avatar upload)
-- [ ] Friends system (add/remove, online status)
-- [ ] Match history display
+- [ ] Friends system - backend done on `qalpesse` branch (quentin), needs merge + frontend UI
 
 **Testing & Security:**
 - [ ] End-to-end testing of all modules
 - [ ] HTTPS/SSL configuration
-- [ ] Cross-browser testing (Firefox)
 - [ ] UI/UX polish
 
 ### Week 10 (Dec 29 - Jan 4): Final Prep
 
 - [ ] Final bug fixes
-- [ ] Privacy Policy & Terms of Service pages
-- [ ] Evaluation documentation
+- [ ] Privacy Policy & Terms of Service pages (margaux)
+- [ ] README documentation (margaux)
 - [ ] Demo scenarios
 - [ ] Docker-compose deployment test
 - [ ] Defense presentation
@@ -102,4 +103,4 @@
 ## Notes
 
 - **Antony's branch:** `antho` has game physics work completed but not merged
-- **Additional modules TBD:** Need 3 more points - see [NEW_SUBJECT.md](NEW_SUBJECT.md) and [docs/subject_2/modules.md](docs/subject_2/modules.md) for options
+- **Custom design system:** Already ~done (ulysse)
