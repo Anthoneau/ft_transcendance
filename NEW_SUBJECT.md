@@ -6,11 +6,11 @@
 
 ## Modules No Longer Counted
 
-| Former Module | Reason |
-|---------------|--------|
-| 🗄️ Database (SQLite) | Now mandatory |
-| 🎨 Frontend Toolkit (Tailwind) | Now mandatory |
-| 🔑 JWT | No longer a separate module |
+| Former Module (exact name) | Type | Old Points | Reason |
+|----------------------------|------|------------|--------|
+| 🗄️ "Use a database for the backend -and more" (SQLite) | Minor | 5 pts | Now mandatory |
+| 🎨 "Use a framework or toolkit to build the front-end" (Tailwind) | Minor | 5 pts | Now mandatory |
+| 🔑 "Implement Two-Factor Authentication (2FA) and JWT" | Major | 10 pts | Split: 2FA = 1 pt Minor, JWT removed |
 
 ---
 
