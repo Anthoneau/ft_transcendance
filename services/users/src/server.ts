@@ -109,7 +109,7 @@ const setupRoutes = () => {
       return reply.code(200).send({ success });
     } catch (err) {
       console.error('Error updating user activity:', err);
-      return reply.code(200).send({ success: false, error: 'Failed to update activity' });
+      return reply.code(500).send({ error: 'Failed to update activity' });
     }
   });
 
