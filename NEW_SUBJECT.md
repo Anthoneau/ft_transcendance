@@ -33,24 +33,28 @@
 
 ## Easy Modules to Complete (choose 3+ points)
 
-| Module | Points | Effort | Notes |
-|--------|--------|--------|-------|
-| 🎨 **Custom design system** | 1 | ✅ Almost done | Already ~90% implemented (style.css + design.html) |
-| 🌐 **Additional browsers** (Firefox) | 1 | Very easy | Just test & fix compatibility |
-| 📊 **Game statistics & match history** | 1 | Easy | Display wins/losses, match history |
-| 🎮 **Remote players** (2 computers) | 2 | Medium | WebSocket architecture already supports separate inputs |
-| 🌍 **Multiple languages** (3 langs) | 1 | Medium | Add i18n system (EN, FR, + 1) |
+| Module | Pts | Effort | What it is |
+|--------|-----|--------|------------|
+| 🎨 **Custom design system** | 1 | ✅ Done | 10+ reusable UI components with color palette, typography, icons |
+| 🌐 **Additional browsers** | 1 | Very easy | Test & fix compatibility for Firefox + 1 other browser |
+| 📊 **Game statistics** | 1 | Easy | Display wins/losses, match history, leaderboard per user |
+| 🗃️ **ORM for database** | 1 | Easy | Use Drizzle/Prisma instead of raw SQL queries |
+| 🔒 **GDPR compliance** | 1 | Easy | Let users request, export & delete their personal data |
+| 🌍 **Multiple languages** | 1 | Medium | i18n system with 3 language translations (EN, FR, +1) |
+| 🎮 **Remote players** | 2 | Medium | Two players on separate computers play in real-time |
+| 🎯 **Game customization** | 1 | Medium | Power-ups, themes, custom game settings |
+| 👁️ **Spectator mode** | 1 | Medium | Watch ongoing games in real-time |
 
-**Recommended selection to reach 14 points:**
+**Recommended path to 14 points:**
 
-Option A (safest - 3 Minor):
-- 🎨 Design system (1 pt) - already done
-- 🌐 Additional browsers (1 pt) - easy testing
-- 📊 Game statistics (1 pt) - useful feature
+Option A (safest - 3 minors):
+- 🎨 Design system (1) - already done
+- 🌐 Additional browsers (1) - just testing
+- 📊 Game statistics (1) - leaderboard exists, add UI
 
-Option B (ambitious - 1 Major + 1 Minor):
-- 🎨 Design system (1 pt) - already done
-- 🎮 Remote players (2 pts) - game architecture already prepared
+Option B (ambitious - 1 major + 1 minor):
+- 🎨 Design system (1) - already done
+- 🎮 Remote players (2) - WebSocket architecture ready
 
 ---
 
