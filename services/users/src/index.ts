@@ -1,4 +1,3 @@
-
 import { setupRoutes, startServer, server } from "./server.js"
 import {setupFriendsRoutes} from './friend_server.js';
 import {initDb, } from "./db.js"

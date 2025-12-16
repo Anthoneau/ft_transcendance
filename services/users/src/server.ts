@@ -35,15 +35,6 @@ await server.register(fastifyMultipart);
 server.addHook("preHandler", async (req: any, reply: any) => {
   req.userId = req.headers["x-user-id"]; // string
   
-  // Auto-update user activity for authenticated requests (except activity endpoint itself)
-  // if (req.userId && req.url !== '/users/activity') {
-  //   try {
-  //     await updateUserLastActivity(Number(req.userId));
-  //   } catch (err) {
-  //     // Don't fail the request if activity update fails
-  //     console.log('Failed to update user activity:', err);
-  //   }
-  // }
 });
 
 // Main route
@@ -99,18 +90,18 @@ const setupRoutes = () => {
 
   server.patch("/me", async (req: any, reply: any) => {
      const userId = req.headers["x-user-id"];
-    const { username, email } = req.body;
+    const { username, email, twoFA } = req.body;
 
-    const updated = await updateUser(userId, { username, email });
+    const updated = await updateUser(userId, { username, email, twoFA });
     reply.code(200).send({ message: "User updated", updated });
   });
 
-  // Update user activity (for nginx middleware)
-  server.patch('/users/activity', async (req: any, reply: any) => {
+  // Update user activity (for nginx middleware) - accept all methods
+  server.all('/users/activity', async (req: any, reply: any) => {
     const userId = req.headers['x-user-id'];
     
     if (!userId) {
-      return reply.code(400).send({ error: 'x-user-id header required' });
+      return reply.code(200).send({ success: false, error: 'x-user-id header required' });
     }
 
     try {
@@ -248,27 +239,4 @@ const startServer = async () => {
 };
 export { setupRoutes, startServer, server };
 
-// server.get('/users/:id', async (req: any, res: any) => {
-//     const id = Number(req.params.id);
 
-//     // Vérification basique de l'ID
-//     if (isNaN(id)) {
-//       return res.code(400).send({ error: "Invalid user id" });
-//     }
-
-//     try {
-//       const user = await getUserById(id);
-
-//       if (!user) {
-//         return res.code(404).send({ error: "User not found" });
-//       }
-
-//       return res.code(200).send({
-//         message: "User found",
-//         user: user
-//       });
-//     } catch (err) {
-//       console.error("GET /users/:id error:", err);
-//       return res.code(500).send({ error: "Internal server error" });
-//     }
-//   });

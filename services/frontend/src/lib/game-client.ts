@@ -18,6 +18,8 @@ type GameState = {
 		left: number;
 		right: number;
 	};
+	finished: boolean;
+	winner: string | null;
 };
 
 class GameClient {
@@ -67,8 +69,8 @@ class GameClient {
 			this.socket.send(JSON.stringify({
 				type: "canvas_info",
 				payload: {
-					height: this.canvas!.height,
 					width: this.canvas!.width,
+					height: this.canvas!.height,
 				},
 			}));
 		});
@@ -99,8 +101,15 @@ class GameClient {
 		return true;
 	}
 
-	sendInput(left: boolean){
-		if (left){
+	sendInput(left: boolean, reset: boolean){
+		if (reset){
+			const message = {
+				type: 'reset',
+				payload: null,
+			};
+			this.socket.send(JSON.stringify(message));
+		}
+		else if (left){
 			const message = {
 				type: 'input_left',
 				payload: this.inputStateLeft,
@@ -121,20 +130,20 @@ class GameClient {
 		if (keyName === "ArrowUp"){
 			event.preventDefault();
 			this.inputStateRight.up = false;
-			this.sendInput(false);
+			this.sendInput(false, false);
 		}
 		if (keyName === "ArrowDown"){
 			event.preventDefault();
 			this.inputStateRight.down = false;
-			this.sendInput(false);
+			this.sendInput(false, false);
 		}
 		if (keyName === "w"){
 			this.inputStateLeft.up = false;
-			this.sendInput(true);
+			this.sendInput(true, false);
 		}
 		if (keyName === "s"){
 			this.inputStateLeft.down = false;
-			this.sendInput(true);
+			this.sendInput(true, false);
 		}
 	}
 
@@ -143,20 +152,24 @@ class GameClient {
 		if (keyName === "ArrowUp"){
 			event.preventDefault();
 			this.inputStateRight.up = true;
-			this.sendInput(false);
+			this.sendInput(false, false);
 		}
 		if (keyName === "ArrowDown"){
 			event.preventDefault();
 			this.inputStateRight.down = true;
-			this.sendInput(false);
+			this.sendInput(false, false);
 		}
 		if (keyName === "w"){
 			this.inputStateLeft.up = true;
-			this.sendInput(true);
+			this.sendInput(true, false);
 		}
 		if (keyName === "s"){
 			this.inputStateLeft.down = true;
-			this.sendInput(true);
+			this.sendInput(true, false);
+		}
+		if (keyName === "r" && this.gameState && this.gameState.finished){
+			event.preventDefault();
+			this.sendInput(false, true);
 		}
 	}
 
@@ -209,6 +222,33 @@ class GameClient {
 		this.ctx.fill();
 	}
 
+	drawPlayersScore(){
+		if (!this.ctx || !this.gameState)
+			return ;
+		this.ctx.textAlign = "center";
+		this.ctx.font = "20px 'Press Start 2P'";
+		this.ctx.fillText('PLAYER 1', this.mid! - this.quarter!, 20);
+		this.ctx.fillText('PLAYER 2', this.mid! + this.quarter!, 20);
+		this.ctx.font = "48px 'Press Start 2P'";
+		this.ctx.fillText(this.gameState.score.left.toString(), this.mid! - this.quarter!, 80);
+		this.ctx.fillText(this.gameState.score.right.toString(), this.mid! + this.quarter!, 80);
+	}
+
+	drawWinner(){
+		if (!this.ctx || !this.gameState || !this.canvas)
+			return ;
+		this.ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+		this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+		this.ctx.textAlign = "center";
+		this.ctx.font = "36px 'Press Start 2P'";
+		const winnerText = (this.gameState.winner! === "left" ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!");
+		this.ctx.fillStyle = "white";
+		this.ctx.fillText(winnerText, this.canvas.width / 2, this.canvas.height / 2);
+		this.ctx.font = "24px 'Press Start 2P'";
+		this.ctx.fillText("Click 'R' to launch a new match", this.canvas.width / 2, (this.canvas.height / 2) + 50);
+		this.ctx.textBaseline = "middle";
+	}
+
 	draw(){
 		if (!this.canvas)
 			return ;
@@ -219,10 +259,9 @@ class GameClient {
 		this.drawLeftPaddle();
 		this.drawRightPaddle();
 		this.drawBall();
-		this.ctx.textAlign = "center"; 
-		this.ctx.font = "48px 'Press Start 2P'";
-		this.ctx.fillText(this.gameState.score.left.toString(), this.mid! - this.quarter!, 80);
-		this.ctx.fillText(this.gameState.score.right.toString(), this.mid! + this.quarter!, 80);
+		this.drawPlayersScore();
+		if (this.gameState.finished)
+			this.drawWinner();
 	}
 
 	handleGameEnd() {
@@ -426,3 +465,19 @@ class GameClient {
 }
 
 export const gameClient = new GameClient();
+
+/*
+3. Petites améliorations gameplay / UX
+
+Quelques idées simples qui apportent beaucoup :
+	1.	Countdown au début
+	•	3…2…1…GO avant que la balle parte (tu peux envoyer un message spécial ou gérer ça côté client avec un timer et ne pas afficher la balle tant que le compte à rebours n’est pas fini).
+	2.	Serve alterné
+	•	Quand un point est marqué, la balle repart du côté du joueur qui a pris le point, ou tu alternes à chaque round.
+	3.	Pause / blur
+	•	Quand l’onglet perd le focus → tu peux figer le jeu (dt = 0 côté serveur tant que personne ne joue / pas d’input récent, ou ne plus envoyer d’updates).
+	4.	Léger polish visuel
+	•	Petite animation quand un point est marqué (flash du fond, ball qui “pop” au centre).
+	•	Couleurs différentes pour les paddles gauche/droite.
+	•	Une police monospace un peu plus “retro” pour le score (par exemple "Courier New", monospace ou "Lucida Console", monospace) – ça reste du standard dispo dans le navigateur.
+*/

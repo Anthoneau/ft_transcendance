@@ -1,6 +1,7 @@
 // Main entry point
 import { router } from './lib/router.js';
 import { refreshSession } from './services/auth.js';
+import { startActivityHeartbeat } from './services/activity.js'
 import './components/Navbar.js';
 import './components/Footer.js';
 
@@ -11,6 +12,7 @@ async function initApp(): Promise<void> {
     // Try to restore session from refresh token cookie
     // This handles page refreshes when user is already logged in
     await refreshSession();
+    startActivityHeartbeat();
 
     // Setup routes
     router.addRoute('/', 'home');
