@@ -1,8 +1,8 @@
-# Design System - Transcendence
+# Brutalist Pong Graphic Design System
 
 **Project**: Transcendence - The Pong Game
 **Module**: Frontend Toolkit (Tailwind CSS + TypeScript)
-**Style**: Brutalist Monochrome in grid layout
+**Style**: Brutalist Monochrome in grid layout. Black and white with gray shades only. Bold fonts, sharp edges, minimal decoration.
 
 ---
 
@@ -50,29 +50,6 @@
 - **Size**: 14px
 - **Style**: Rotated 180° or vertical writing mode
 - **Usage**: Side labels, decorative text
-
----
-
-## ◼ Components
-
-### Navigation Menu
-- 2-row fixed header with clickable menu items
-- Hover: black background with white text
-
-### Feature Cards
-- Black background title with white text
-- Monospace technical details below (Monospace text)
-- Padding: 20px
-
-### Images
-- Grayscale filter applied
-- Full coverage with object-fit
-- Filter: `grayscale(100%) contrast(1.2) brightness(0.9)`
-
-### Corner Numbers
-- Monospace font, 18-24px
-- Positioned at top-right
-- Accompanied by text detail left-below
 
 ---
 

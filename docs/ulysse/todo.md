@@ -37,13 +37,17 @@
 - [ ] Friends list UI (backend done on qalpesse branch)
 - [ ] Online/offline status display
 
+## Other
+- "GAME OVER" screen popup appear on other pages (game dont stop when user quit the page, also put a warning before aborting a match)
+- 
+
 ---
 
 ## Final Week (Dec 29 - Jan 4)
 
 - [ ] Firefox testing (all pages)
 - [ ] Input validation & XSS prevention
-- [ ] Responsive check
+- [ ] Responsive design (desktop, tablet, mobile)
 - [ ] Loading states & error handling
 - [ ] Demo preparation
 
