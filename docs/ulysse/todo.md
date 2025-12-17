@@ -39,7 +39,8 @@
 
 ## Other
 - "GAME OVER" screen popup appear on other pages (game dont stop when user quit the page, also put a warning before aborting a match)
-- 
+- add min width to play the game  if not display funny message about mobile gaming
+- add slight entropy to ball movement to avoid infinite loops
 
 ---
 

@@ -1,9 +1,10 @@
 // Main entry point
 import { router } from './lib/router.js';
 import { refreshSession } from './services/auth.js';
-import { startActivityHeartbeat } from './services/activity.js'
-import './components/Navbar.js';
-import './components/Footer.js';
+import { startActivityHeartbeat } from './services/activity.js';
+
+// Register all web components
+import './components/index.js';
 
 // Initialize the application
 async function initApp(): Promise<void> {
