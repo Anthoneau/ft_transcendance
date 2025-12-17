@@ -116,7 +116,7 @@ const setupRoutes = () => {
   //fetch the user data based on the email but can be expends to other key
   server.post("/users/search", async (req: any, res: any) => {
     const { email } = req.body as { email?: string };
-
+    console.log("searching user")
     if (!email) {
       return res.code(400).send({ error: "email is required" });
     }
