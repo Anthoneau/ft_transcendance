@@ -26,8 +26,7 @@
             </div>
             <div>
                 <p class="mono-text">Mono text for technical content.</p>
-                <p class="mono-text uppercase">Uppercase mono text.</p>
-                <p class="mono-text text-sm">Small mono text.</p>
+                <p class="mono-text uppercase">>>> Uppercase mono text >>>>>>></p>
             </div>
         </div>
 
@@ -53,6 +52,10 @@
             <div class="border-2 border-black w-32 h-32">
                 <app-deco-number value="42" size="md"></app-deco-number>
             </div>
+            <div class="border-2 border-black w-32 h-32">
+                <app-deco-giant-number value="70" size="sm"></app-deco-giant-number>
+            </div>
+            <app-deco-encircled text="17-10-2026" size="lg"></app-deco-encircled>
         </div>
 
         <!-- UI Components: Buttons -->
@@ -246,10 +249,12 @@
                         <app-checkbox label="Hardcore mode"></app-checkbox>
                     </div>
                     <div class="flex gap-3 justify-end">
-                        <app-button variant="secondary" onclick="document.querySelector('#demo-modal').removeAttribute('open')">
+                        <app-button variant="secondary"
+                            onclick="document.querySelector('#demo-modal').removeAttribute('open')">
                             CANCEL
                         </app-button>
-                        <app-button variant="primary" onclick="document.querySelector('#demo-modal').removeAttribute('open')">
+                        <app-button variant="primary"
+                            onclick="document.querySelector('#demo-modal').removeAttribute('open')">
                             START GAME
                         </app-button>
                     </div>

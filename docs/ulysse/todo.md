@@ -19,12 +19,15 @@
 
 ## Current Sprint (Dec 16-28)
 
+`Please refactore the profile.html page with the new graphic style, component system and grid rules described in docs/design/design_system.md`
+
 ### Priority 1 - Core Features
+- [x] Add 'deco component': Decorative giant numbers + Encircled dates/elements/numbers
 - [ ] Profile page UI (display/edit user data, avatar upload)
 - [ ] 2FA setup UI flow
-- [ ] Footer component
-- [ ] Privacy Policy page
-- [ ] Terms of Service page
+- [x] Footer component
+- [x] Privacy Policy page
+- [x] Terms of Service page
 - [ ] Custom design system (need 10+ reusable components, not just CSS classes)
 
 ### Priority 2 - Tournament & Game

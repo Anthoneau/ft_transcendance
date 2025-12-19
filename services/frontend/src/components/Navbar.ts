@@ -37,7 +37,7 @@ class Navbar extends HTMLElement {
         this.innerHTML = `
       <!-- HOME - Vertical text, 1 column, 2 rows -->
       <a data-navigate="/"
-         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex flex-col justify-end items-center row-span-2 cursor-pointer relative">
+         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex flex-col justify-end items-start row-span-2 cursor-pointer relative">
         <span class="vertical-text-left font-medium uppercase tracking-wide">HOME</span>
       </a>
 
