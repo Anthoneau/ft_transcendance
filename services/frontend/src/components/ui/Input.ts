@@ -95,7 +95,6 @@ class AppInput extends HTMLElement {
                 ${this.label ? `
                     <label for="${inputId}" class="mono-text text-xs uppercase block mb-2">
                         ${this.label}
-                        ${this.isRequired ? '<span>*</span>' : ''}
                     </label>
                 ` : ''}
                 <input

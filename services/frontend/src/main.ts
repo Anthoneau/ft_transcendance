@@ -25,6 +25,7 @@ async function initApp(): Promise<void> {
     router.addRoute('/design', 'design');
     router.addRoute('/profile', 'profile');
     router.addRoute('/login', 'login');
+    router.addRoute('/legal', 'legal');
 
     // Start the application
     router.start();

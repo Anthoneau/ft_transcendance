@@ -19,6 +19,68 @@ function clearPendingEmail(): void {
     sessionStorage.removeItem(PENDING_EMAIL_KEY);
 }
 
+// --- Error Display Functions ---
+
+function showError(message: string): void {
+    const errorDiv = document.getElementById('login_message_display');
+    if (errorDiv) {
+        errorDiv.innerHTML = '';
+        const alert = document.createElement('app-alert');
+        alert.setAttribute('variant', 'error');
+        alert.setAttribute('dismissible', '');
+        alert.textContent = message;
+        errorDiv.appendChild(alert);
+        errorDiv.classList.remove('hidden');
+    }
+}
+
+function showRegisterError(message: string): void {
+    const errorDiv = document.getElementById('register_message_display');
+    if (errorDiv) {
+        errorDiv.innerHTML = '';
+        const alert = document.createElement('app-alert');
+        alert.setAttribute('variant', 'error');
+        alert.setAttribute('dismissible', '');
+        alert.textContent = message;
+        errorDiv.appendChild(alert);
+        errorDiv.classList.remove('hidden');
+    }
+}
+
+function showRegisterSuccess(message: string): void {
+    const errorDiv = document.getElementById('register_message_display');
+    if (errorDiv) {
+        errorDiv.innerHTML = '';
+        const alert = document.createElement('app-alert');
+        alert.setAttribute('variant', 'success');
+        alert.setAttribute('dismissible', '');
+        alert.textContent = message;
+        errorDiv.appendChild(alert);
+        errorDiv.classList.remove('hidden');
+    }
+}
+
+function showVerificationError(message: string): void {
+    const errorDiv = document.getElementById('verification_message');
+    if (errorDiv) {
+        errorDiv.innerHTML = '';
+        const alert = document.createElement('app-alert');
+        alert.setAttribute('variant', 'error');
+        alert.setAttribute('dismissible', '');
+        alert.textContent = message;
+        errorDiv.appendChild(alert);
+        errorDiv.classList.remove('hidden');
+    }
+}
+
+function clearVerificationError(): void {
+    const errorDiv = document.getElementById('verification_message');
+    if (errorDiv) {
+        errorDiv.innerHTML = '';
+        errorDiv.classList.add('hidden');
+    }
+}
+
 /**
  * Initialize login and register form listeners
  * Called when login template is loaded
@@ -120,27 +182,27 @@ async function handleRegisterSubmit(e: Event): Promise<void> {
 // --- 2FA Popup ---
 
 function show2FAPopup(): void {
-    const popup = document.getElementById('emailVerificationPopup');
+    const popup = document.getElementById('emailVerificationPopup') as any;
     if (popup) {
-        popup.classList.remove('hidden');
-        popup.classList.add('flex');
+        popup.setAttribute('open', '');
     }
 }
 
 function hide2FAPopup(): void {
-    const popup = document.getElementById('emailVerificationPopup');
+    const popup = document.getElementById('emailVerificationPopup') as any;
     if (popup) {
-        popup.classList.remove('flex');
-        popup.classList.add('hidden');
+        popup.removeAttribute('open');
     }
 
-    // Clear the verification input
-    const input = document.getElementById('verification-code') as HTMLInputElement;
-    if (input) input.value = '';
+    // Clear the verification input - find the app-input component
+    const form = document.getElementById('verificationForm');
+    if (form) {
+        const input = form.querySelector('app-input[name="verification_code"]') as any;
+        if (input) input.value = '';
+    }
 
-    // Hide any error message
-    const errorDiv = document.getElementById('verification_message');
-    if (errorDiv) errorDiv.classList.add('hidden');
+    // Clear any error message
+    clearVerificationError();
 }
 
 function setupVerificationPopup(): void {
@@ -200,44 +262,4 @@ function setupResendButton(): void {
             showVerificationError(result.error || 'Failed to resend code');
         }
     });
-}
-
-// --- Error Display ---
-
-function showError(message: string): void {
-    const errorDiv = document.getElementById('login_message_display');
-    if (errorDiv) {
-        errorDiv.textContent = message;
-        errorDiv.classList.remove('hidden');
-        errorDiv.classList.remove('text-green-500');
-        errorDiv.classList.add('text-red-500');
-    }
-}
-
-function showRegisterError(message: string): void {
-    const errorDiv = document.getElementById('register_message_display');
-    if (errorDiv) {
-        errorDiv.textContent = message;
-        errorDiv.classList.remove('hidden');
-        errorDiv.classList.remove('text-green-500');
-        errorDiv.classList.add('text-red-500');
-    }
-}
-
-function showRegisterSuccess(message: string): void {
-    const errorDiv = document.getElementById('register_message_display');
-    if (errorDiv) {
-        errorDiv.textContent = message;
-        errorDiv.classList.remove('hidden');
-        errorDiv.classList.remove('text-red-500');
-        errorDiv.classList.add('text-green-500');
-    }
-}
-
-function showVerificationError(message: string): void {
-    const errorDiv = document.getElementById('verification_message');
-    if (errorDiv) {
-        errorDiv.textContent = message;
-        errorDiv.classList.remove('hidden');
-    }
 }

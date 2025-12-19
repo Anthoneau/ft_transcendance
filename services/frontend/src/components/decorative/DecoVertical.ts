@@ -55,7 +55,7 @@ class AppDecoVertical extends HTMLElement {
 
         this.style.cssText = `display: block; width: 100%; height: 100%;`;
         this.innerHTML = `
-            <div style="display: flex; align-items: ${alignItems}; justify-content: ${justifyContent}; padding: 0.5rem; width: 100%; height: 100%;">
+            <div style="display: flex; align-items: ${alignItems}; justify-content: ${justifyContent}; padding-top: 0.7rem; padding-bottom: 0.7rem; padding-left: 0.5rem; padding-right: 0.5rem; width: 100%; height: 100%;">
                 <span class="vertical-text-left ${textClass}">${this.text}</span>
             </div>
         `;

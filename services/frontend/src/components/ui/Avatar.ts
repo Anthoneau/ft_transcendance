@@ -75,12 +75,12 @@ class AppAvatar extends HTMLElement {
                     <div
                         data-fallback
                         class="absolute inset-0 items-center justify-center font-mono font-bold ${text}"
-                        style="display: ${this.src ? 'none' : 'flex'}; background-color: #C0C0C0;"
+                        style="display: ${this.src ? 'none' : 'flex'}; background-color: var(--color-gray);"
                     >
                         ${displayInitials}
                     </div>
                 ` : `
-                    <div class="w-full h-full flex items-center justify-center font-mono font-bold ${text}" style="background-color: #C0C0C0;">
+                    <div class="w-full h-full flex items-center justify-center font-mono font-bold ${text}" style="background-color: var(--color-gray);">
                         ${displayInitials}
                     </div>
                 `}
