@@ -17,23 +17,33 @@ class AppModal extends HTMLElement {
         return this.hasAttribute('open');
     }
 
-    private titleContent: string = '';
-    private bodyContent: string = '';
+    private modalContainer: HTMLElement | null = null;
+    private originalContent: DocumentFragment | null = null;
 
     connectedCallback(): void {
-        // Capture slot content BEFORE first render
-        const titleSlot = this.querySelector('[slot="title"]');
-        const contentSlot = this.querySelector('[slot="content"]');
-        this.titleContent = titleSlot?.textContent?.trim() || 'Modal Title';
-        this.bodyContent = contentSlot?.innerHTML || '<p>No content</p>';
+        // Store original content before we modify the DOM
+        this.originalContent = document.createDocumentFragment();
+        while (this.firstChild) {
+            this.originalContent.appendChild(this.firstChild);
+        }
         
         this.render();
         this.setupEventListeners();
     }
 
     attributeChangedCallback(): void {
-        this.render();
-        this.setupEventListeners();
+        if (this.modalContainer) {
+            const displayClass = this.isOpen ? 'flex' : 'hidden';
+            this.modalContainer.className = this.modalContainer.className.replace(/(hidden|flex)/, displayClass);
+        }
+        
+        if (this.isOpen) {
+            document.body.style.overflow = 'hidden';
+            this.dispatchEvent(new CustomEvent('app-modal-open', { bubbles: true }));
+        } else {
+            document.body.style.overflow = '';
+            this.dispatchEvent(new CustomEvent('app-modal-close', { bubbles: true }));
+        }
     }
 
     private setupEventListeners(): void {
@@ -69,21 +79,18 @@ class AppModal extends HTMLElement {
 
     open(): void {
         this.setAttribute('open', '');
-        document.body.style.overflow = 'hidden';
-        this.dispatchEvent(new CustomEvent('app-modal-open', { bubbles: true }));
     }
 
     close(): void {
         this.removeAttribute('open');
-        document.body.style.overflow = '';
-        this.dispatchEvent(new CustomEvent('app-modal-close', { bubbles: true }));
     }
 
     private render(): void {
         const sizeClasses = this.getSizeClasses();
         const displayClass = this.isOpen ? 'flex' : 'hidden';
 
-        this.innerHTML = `
+        // Create the modal structure
+        const modalHTML = `
             <div
                 data-backdrop
                 class="${displayClass} fixed inset-0 z-50 items-center justify-center bg-black/50"
@@ -92,7 +99,7 @@ class AppModal extends HTMLElement {
                     <!-- Header -->
                     <div class="flex items-stretch border-b-2 border-black">
                         <div class="flex-1 p-4 flex items-center">
-                            <h2 class="title-black-bg-small">${this.titleContent}</h2>
+                            <h2 class="title-black-bg-small modal-title"></h2>
                         </div>
                         <button
                             data-close
@@ -103,12 +110,33 @@ class AppModal extends HTMLElement {
                         </button>
                     </div>
                     <!-- Content -->
-                    <div class="p-6">
-                        ${this.bodyContent}
+                    <div class="p-6 modal-content">
                     </div>
                 </div>
             </div>
         `;
+
+        this.innerHTML = modalHTML;
+        this.modalContainer = this.querySelector('[data-backdrop]');
+
+        // Now populate with the original slotted content
+        if (this.originalContent) {
+            const titleSlot = this.originalContent.querySelector('[slot="title"]');
+            const contentSlot = this.originalContent.querySelector('[slot="content"]');
+            
+            const titleContainer = this.querySelector('.modal-title');
+            const contentContainer = this.querySelector('.modal-content');
+            
+            if (titleContainer && titleSlot) {
+                titleContainer.textContent = titleSlot.textContent || 'Modal Title';
+            }
+            
+            if (contentContainer && contentSlot) {
+                // Clone the content to avoid moving it
+                const contentClone = contentSlot.cloneNode(true) as HTMLElement;
+                contentContainer.appendChild(contentClone);
+            }
+        }
     }
 }
 
