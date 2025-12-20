@@ -22,8 +22,6 @@ import {uploadsDir} from "./uploads_utils.js";
 import {fastifyMultipart} from "@fastify/multipart";
 import { randomUUID } from "crypto";
 
-import { registerTournamentRoutes } from "./tournament.js";
-
 const jwt = Jwt;
 const server: FastifyInstance = Fastify({
   logger: true,
