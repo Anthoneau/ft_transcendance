@@ -10,6 +10,7 @@ interface UserProfile {
     username: string;
     email: string;
     avatar_url: string;
+    twoFa: boolean;
 }
 
 /**
@@ -95,13 +96,26 @@ async function loadProfile(): Promise<void> {
         const user: UserProfile = await response.json();
         console.log("user: ", user)
 
+        // Populate display information
+        const displayUsername = document.getElementById('display-username');
+        const displayEmail = document.getElementById('display-email');
+        const display2FA = document.getElementById('display-2fa');
+
+        if (displayUsername) displayUsername.textContent = user.username || '---';
+        if (displayEmail) displayEmail.textContent = user.email || '---';
+        if (display2FA) display2FA.textContent = user.twoFa ? 'ENABLED' : 'DISABLED';
+
         // Populate form fields - using app-input components
         const usernameInput = document.querySelector('#profile-username') as any;
         const emailInput = document.querySelector('#profile-email') as any;
+        const authCheckbox = document.querySelector('#auth') as any;
 
         if (usernameInput) usernameInput.value = user.username;
         if (emailInput) emailInput.value = user.email;
+        if (authCheckbox) authCheckbox.checked = user.twoFa || false;
+        
         console.log("avatar url ", user.avatar_url)
+        console.log("2FA enabled ", user.twoFa)
 
         updateProfileImagePreview(user.avatar_url || null);
 
