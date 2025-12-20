@@ -62,15 +62,23 @@ function updateProfileImagePreview(avatarUrl: string | null) {
 
     if (!img || !placeholder) return;
 
+    // Always show the image element and hide placeholder
+    img.classList.remove('hidden');
+    placeholder.classList.add('hidden');
+
     if (avatarUrl) {
         const bust = Date.now();
         img.src = `/avatars/${avatarUrl}?t=${bust}`;
-        img.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-    }
-    else {
-        img.classList.add('hidden');
-        placeholder.classList.remove('hidden');
+        
+        // Handle image load error - fallback to default
+        img.onerror = () => {
+            img.src = '/assets/images/default_pp.png';
+            img.onerror = null; // Prevent infinite loop if default also fails
+        };
+    } else {
+        // No avatar URL provided - use default image
+        img.src = '/assets/images/default_pp.png';
+        img.onerror = null; // Clear any previous error handler
     }
 }
 
