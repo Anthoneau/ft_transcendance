@@ -34,6 +34,7 @@ export function profileListener(): void {
 
     // Setup logout button
     if (logoutBtn) {
+        console.log("lgout")
         logoutBtn.addEventListener('click', handleLogout);
     }
 }
