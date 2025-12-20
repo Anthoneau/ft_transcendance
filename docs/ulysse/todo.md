@@ -19,12 +19,15 @@
 
 ## Current Sprint (Dec 16-28)
 
+`Please refactore the profile.html page with the new graphic style, component system and grid rules described in docs/design/design_system.md`
+
 ### Priority 1 - Core Features
+- [x] Add 'deco component': Decorative giant numbers + Encircled dates/elements/numbers
 - [ ] Profile page UI (display/edit user data, avatar upload)
 - [ ] 2FA setup UI flow
-- [ ] Footer component
-- [ ] Privacy Policy page
-- [ ] Terms of Service page
+- [x] Footer component
+- [x] Privacy Policy page
+- [x] Terms of Service page
 - [ ] Custom design system (need 10+ reusable components, not just CSS classes)
 
 ### Priority 2 - Tournament & Game
@@ -37,13 +40,18 @@
 - [ ] Friends list UI (backend done on qalpesse branch)
 - [ ] Online/offline status display
 
+## Other
+- "GAME OVER" screen popup appear on other pages (game dont stop when user quit the page, also put a warning before aborting a match)
+- add min width to play the game  if not display funny message about mobile gaming
+- add slight entropy to ball movement to avoid infinite loops
+
 ---
 
 ## Final Week (Dec 29 - Jan 4)
 
 - [ ] Firefox testing (all pages)
 - [ ] Input validation & XSS prevention
-- [ ] Responsive check
+- [ ] Responsive design (desktop, tablet, mobile)
 - [ ] Loading states & error handling
 - [ ] Demo preparation
 

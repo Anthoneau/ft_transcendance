@@ -86,10 +86,9 @@ async function loadProfile(): Promise<void> {
         const user: UserProfile = await response.json();
         console.log("user: ", user)
 
-        // Populate form fields
-        const usernameInput = document.querySelector<HTMLInputElement>('input[name=username]');
-        const emailInput = document.querySelector<HTMLInputElement>('input[name=email]');
-        const profileImage = document.querySelector<HTMLImageElement>('#profile-image-preview');
+        // Populate form fields - using app-input components
+        const usernameInput = document.querySelector('#profile-username') as any;
+        const emailInput = document.querySelector('#profile-email') as any;
 
         if (usernameInput) usernameInput.value = user.username;
         if (emailInput) emailInput.value = user.email;
@@ -108,10 +107,15 @@ async function handleProfileSubmit(e: Event): Promise<void> {
     const form = e.target as HTMLFormElement;
     const formData = new FormData(form);
 
-    const username = formData.get('username') as string;
-    const email = formData.get('email') as string;
+    // Get values from app-input components
+    const usernameInput = document.querySelector('#profile-username') as any;
+    const emailInput = document.querySelector('#profile-email') as any;
+    const authCheckbox = document.querySelector('#auth') as any;
+
+    const username = usernameInput?.value || formData.get('username') as string;
+    const email = emailInput?.value || formData.get('email') as string;
     const profileImage = formData.get('profile_image') as File;
-    const twoFA = formData.get('auth') !== null;
+    const twoFA = authCheckbox?.checked || false;
 
     try {
         // Update profile data (username, email)
@@ -159,12 +163,17 @@ async function handleLogout(): Promise<void> {
 function showMessage(message: string, type: 'success' | 'error'): void {
     const messageDiv = document.getElementById('profile-message');
     if (messageDiv) {
-        messageDiv.textContent = message;
-        messageDiv.className = type === 'error' ? 'text-red-500' : 'text-green-500';
+        messageDiv.innerHTML = '';
+        const alert = document.createElement('app-alert');
+        alert.setAttribute('variant', type === 'error' ? 'error' : 'success');
+        alert.setAttribute('dismissible', '');
+        alert.textContent = message;
+        messageDiv.appendChild(alert);
         messageDiv.classList.remove('hidden');
 
         // Hide after 3 seconds
         setTimeout(() => {
+            messageDiv.innerHTML = '';
             messageDiv.classList.add('hidden');
         }, 3000);
     }
