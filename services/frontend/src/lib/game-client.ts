@@ -485,9 +485,11 @@ class GameClient {
 			align-items: center;
 			justify-content: center;
 			z-index: 10000;
+			font-family: 'Press Start 2P', monospace;
 		`;
 		
 		const isTournament = winnerName && tournamentId;
+		const winnerIsLeft = scoreLeft >= 10;
 		
 		modal.innerHTML = `
 			<div style="
@@ -498,23 +500,23 @@ class GameClient {
 				width: 90%;
 				text-align: center;
 			">
-				<h1 style="font-size: 48px; font-weight: bold; margin-bottom: 30px;">GAME OVER</h1>
+				<h1 style="font-size: 36px; font-weight: bold; margin-bottom: 30px; text-transform: uppercase; font-family: 'Press Start 2P', monospace; line-height: 1.5;">GAME OVER</h1>
 				
 				<div style="
 					margin-bottom: 30px;
 					padding: 20px;
-					background: #f3f4f6;
-					border: 2px solid black;
+					background: white;
+					border: 4px solid black;
 				">
-					<h2 style="font-size: 24px; font-weight: bold; margin-bottom: 15px;">Final Score</h2>
-					<div style="display: flex; justify-content: space-around; font-size: 32px; font-weight: bold;">
-						<div style="${scoreLeft >= 5 ? 'color: #16a34a;' : ''}">
-							<p style="font-size: 18px; margin-bottom: 10px;">Left Player</p>
+					<h2 style="font-size: 18px; font-weight: bold; margin-bottom: 20px; text-transform: uppercase; font-family: 'Press Start 2P', monospace;">Final Score</h2>
+					<div style="display: flex; justify-content: space-around; align-items: center; font-size: 28px; font-weight: bold; font-family: 'Press Start 2P', monospace;">
+						<div style="flex: 1; ${winnerIsLeft ? 'color: #dc2626;' : 'color: black;'}">
+							<p style="font-size: 14px; margin-bottom: 15px; text-transform: uppercase;">Player 1</p>
 							<p>${scoreLeft}</p>
 						</div>
-						<div style="font-size: 24px;">-</div>
-						<div style="${scoreRight >= 10 ? 'color: #16a34a;' : ''}">
-							<p style="font-size: 18px; margin-bottom: 10px;">Right Player</p>
+						<div style="font-size: 24px; color: black;">-</div>
+						<div style="flex: 1; ${!winnerIsLeft ? 'color: #2563eb;' : 'color: black;'}">
+							<p style="font-size: 14px; margin-bottom: 15px; text-transform: uppercase;">Player 2</p>
 							<p>${scoreRight}</p>
 						</div>
 					</div>
@@ -524,38 +526,50 @@ class GameClient {
 					<div style="
 						margin-bottom: 30px;
 						padding: 20px;
-						background: #dcfce7;
-						border: 2px solid #16a34a;
+						background: white;
+						border: 4px solid black;
 					">
-						<h2 style="font-size: 28px; font-weight: bold; color: #16a34a; margin-bottom: 10px;">WINNER</h2>
-						<p style="font-size: 36px; font-weight: bold;">${winnerName}</p>
-						<p style="font-size: 14px; color: #6b7280; margin-top: 15px;">Match result recorded to tournament</p>
-						<p style="font-size: 14px; color: #6b7280;">Scores being deployed to blockchain...</p>
+						<h2 style="font-size: 24px; font-weight: bold; color: black; margin-bottom: 15px; text-transform: uppercase; font-family: 'Press Start 2P', monospace; line-height: 1.5;">WINNER</h2>
+						<p style="font-size: 28px; font-weight: bold; font-family: 'Press Start 2P', monospace; color: ${winnerIsLeft ? '#dc2626' : '#2563eb'};">${winnerName}</p>
+						<p style="font-size: 10px; color: #6b7280; margin-top: 15px; font-family: monospace; text-transform: uppercase;">Match result recorded</p>
+						<p style="font-size: 10px; color: #6b7280; font-family: monospace; text-transform: uppercase;">Deploying to blockchain...</p>
 					</div>
 
 					<div style="display: flex; flex-direction: column; gap: 15px;">
 						<a href="/tournament" 
 						   style="
 							   display: block;
-							   background: #2563eb;
+							   background: black;
 							   color: white;
 							   padding: 15px;
-							   font-size: 18px;
+							   font-size: 12px;
 							   font-weight: bold;
 							   text-decoration: none;
-						   ">
-							View Tournament Brackets
+							   text-transform: uppercase;
+							   font-family: 'Press Start 2P', monospace;
+							   border: 2px solid black;
+							   transition: all 0.2s;
+						   "
+						   onmouseover="this.style.background='white'; this.style.color='black';"
+						   onmouseout="this.style.background='black'; this.style.color='white';">
+							View Brackets
 						</a>
 						<a href="/leaderboard" 
 						   style="
 							   display: block;
-							   background: #16a34a;
-							   color: white;
+							   background: white;
+							   color: black;
 							   padding: 15px;
-							   font-size: 18px;
+							   font-size: 12px;
 							   font-weight: bold;
 							   text-decoration: none;
-						   ">
+							   text-transform: uppercase;
+							   font-family: 'Press Start 2P', monospace;
+							   border: 2px solid black;
+							   transition: all 0.2s;
+						   "
+						   onmouseover="this.style.background='black'; this.style.color='white';"
+						   onmouseout="this.style.background='white'; this.style.color='black';">
 							View Leaderboard
 						</a>
 					</div>
@@ -564,25 +578,35 @@ class GameClient {
 						<a href="/game" 
 						   style="
 							   display: block;
-							   background: #2563eb;
+							   background: black;
 							   color: white;
 							   padding: 15px;
-							   font-size: 18px;
+							   font-size: 12px;
 							   font-weight: bold;
 							   text-decoration: none;
-						   ">
+							   text-transform: uppercase;
+							   font-family: 'Press Start 2P', monospace;
+							   border: 2px solid black;
+						   "
+						   onmouseover="this.style.background='white'; this.style.color='black';"
+						   onmouseout="this.style.background='black'; this.style.color='white';">
 							Play Again
 						</a>
 						<a href="/" 
 						   style="
 							   display: block;
-							   background: #6b7280;
-							   color: white;
+							   background: white;
+							   color: black;
 							   padding: 15px;
-							   font-size: 18px;
+							   font-size: 12px;
 							   font-weight: bold;
 							   text-decoration: none;
-						   ">
+							   text-transform: uppercase;
+							   font-family: 'Press Start 2P', monospace;
+							   border: 2px solid black;
+						   "
+						   onmouseover="this.style.background='black'; this.style.color='white';"
+						   onmouseout="this.style.background='white'; this.style.color='black';">
 							Back to Home
 						</a>
 					</div>

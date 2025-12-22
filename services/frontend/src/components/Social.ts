@@ -106,11 +106,11 @@ export class SocialPage {
     const searchResult = document.getElementById('searchResult');
     if (!searchResult) return;
 
-    const bgColor = type === 'error' ? 'bg-red-100 border-red-300' : 'bg-green-100 border-green-300';
-    const textColor = type === 'error' ? 'text-red-700' : 'text-green-700';
+    const bgColor = type === 'error' ? 'bg-red-100 border-red-300' : 'bg-white border-black';
+    const textColor = type === 'error' ? 'text-red-700' : 'text-black';
 
     searchResult.innerHTML = `
-      <div class="p-3 border ${bgColor} ${textColor} font-mono">
+      <div class="p-3 border-2 ${bgColor} ${textColor} font-mono">
         ${message}
       </div>
     `;
@@ -170,7 +170,7 @@ export class SocialPage {
     }
 
     container.innerHTML = requests.map(request => `
-      <div class="p-4 border border-gray-300 mb-3 bg-yellow-50">
+      <div class="p-4 border-2 border-black mb-3 bg-white">
         <div class="flex justify-between items-center">
           <div>
             <p class="font-mono font-bold">User ID: ${request.friend_id}</p>
@@ -179,13 +179,13 @@ export class SocialPage {
           <div class="flex gap-2">
             <button 
               onclick="window.socialPage.respondToFriendRequest(${request.friend_id}, true)"
-              class="px-3 py-2 bg-green-600 text-white font-mono text-sm hover:bg-green-700"
+              class="px-3 py-2 bg-black text-white font-mono text-sm hover:bg-gray-800 border-2 border-black uppercase"
             >
               ACCEPT
             </button>
             <button 
               onclick="window.socialPage.respondToFriendRequest(${request.friend_id}, false)"
-              class="px-3 py-2 bg-red-600 text-white font-mono text-sm hover:bg-red-700"
+              class="px-3 py-2 bg-white text-black font-mono text-sm hover:bg-gray-200 border-2 border-black uppercase"
             >
               REJECT
             </button>
@@ -205,14 +205,14 @@ export class SocialPage {
     }
 
     container.innerHTML = requests.map(request => `
-      <div class="p-4 border border-gray-300 mb-3 bg-blue-50">
+      <div class="p-4 border-2 border-black mb-3 bg-white">
         <div class="flex justify-between items-center">
           <div>
             <p class="font-mono font-bold">User ID: ${request.friend_id}</p>
             <p class="mono-text text-sm text-gray-600">Sent: ${new Date(request.created_at).toLocaleDateString()}</p>
           </div>
           <div>
-            <span class="px-3 py-2 bg-gray-200 text-gray-700 font-mono text-sm">WAITING</span>
+            <span class="px-3 py-2 bg-gray-200 text-black font-mono text-sm border-2 border-black uppercase">WAITING</span>
           </div>
         </div>
       </div>
@@ -243,7 +243,7 @@ export class SocialPage {
 
     container.innerHTML = friends.map(friend => {
       return `
-        <div class="p-4 border border-gray-300 mb-3 bg-green-50">
+        <div class="p-4 border-2 border-black mb-3 bg-white">
           <div class="flex justify-between items-center">
             <div>
               <p class="font-mono font-bold">User ID: ${friend.friend_id}</p>
@@ -251,11 +251,11 @@ export class SocialPage {
               <p class="mono-text text-sm text-gray-600">Friends since: ${new Date(friend.updated_at).toLocaleDateString()}</p>
             </div>
             <div>
-              <span class="px-3 py-2 bg-green-200 text-green-700 font-mono text-sm">FRIEND</span>
+              <span class="px-3 py-2 bg-black text-white font-mono text-sm border-2 border-black uppercase">FRIEND</span>
               ${
                 this.isFriendOnline(friend)
-                ? '<span class="px-3 py-2 bg-green-200 text-green-700 font-mono text-sm">ONLINE</span>'
-                : '<span class="px-3 py-2 bg-red-200 text-red-700 font-mono text-sm">OFFLINE</span>'
+                ? '<span class="px-3 py-2 bg-black text-white font-mono text-sm border-2 border-black uppercase">ONLINE</span>'
+                : '<span class="px-3 py-2 bg-white text-black font-mono text-sm border-2 border-black uppercase">OFFLINE</span>'
               }
             </div>
           </div>
