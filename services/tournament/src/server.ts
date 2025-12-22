@@ -1,19 +1,25 @@
 import fastify from "fastify";
+import {sanitizeInput} from "./sanitise.js"
 
 export const server = fastify({
   logger: false
 });
 
 // Enable CORS for cross-origin requests
-server.addHook('onRequest', async (request, reply) => {
-  reply.header('Access-Control-Allow-Origin', '*');
-  reply.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  reply.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  
-  if (request.method === 'OPTIONS') {
-    reply.code(200).send();
-  }
-});
+server.addHook("preHandler", async (req: any, reply: any) => {
+       req.userId = req.headers["x-user-id"];
+       
+       // Sanitize request body
+       if (req.body) {
+         req.body = sanitizeInput(req.body);
+       }
+       
+       // Sanitize URL parameters
+       if (req.params) {
+         req.params = sanitizeInput(req.params);
+       }
+     });
+
 
 export async function startServer() {
   try {
