@@ -175,6 +175,7 @@ input[type="checkbox"]:checked::after {
     border: 2px solid var(--color-black);
     border-radius: 0.5rem;
     overflow: hidden;
+    overflow-x: auto;
 }
 
 .table-brutalist thead {
@@ -185,7 +186,7 @@ input[type="checkbox"]:checked::after {
 .table-brutalist th {
     padding: 0.75rem;
     font-family: Monaco, 'Lucida Console', monospace;
-    font-size: 0.875rem;
+    font-size: clamp(0.65rem, 2vw, 0.875rem);
     text-transform: uppercase;
     text-align: left;
 }
@@ -201,7 +202,7 @@ input[type="checkbox"]:checked::after {
 .table-brutalist td {
     padding: 0.75rem;
     font-family: Monaco, 'Lucida Console', monospace;
-    font-size: 0.875rem;
+    font-size: clamp(0.65rem, 2vw, 0.875rem);
 }
 
 .table-brutalist tbody tr {
@@ -221,4 +222,36 @@ input[type="checkbox"]:checked::after {
     border-bottom-left-radius: 0.375rem;
     border-bottom-right-radius: 0.375rem;
     padding: 0;
+}
+
+/* Responsive utilities */
+@media (max-width: 640px) {
+    body {
+        font-size: 14px;
+    }
+    
+    h1, h2, .title-black-bg {
+        font-size: clamp(1.25rem, 5vw, 2rem);
+        padding: 0.4rem 0.8rem;
+    }
+    
+    h3 {
+        font-size: clamp(0.9rem, 3vw, 1.25rem);
+        padding: 0.2rem 0.5rem;
+    }
+    
+    .mono-text {
+        font-size: clamp(0.7rem, 2.5vw, 0.875rem);
+    }
+    
+    .btn-brutalist {
+        font-size: clamp(0.7rem, 2.5vw, 0.875rem);
+        padding: 0.75rem;
+    }
+}
+
+/* Game canvas responsive */
+canvas {
+    max-width: 100%;
+    height: auto !important;
 }
