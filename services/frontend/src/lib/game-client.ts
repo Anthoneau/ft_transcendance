@@ -237,17 +237,8 @@ class GameClient {
 			if (this.socket && this.socket.readyState === WebSocket.OPEN)
 				this.socket.send(JSON.stringify({ type: "pause" }));
 		}
-		if (this.paused) {
-			if (keyName === "r") {
-				event.preventDefault();
-				this.sendInput(false, true); // reset
-			}
-			if (keyName === "q") {
-				event.preventDefault();
-				window.location.href = "/";
-			}
+		if (this.paused)
 			return;
-		}
 		if (keyName === "ArrowUp"){
 			event.preventDefault();
 			this.inputStateRight.up = true;
