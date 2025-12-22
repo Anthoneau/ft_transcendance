@@ -11,8 +11,12 @@
       <p class="mono-text mt-6 mb-10">Challenge your friends in classic Pong matches</p>
 
       <!-- Pong Game Canvas -->
-      <div class="border-4 border-black">
-        <canvas id="pongCanvas" width="1000" height="600" style="image-rendering: pixelated; display: block;"></canvas>
+      <div class="border-4 border-black w-full max-w-[1000px]">
+        <div class="relative w-full" style="aspect-ratio: 1000 / 600;">
+          <canvas id="pongCanvas"
+                  class="absolute inset-0 w-full h-full"
+                  style="image-rendering: pixelated; display:block;"></canvas>
+        </div>
       </div>
 
       <!-- Game Controls Info -->

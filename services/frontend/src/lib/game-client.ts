@@ -1,6 +1,8 @@
 const BALL_RADIUS = 8;
 const PADDLE_HEIGHT = 125;
 const PADDLE_WIDTH = 15;
+const LOGICAL_W = 1000;
+const LOGICAL_H = 600;
 
 type InputState = {
 	up: boolean;
@@ -32,6 +34,19 @@ class GameClient {
 	private gameState: GameState | null;
 	private quarter: number | null;
 	private mid: number | null;
+	private paused: boolean;
+	private pauseModal: HTMLDivElement | null;
+	private requestPause(pause: boolean) {
+		if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+		this.socket.send(JSON.stringify({ type: "pause_set", payload: { paused: pause } }));
+	}
+	private handleVisibility = () => { if (document.hidden) { this.requestPause(true); } };
+	private domObserver: MutationObserver | null;
+	private handleBlur = () => { this.requestPause(true); }
+	private handlePageHide = () => {
+		this.requestPause(true);
+		this.disconnect();
+	};
 
 	constructor() {
 		this.wssUrl = `wss://${window.location.host}/wss/game`;
@@ -42,23 +57,81 @@ class GameClient {
 		this.gameState = null;
 		this.quarter = null;
 		this.mid = null;
+		this.paused = false;
+		this.pauseModal = null;
+		this.domObserver = null;
 	}
 
 	init() {
 		this.draw();
 		document.addEventListener("keyup", this.handleKeyboardUp);
         document.addEventListener("keydown", this.handleKeyboardDown);
+		document.addEventListener("visibilitychange", this.handleVisibility);
+		window.addEventListener("blur", this.handleBlur);
+		window.addEventListener("pagehide", this.handlePageHide);
+	}
+
+	fitCanvasToContainer(canvas: HTMLCanvasElement) {
+		const parent = canvas.parentElement as HTMLElement;
+		if (!parent) return;
+
+		const rect = parent.getBoundingClientRect();
+		const cssW = Math.max(1, Math.floor(rect.width));
+		const cssH = Math.max(1, Math.floor(rect.height));
+
+		const dpr = window.devicePixelRatio || 1;
+
+		const pxW = Math.floor(cssW * dpr);
+		const pxH = Math.floor(cssH * dpr);
+
+		if (canvas.width !== pxW || canvas.height !== pxH) {
+			canvas.width = pxW;
+			canvas.height = pxH;
+		}
+
+		canvas.style.width = `${cssW}px`;
+		canvas.style.height = `${cssH}px`;
+
+		const ctx = canvas.getContext("2d");
+		if (!ctx) return;
+
+		ctx.setTransform(1, 0, 0, 1, 0, 0);
+		ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+		const scale = Math.min(cssW / LOGICAL_W, cssH / LOGICAL_H);
+		const offsetX = (cssW - LOGICAL_W * scale) / 2;
+		const offsetY = (cssH - LOGICAL_H * scale) / 2;
+
+		ctx.setTransform(
+			dpr * scale, 0,
+			0, dpr * scale,
+			dpr * offsetX, dpr * offsetY
+		);
 	}
 
 	connectIfCanvasPresent() {
 		this.canvas = document.getElementById("pongCanvas") as HTMLCanvasElement | null;
+		if (!this.canvas) { return false; }
+		if (this.canvas && this.canvas.offsetParent === null) { this.requestPause(true); }
 
-		if (!this.canvas){
-			return false;
+		if (!this.domObserver) {
+			this.domObserver = new MutationObserver(() => {
+			const stillHere = document.getElementById("pongCanvas");
+			if (!stillHere) {
+				this.disconnect();
+			}
+			});
+			this.domObserver.observe(document.body, { childList: true, subtree: true });
 		}
 
-		this.quarter = this.canvas.width / 6;
-		this.mid = this.canvas.width / 2;
+		this.fitCanvasToContainer(this.canvas!);
+		window.addEventListener("resize", () => this.fitCanvasToContainer(this.canvas!));
+
+		const ro = new ResizeObserver(() => this.fitCanvasToContainer(this.canvas!));
+		ro.observe(this.canvas.parentElement as Element);
+
+		this.quarter = LOGICAL_W / 6;
+		this.mid = LOGICAL_W / 2;
 
 		if (this.socket && (this.socket.readyState == WebSocket.OPEN || this.socket.readyState == WebSocket.CONNECTING)){
 			return true;
@@ -69,8 +142,8 @@ class GameClient {
 			this.socket.send(JSON.stringify({
 				type: "canvas_info",
 				payload: {
-					width: this.canvas!.width,
-					height: this.canvas!.height,
+					width: LOGICAL_W,
+					height: LOGICAL_H,
 				},
 			}));
 		});
@@ -78,7 +151,15 @@ class GameClient {
 		this.socket.addEventListener("message", (event) => {
 			try {
 				const msg = JSON.parse(event.data);
+				//if (msg.type === "paused" && msg.payload) {
+				//	this.paused = !!msg.payload.paused;
+				//	if (this.paused)
+				//		this.showPauseMenu();
+				//	else
+				//		this.hidePauseMenu();
+				//}
 				if (msg.type === 'gameState' && msg.payload){
+					this.paused = !!msg.payload.paused;
 					const previousScore = this.gameState ? { left: this.gameState.score.left, right: this.gameState.score.right } : null;
 					this.gameState = msg.payload;
 					this.draw();
@@ -102,6 +183,8 @@ class GameClient {
 	}
 
 	sendInput(left: boolean, reset: boolean){
+		if (this.paused && !reset) return;
+
 		if (reset){
 			const message = {
 				type: 'reset',
@@ -149,6 +232,22 @@ class GameClient {
 
 	handleKeyboardDown = (event: KeyboardEvent) => {
 		const keyName = event.key;
+		if (event.key === "Escape") {
+			event.preventDefault();
+			if (this.socket && this.socket.readyState === WebSocket.OPEN)
+				this.socket.send(JSON.stringify({ type: "pause" }));
+		}
+		if (this.paused) {
+			if (keyName === "r") {
+				event.preventDefault();
+				this.sendInput(false, true); // reset
+			}
+			if (keyName === "q") {
+				event.preventDefault();
+				window.location.href = "/";
+			}
+			return;
+		}
 		if (keyName === "ArrowUp"){
 			event.preventDefault();
 			this.inputStateRight.up = true;
@@ -178,13 +277,13 @@ class GameClient {
 			return ;
 		this.ctx.beginPath();
 		this.ctx.fillStyle = "#151516";
-		this.ctx.fillRect(0, 0, this.canvas?.width!, this.canvas?.height!);
+		this.ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
 		this.ctx.beginPath();
 		this.ctx.lineWidth = 10;
 		this.ctx.setLineDash([60, 30]);
-		this.ctx.moveTo(this.canvas?.width! / 2, 0);
-		this.ctx.lineTo(this.canvas?.width! / 2, this.canvas?.height!);
+		this.ctx.moveTo(LOGICAL_W / 2, 0);
+		this.ctx.lineTo(LOGICAL_W / 2, LOGICAL_H);
 		this.ctx.strokeStyle = "#444445";
 		this.ctx.stroke();
 	}
@@ -206,7 +305,7 @@ class GameClient {
 			return ;
 		this.ctx.fillStyle = "white";
 		this.ctx.fillRect(
-			this.canvas?.width! - (PADDLE_WIDTH * 2),
+			LOGICAL_W - (PADDLE_WIDTH * 2),
 			this.gameState.right_paddle - (PADDLE_HEIGHT / 2),
 			PADDLE_WIDTH,
 			PADDLE_HEIGHT
@@ -238,16 +337,34 @@ class GameClient {
 		if (!this.ctx || !this.gameState || !this.canvas)
 			return ;
 		this.ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
-		this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+		this.ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 		this.ctx.textAlign = "center";
 		this.ctx.font = "36px 'Press Start 2P'";
 		const winnerText = (this.gameState.winner! === "left" ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!");
 		this.ctx.fillStyle = "white";
-		this.ctx.fillText(winnerText, this.canvas.width / 2, this.canvas.height / 2);
+		this.ctx.fillText(winnerText, LOGICAL_W / 2, LOGICAL_H / 2);
 		this.ctx.font = "24px 'Press Start 2P'";
-		this.ctx.fillText("Click 'R' to launch a new match", this.canvas.width / 2, (this.canvas.height / 2) + 50);
+		this.ctx.fillText("Click 'R' to launch a new match", LOGICAL_W / 2, (LOGICAL_H / 2) + 50);
 		this.ctx.textBaseline = "middle";
 	}
+
+	drawPauseMenu() {
+		if (!this.ctx || !this.canvas) return;
+
+		this.ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+		this.ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+		this.ctx.textAlign = "center";
+		this.ctx.textBaseline = "middle";
+		this.ctx.fillStyle = "white";
+		this.ctx.font = "48px 'Press Start 2P'";
+		this.ctx.fillText("PAUSED", LOGICAL_W / 2, LOGICAL_H / 2 - 40);
+		this.ctx.font = "20px 'Press Start 2P'";
+		this.ctx.fillText("ESC  Resume",  LOGICAL_W / 2, LOGICAL_H / 2 + 20);
+	}
+
+	showPauseMenu() { this.paused = true; this.draw(); }
+
+	hidePauseMenu() { this.paused = false; this.draw(); }
 
 	draw(){
 		if (!this.canvas)
@@ -262,6 +379,8 @@ class GameClient {
 		this.drawPlayersScore();
 		if (this.gameState.finished)
 			this.drawWinner();
+		if (this.paused)
+		    this.drawPauseMenu();
 	}
 
 	handleGameEnd() {
@@ -455,8 +574,17 @@ class GameClient {
 		if (this.socket && this.socket.readyState == WebSocket.OPEN){
 			this.socket.close();
 		}
+		if (this.domObserver) {
+			this.domObserver.disconnect();
+			this.domObserver = null;
+		}
 		document.removeEventListener("keyup", this.handleKeyboardUp);
         document.removeEventListener("keydown", this.handleKeyboardDown);
+		document.removeEventListener("visibilitychange", this.handleVisibility);
+		window.removeEventListener("blur", this.handleBlur);
+		window.removeEventListener("pagehide", this.handlePageHide);
+		this.hidePauseMenu();
+		this.paused = false;
 		this.inputStateLeft.up = false;
 		this.inputStateLeft.down = false;
 		this.inputStateRight.up = false;

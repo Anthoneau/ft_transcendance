@@ -2,7 +2,7 @@ const PADDLE_HEIGHT = 125;
 const PADDLE_WIDTH = 15;
 const PADDLE_MID_HEIGHT = PADDLE_HEIGHT / 2;
 const PADDLE_SPEED = 300;
-const MAX_SCORE = 10;
+const MAX_SCORE = 5;
 const MAX_BOUNCE_ANGLE = Math.PI / 4;
 const BALL_SPEED = 300;
 const BALL_RADIUS = 8;
@@ -89,7 +89,6 @@ export class GameEngine {
       (this.ball.y + BALL_RADIUS >= paddle.y - PADDLE_MID_HEIGHT &&
       this.ball.y - BALL_RADIUS <= paddle.y + PADDLE_MID_HEIGHT);
 
-    this.callCount++;
     return overlapX && overlapY;
   }
 
@@ -106,10 +105,14 @@ export class GameEngine {
   updateBallPos(dt:number){
     if (this.willHitWall(this.ball.y, this.ball.vy * dt, this.canvas_size.height))
       this.ball.vy *= -1;
-    else if (this.touchPaddle(this.left_paddle))
+    else if (this.touchPaddle(this.left_paddle)){
+      this.callCount++;
       this.updateBallVector(this.left_paddle.y, 1);
-    else if (this.touchPaddle(this.right_paddle))
+    }
+    else if (this.touchPaddle(this.right_paddle)){
+      this.callCount++;
       this.updateBallVector(this.right_paddle.y, -1);
+    }
     else if (this.ball.x - BALL_RADIUS <= 0 || this.ball.x + BALL_RADIUS >= this.canvas_size.width){
       if (this.ball.x - BALL_RADIUS <= 0)
         this.score.right += 1;
@@ -127,14 +130,16 @@ export class GameEngine {
   }
 
   getState(dt: number){
-    if (!this.isFinished()){
-      this.right_paddle.y = this.updatePaddle(this.inputRight, this.right_paddle.y, dt);
-      this.left_paddle.y = this.updatePaddle(this.inputLeft, this.left_paddle.y, dt);
-      this.updateBallPos(dt);
-    }
-    else {
-      this.finished = true;
-      this.winner = (this.score.left === MAX_SCORE ? 'left' : 'right');
+    if (dt > 0){
+      if (!this.isFinished()){
+        this.right_paddle.y = this.updatePaddle(this.inputRight, this.right_paddle.y, dt);
+        this.left_paddle.y = this.updatePaddle(this.inputLeft, this.left_paddle.y, dt);
+        this.updateBallPos(dt);
+      }
+      else {
+        this.finished = true;
+        this.winner = (this.score.left === MAX_SCORE ? 'left' : 'right');
+      }
     }
     let msg = {
       type: 'gameState',
@@ -150,7 +155,8 @@ export class GameEngine {
           right: this.score.right
         },
         finished: this.finished,
-        winner: this.winner
+        winner: this.winner,
+        paused: false
       }
     };
     return msg;
