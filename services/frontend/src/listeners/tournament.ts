@@ -4,6 +4,19 @@ export async function tournamentListener(): Promise<void> {
 
     const TOURNAMENT_API = 'http://localhost:3004';
 
+    // Helper function to show notifications
+    function showNotification(message: string, variant: 'success' | 'error' | 'warning' | 'info'): void {
+        const notificationArea = document.getElementById('tournament-notifications');
+        if (notificationArea) {
+            notificationArea.innerHTML = '';
+            const alert = document.createElement('app-alert');
+            alert.setAttribute('variant', variant);
+            alert.setAttribute('dismissible', '');
+            alert.textContent = message;
+            notificationArea.appendChild(alert);
+        }
+    }
+
     // Load tournaments
     async function loadTournaments() {
         try {
@@ -56,15 +69,15 @@ export async function tournamentListener(): Promise<void> {
                 });
 
                 if (response.ok) {
-                    alert('Tournament created!');
+                    showNotification('Tournament created successfully!', 'success');
                     createForm.reset();
                     await loadTournaments();
                 } else {
-                    alert('Failed to create tournament');
+                    showNotification('Failed to create tournament', 'error');
                 }
             } catch (error) {
                 console.error('Error creating tournament:', error);
-                alert('Error creating tournament');
+                showNotification('Error creating tournament', 'error');
             }
         });
     }
@@ -171,7 +184,7 @@ export async function tournamentListener(): Promise<void> {
         const playerName = input?.value.trim();
 
         if (!playerName) {
-            alert('Please enter your name');
+            showNotification('Please enter your name', 'warning');
             return;
         }
 
@@ -183,15 +196,15 @@ export async function tournamentListener(): Promise<void> {
             });
 
             if (response.ok) {
-                alert('Registered successfully!');
+                showNotification('Player registered successfully!', 'success');
                 (window as any).viewTournament(tournamentId);
             } else {
                 const error = await response.json();
-                alert(error.error || 'Registration failed');
+                showNotification(error.error || 'Registration failed', 'error');
             }
         } catch (error) {
             console.error('Error registering:', error);
-            alert('Error registering for tournament');
+            showNotification('Error registering for tournament', 'error');
         }
     };
 
@@ -202,15 +215,15 @@ export async function tournamentListener(): Promise<void> {
             });
 
             if (response.ok) {
-                alert('Tournament started! Brackets generated.');
+                showNotification('Tournament started! Brackets generated.', 'success');
                 (window as any).viewTournament(tournamentId);
             } else {
                 const error = await response.json();
-                alert(error.error || 'Failed to start tournament');
+                showNotification(error.error || 'Failed to start tournament', 'error');
             }
         } catch (error) {
             console.error('Error starting tournament:', error);
-            alert('Error starting tournament');
+            showNotification('Error starting tournament', 'error');
         }
     };
 
