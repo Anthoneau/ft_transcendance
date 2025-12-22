@@ -1,4 +1,5 @@
 import { friendsService, type Friendship } from '../services/friends.js';
+import { authState } from '../lib/authState.js';
 
 export class SocialPage {
   private friendships: Friendship[] = [];
@@ -8,7 +9,10 @@ export class SocialPage {
     await this.loadFriendships();
     this.setupEventListeners();
     setInterval(() => {
-      this.loadFriendships();
+      // Only fetch friendships if user is authenticated
+      if (authState.isAuthenticated()) {
+        this.loadFriendships();
+      }
     }, this.frameRate);
   }
 
@@ -17,7 +21,7 @@ export class SocialPage {
       this.friendships = await friendsService.getFriendships();
       this.renderFriendships();
     } catch (error) {
-      console.error('Failed to load friendships:', error);
+      console.log('Failed to load friendships:', error);
       this.showError('Failed to load friends list');
     }
   }
