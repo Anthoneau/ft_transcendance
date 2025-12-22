@@ -546,8 +546,7 @@ class GameClient {
 						   ">
 							View Tournament Brackets
 						</a>
-						<a href="/tournament" 
-						   onclick="sessionStorage.setItem('viewLeaderboard', '${tournamentId}'); return true;"
+						<a href="/leaderboard" 
 						   style="
 							   display: block;
 							   background: #16a34a;
