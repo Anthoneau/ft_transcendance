@@ -1,3 +1,4 @@
+// server.ts
 import Fastify from 'fastify';
 import websocket from '@fastify/websocket';
 import { WebSocket, RawData } from 'ws';
@@ -13,6 +14,7 @@ let lastUpdate = Date.now();
 let intervalId: NodeJS.Timeout;
 let width: number;
 let height: number;
+let paused = false;
 
 async function start() {
   await fastify.register(websocket);
@@ -24,9 +26,15 @@ async function start() {
         intervalId = setInterval(() => {
           const now = Date.now();
           const rawDt = (now - lastUpdate) / 1000;
-          const dt = Math.min(rawDt, 0.05);
+          const dtClamped = Math.min(rawDt, 0.05);
+          const dt = paused ? 0 : dtClamped;
 
-          socket.send(JSON.stringify(gameEngine?.getState(dt)));
+          const state = gameEngine?.getState(dt);
+          if (state && state.type === "gameState") {
+            state.payload.paused = paused;
+          }
+          socket.send(JSON.stringify(state));
+          //socket.send(JSON.stringify(gameEngine?.getState(dt)));
           lastUpdate = now;
         }, FRAME_RATE);
       }
@@ -36,38 +44,53 @@ async function start() {
       const raw = data.toString();
       let msg: any;
 
-      try {
-        msg = JSON.parse(raw);
-      } catch {
-        console.warn('Invalid JSON');
-        return;
-      }
+      try { msg = JSON.parse(raw); }
+      catch { console.warn('Invalid JSON'); return; }
 
       if (msg.type === 'canvas_info' && msg.payload) {
         width = msg.payload.width;
         height = msg.payload.height;
         gameEngine = new GameEngine(height, width);
         flagGameEngineReady = true;
+        paused = false;
         lastUpdate = Date.now();
+        paused = false;
+        socket.send(JSON.stringify({ type: "paused", payload: { paused } }));
         startGameLoop();
-      } else if (msg.type === 'input_left' && msg.payload) {
-        gameEngine?.getInputLeft(msg.payload);
-      } else if (msg.type === 'input_right' && msg.payload) {
-        gameEngine?.getInputRight(msg.payload);
-      } else if (msg.type === 'reset') {
+      }
+      else if (msg.type === 'input_left' && msg.payload) {
+        if (!paused) gameEngine?.getInputLeft(msg.payload);
+      }
+      else if (msg.type === 'input_right' && msg.payload) {
+        if (!paused) gameEngine?.getInputRight(msg.payload);
+      }
+      else if (msg.type === 'pause') {
+        paused = !paused;
+        lastUpdate = Date.now();
+        socket.send(JSON.stringify({ type: "paused", payload: { paused } }));
+      }
+      else if (msg.type === 'pause_set' && msg.payload) {
+        paused = !!msg.payload.paused;
+        lastUpdate = Date.now();
+        socket.send(JSON.stringify({ type: "paused", payload: { paused } }));
+      }
+      else if (msg.type === 'reset') {
         clearInterval(intervalId);
         gameEngine = null;
         flagGameEngineReady = false;
         gameEngine = new GameEngine(height, width);
         flagGameEngineReady = true;
+        paused = false;
         lastUpdate = Date.now();
         startGameLoop();
       }
     });
 
     socket.on('close', () => {
+      if (intervalId) { clearInterval(intervalId); }
       flagGameEngineReady = false;
       gameEngine = null;
+      paused = false;
     });
   });
 
