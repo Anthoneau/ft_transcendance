@@ -1,39 +1,127 @@
 <div class="min-h-screen bg-white p-10">
-  <!-- Grid Container - 16 columns, 4 rows (2 for navbar, 1 for content, 1 for footer) -->
-  <div class="grid grid-cols-16 grid-rows-[auto_auto_1fr_auto] gap-[2px] bg-black p-[2px] min-h-[calc(100vh-5rem)]">
+  <!-- Grid Container - 16 columns with auto rows -->
+  <div class="grid grid-cols-16 auto-rows-[minmax(3rem,auto)] gap-[2px] bg-black p-[2px] min-h-[calc(100vh-5rem)]">
 
     <!-- Navbar Section - uses display: contents, spans 2 rows -->
     <app-navbar></app-navbar>
 
-    <!-- Main Content Area -->
-    <div class="col-span-16 bg-white p-20 flex flex-col items-center">
-      <span class="title-black-bg">PLAY</span>
-      <p class="mono-text mt-6 mb-10">Challenge your friends in classic Pong matches</p>
+    <!-- Empty first row -->
+    <div class="col-span-16 bg-white"></div>
 
-      <!-- Pong Game Canvas -->
-      <div class="border-4 border-black w-full max-w-[1000px]">
+    <!-- ROW 1-2: GAME CANVAS -->
+    <!-- Left border with controls -->
+    <div class="col-span-1 row-span-2 bg-white p-3 flex items-center justify-center">
+      <p class="mono-text text-xs font-bold text-center">W / S</p>
+    </div>
+
+    <!-- Game Canvas -->
+    <div class="col-span-14 row-span-2 bg-white p-5">
+      <div class="border-4 border-black w-full">
         <div class="relative w-full" style="aspect-ratio: 1000 / 600;">
           <canvas id="pongCanvas"
                   class="absolute inset-0 w-full h-full"
                   style="image-rendering: pixelated; display:block;"></canvas>
         </div>
       </div>
+    </div>
 
-      <!-- Game Controls Info -->
-      <div class="mt-6 mono-text text-sm uppercase tracking-wide">
-        <p>Left Player: W (UP) / S (DOWN)</p>
-        <p class="mt-2">Right Player: ARROW UP / ARROW DOWN</p>
+    <!-- Right border with controls -->
+    <div class="col-span-1 row-span-2 bg-white p-3 flex items-center justify-center">
+      <p class="mono-text text-xs font-bold">↑ / ↓</p>
+    </div>
+
+    <!-- ROW 3: OPTIONS HEADER -->
+    <!-- Left border -->
+    <div class="col-span-1 bg-white"></div>
+
+    <!-- Empty cells -->
+    <div class="col-span-2 bg-white"></div>
+
+    <!-- Options Title -->
+    <div class="col-span-4 bg-white p-5">
+      <h3>OPTIONS</h3>
+      <p class="mono-text text-xs mt-2">Customize your match</p>
+    </div>
+
+    <!-- Empty cells -->
+    <div class="col-span-8 bg-white"></div>
+
+    <!-- Right border -->
+    <div class="col-span-1 bg-white"></div>
+
+    <!-- ROW 4: APPEARANCE + VISUAL EFFECTS -->
+    <!-- Left border -->
+    <div class="col-span-1 bg-white"></div>
+
+    <!-- Empty cell -->
+    <div class="col-span-1 bg-white"></div>
+
+    <!-- Appearance + Visual Effects -->
+    <div class="col-span-4 bg-white p-5">
+      <p class="mono-text text-xs uppercase tracking-wide mb-3">Appearance</p>
+      <app-select
+        label="Map / Theme"
+        name="theme"
+        id="opt-theme">
+        <option value="classic" selected>CLASSIC</option>
+        <option value="neon">NEON</option>
+        <option value="retro">RETRO</option>
+      </app-select>
+
+      <p class="mono-text text-xs uppercase tracking-wide mb-3 mt-6">Visual Effects</p>
+      <div class="space-y-3">
+        <app-checkbox
+          id="opt-shake"
+          label="Screen shake"
+          checked>
+        </app-checkbox>
+        <app-checkbox
+          id="opt-flash"
+          label="Flash on score"
+          checked>
+        </app-checkbox>
       </div>
     </div>
 
-  <!-- Game Options -->
-  <div class="col-span-16 lg:col-span-6 bg-white p-8">
-
-    <div class="flex items-center justify-between">
-      <div>
-        <h3 class="mb-1">OPTIONS</h3>
-        <p class="mono-text text-sm"> Customize your match </p>
+    <!-- Gameplay + Power-ups -->
+    <div class="col-span-5 bg-white p-5">
+      <p class="mono-text text-xs uppercase tracking-wide mb-3">Gameplay</p>
+      <div class="space-y-4">
+        <app-input
+          id="opt-ballSpeed"
+          type="number"
+          label="Ball speed"
+          placeholder="300">
+        </app-input>
+        <app-input
+          id="opt-paddleHeight"
+          type="number"
+          label="Paddle height"
+          placeholder="125">
+        </app-input>
+        <app-input
+          id="opt-paddleSpeed"
+          type="number"
+          label="Paddle speed"
+          placeholder="300">
+        </app-input>
       </div>
+
+      <p class="mono-text text-xs uppercase tracking-wide mb-3 mt-6">Power-ups</p>
+      <app-checkbox
+        id="opt-powerups"
+        label="Enable power-ups">
+      </app-checkbox>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="col-span-4 bg-white p-5 flex flex-col gap-3 items-center justify-center">
+      <app-button
+        variant="primary"
+        size="md"
+        id="apply-options">
+        APPLY
+      </app-button>
       <app-button
         variant="secondary"
         size="md"
@@ -42,89 +130,11 @@
       </app-button>
     </div>
 
-    <div class="mt-8 flex flex-col gap-6">
+    <!-- Right border -->
+    <div class="col-span-1 bg-white"></div>
 
-      <div>
-        <p class="mono-text text-xs uppercase tracking-wide mb-3"> Appearance </p>
-
-        <app-select
-          label="Map / Theme"
-          name="theme"
-          id="opt-theme">
-          <option value="classic" selected>CLASSIC</option>
-          <option value="neon">NEON</option>
-          <option value="retro">RETRO</option>
-        </app-select>
-      </div>
-
-      <div>
-        <p class="mono-text text-xs uppercase tracking-wide mb-3"> Gameplay </p>
-
-        <div class="grid grid-cols-2 gap-3">
-          <app-input
-            id="opt-ballSpeed"
-            type="number"
-            label="Ball speed"
-            placeholder="300">
-          </app-input>
-
-          <app-input
-            id="opt-paddleHeight"
-            type="number"
-            label="Paddle height"
-            placeholder="125">
-          </app-input>
-
-          <app-input
-            id="opt-paddleSpeed"
-            type="number"
-            label="Paddle speed"
-            placeholder="300">
-          </app-input>
-        </div>
-      </div>
-
-      <div>
-        <p class="mono-text text-xs uppercase tracking-wide mb-3"> Visual effects </p>
-
-        <div class="flex flex-col gap-2">
-          <app-checkbox
-            id="opt-shake"
-            label="Screen shake"
-            checked>
-          </app-checkbox>
-
-          <app-checkbox
-            id="opt-flash"
-            label="Flash on score"
-            checked>
-          </app-checkbox>
-        </div>
-      </div>
-
-      <div>
-        <p class="mono-text text-xs uppercase tracking-wide mb-3"> Power ups </p>
-
-        <div class="flex flex-col gap-2">
-          <app-checkbox
-            id="opt-powerups"
-            label="Enable power-ups">
-          </app-checkbox>
-        </div>
-      </div>
-
-
-      <div class="flex items-center justify-between pt-4 border-t-2 border-black">
-        <p class="mono-text text-xs uppercase tracking-wide"> Apply = update settings </p>
-        <app-button
-          variant="primary"
-          size="md"
-          id="apply-options">
-          APPLY </app-button>
-      </div>
-
-    </div>
-  </div>
+    <!-- Empty row -->
+    <div class="col-span-16 bg-white"></div>
 
     <!-- Footer Section - uses display: contents -->
     <app-footer></app-footer>
