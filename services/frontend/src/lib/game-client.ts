@@ -36,6 +36,7 @@ class GameClient {
 	private mid: number | null;
 	private paused: boolean;
 	private pauseModal: HTMLDivElement | null;
+	private autoFinishTimer: number | null;
 	private requestPause(pause: boolean) {
 		if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
 		this.socket.send(JSON.stringify({ type: "pause_set", payload: { paused: pause } }));
@@ -60,6 +61,7 @@ class GameClient {
 		this.paused = false;
 		this.pauseModal = null;
 		this.domObserver = null;
+		this.autoFinishTimer = null;
 	}
 
 	init() {
@@ -161,14 +163,25 @@ class GameClient {
 				if (msg.type === 'gameState' && msg.payload){
 					this.paused = !!msg.payload.paused;
 					const previousScore = this.gameState ? { left: this.gameState.score.left, right: this.gameState.score.right } : null;
+					const wasFinished = this.gameState ? this.gameState.finished : false;
 					this.gameState = msg.payload;
 					this.draw();
 					
-					// Check if game just ended (someone just reached 10)
-					if (previousScore && this.gameState) {
-						if ((this.gameState.score.left >= 10 && previousScore.left < 10) ||
-						    (this.gameState.score.right >= 10 && previousScore.right < 10)) {
-							this.handleGameEnd();
+					// Check if game just finished
+					if (!wasFinished && this.gameState.finished) {
+						console.log('🎮 Game just finished!');
+						// Check if this is a tournament match
+						const tournamentMatch = sessionStorage.getItem('tournamentMatch');
+						console.log('🎮 Tournament match in storage?', !!tournamentMatch, tournamentMatch);
+						if (tournamentMatch) {
+							// For tournament matches, set a 3-second timer to auto-finish
+							console.log('🏆 Tournament match ended - setting 3-second auto-finish timer');
+							this.autoFinishTimer = window.setTimeout(() => {
+								console.log('⏰ 3 seconds elapsed - calling handleGameEnd()');
+								this.handleGameEnd();
+							}, 3000);
+						} else {
+							console.log('🎲 Regular game - waiting for R key');
 						}
 					}
 				}
@@ -259,6 +272,17 @@ class GameClient {
 		}
 		if (keyName === "r" && this.gameState && this.gameState.finished){
 			event.preventDefault();
+			// Check if this is a tournament match
+			const tournamentMatch = sessionStorage.getItem('tournamentMatch');
+			if (tournamentMatch) {
+				// Cancel the auto-finish timer if R is pressed during countdown
+				if (this.autoFinishTimer) {
+					console.log('❌ R pressed - cancelling auto-finish');
+					clearTimeout(this.autoFinishTimer);
+					this.autoFinishTimer = null;
+				}
+			}
+			// Allow restart for both tournament and regular games
 			this.sendInput(false, true);
 		}
 	}
@@ -324,9 +348,13 @@ class GameClient {
 		this.ctx.fillText(this.gameState.score.right.toString(), this.mid! + this.quarter!, 80);
 	}
 
-	drawWinner(){
-		if (!this.ctx || !this.gameState || !this.canvas)
-			return ;
+	drawWinner() {
+		if (!this.ctx || !this.gameState) return;
+
+		// Check if this is a tournament match
+		const tournamentMatch = sessionStorage.getItem('tournamentMatch');
+		const isTournament = !!tournamentMatch;
+
 		this.ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
 		this.ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 		this.ctx.textAlign = "center";
@@ -335,7 +363,12 @@ class GameClient {
 		this.ctx.fillStyle = "white";
 		this.ctx.fillText(winnerText, LOGICAL_W / 2, LOGICAL_H / 2);
 		this.ctx.font = "24px 'Press Start 2P'";
-		this.ctx.fillText("Click 'R' to launch a new match", LOGICAL_W / 2, (LOGICAL_H / 2) + 50);
+		
+		if (isTournament) {
+			this.ctx.fillText("Press 'R' to restart (3s)", LOGICAL_W / 2, (LOGICAL_H / 2) + 50);
+		} else {
+			this.ctx.fillText("Click 'R' to launch a new match", LOGICAL_W / 2, (LOGICAL_H / 2) + 50);
+		}
 		this.ctx.textBaseline = "middle";
 	}
 
@@ -387,7 +420,7 @@ class GameClient {
 		const tournamentMatch = sessionStorage.getItem('tournamentMatch');
 		if (tournamentMatch) {
 			const match = JSON.parse(tournamentMatch);
-			const winner = scoreLeft >= 10 ? 'left' : 'right';
+			const winner = scoreLeft >= 5 ? 'left' : 'right';
 			const winnerName = winner === 'left' ? match.player1 : match.player2;
 
 			// Post result to tournament API
@@ -475,7 +508,7 @@ class GameClient {
 				">
 					<h2 style="font-size: 24px; font-weight: bold; margin-bottom: 15px;">Final Score</h2>
 					<div style="display: flex; justify-content: space-around; font-size: 32px; font-weight: bold;">
-						<div style="${scoreLeft >= 10 ? 'color: #16a34a;' : ''}">
+						<div style="${scoreLeft >= 5 ? 'color: #16a34a;' : ''}">
 							<p style="font-size: 18px; margin-bottom: 10px;">Left Player</p>
 							<p>${scoreLeft}</p>
 						</div>
@@ -562,6 +595,12 @@ class GameClient {
 	}
 
 	disconnect(){
+		// Clear auto-finish timer if exists
+		if (this.autoFinishTimer) {
+			clearTimeout(this.autoFinishTimer);
+			this.autoFinishTimer = null;
+		}
+		
 		if (this.socket && this.socket.readyState == WebSocket.OPEN){
 			this.socket.close();
 		}
