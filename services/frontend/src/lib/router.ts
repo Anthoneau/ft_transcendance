@@ -148,9 +148,10 @@ class Router {
                 }
             }
         });
-
+        
         // Initial render
         this.render();
+       
     }
 }
 

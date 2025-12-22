@@ -1,113 +1,160 @@
 <div class="min-h-screen bg-white p-10">
-  <!-- Grid Container - 16 columns, 4 rows (2 for navbar, 1 for content, 1 for footer) -->
-  <div class="grid grid-cols-16 grid-rows-[auto_auto_1fr_auto] gap-[2px] bg-black p-[2px] min-h-[calc(100vh-5rem)]">
+  <!-- Grid Container - 16 columns with auto rows -->
+  <div class="grid grid-cols-16 auto-rows-[minmax(3rem,auto)] gap-[2px] bg-black p-[2px] min-h-[calc(100vh-5rem)]">
 
     <!-- Navbar Section - uses display: contents, spans 2 rows -->
     <app-navbar></app-navbar>
 
-    <!-- Main Content Area - Two columns (8 columns each) -->
+    <!-- Empty row above content -->
+    <div class="col-span-16 bg-white"></div>
+
+    <!-- Left border column -->
+    <div class="col-span-1 bg-white"></div>
 
     <!-- Left Column: Login Form -->
-    <div class="col-span-8 bg-white p-20">
-      <span class="title-black-bg">LOGIN</span>
-      <form id="loginForm" class="mt-10 space-y-6">
-        <div class="flex flex-col">
-          <label for="login-email" class="mono-text text-sm uppercase tracking-wide mb-2">Email</label>
-          <input id="login-email" name="email" type="email" required class="w-full px-4 py-3 border border-black rounded focus:outline-none focus:ring-2 focus:ring-black focus:border-black" placeholder="you@example.com">
+    <div class="col-span-7 bg-white p-8">
+      <h2 class="title-black-bg inline-block mb-6">LOGIN</h2>
+
+      <form id="loginForm" class="space-y-4">
+        <app-input
+          type="email"
+          name="email"
+          label="Email"
+          placeholder="you@example.com"
+          required
+          size="md">
+        </app-input>
+
+        <app-input
+          type="password"
+          name="password"
+          label="Password"
+          placeholder="••••••••"
+          required
+          size="md">
+        </app-input>
+
+        <div id="login_message_display" class="hidden">
+          <!-- Error messages will appear here as app-alert -->
         </div>
-        <div class="flex flex-col">
-          <label for="login-password" class="mono-text text-sm uppercase tracking-wide mb-2">Password</label>
-          <input id="login-password" name="password" type="password" required class="w-full px-4 py-3 border border-black rounded focus:outline-none focus:ring-2 focus:ring-black focus:border-black" placeholder="••••••••">
-        </div>
-        <div id="login_message_display" class="hidden mono-text text-sm uppercase tracking-wide border border-black bg-white text-red-500 px-4 py-3 rounded">
-          <!-- Error messages will appear here -->
-        </div>
+
         <div class="pt-4">
-          <button type="submit" class="w-full bg-black text-white px-6 py-4 uppercase tracking-wide font-medium hover:bg-white hover:text-black border border-black transition-colors">Sign In</button>
+          <app-button type="submit" variant="primary" size="lg" class="w-full">
+            SIGN IN
+          </app-button>
         </div>
       </form>
     </div>
 
     <!-- Right Column: Register Form -->
-    <div class="col-span-8 bg-white p-20">
-      <span class="title-black-bg">REGISTER</span>
-      <form id="registerForm" class="mt-10 space-y-6">
-        <div class="flex flex-col">
-          <label for="reg-email" class="mono-text text-sm uppercase tracking-wide mb-2">Email</label>
-          <input id="reg-email" name="email" type="email" required class="w-full px-4 py-3 border border-black rounded focus:outline-none focus:ring-2 focus:ring-black focus:border-black" placeholder="you@example.com">
+    <div class="col-span-7 bg-white p-8">
+      <h2 class="title-black-bg inline-block mb-6">REGISTER</h2>
+
+      <form id="registerForm" class="space-y-4">
+        <app-input
+          type="email"
+          name="email"
+          label="Email"
+          placeholder="you@example.com"
+          required
+          size="md">
+        </app-input>
+
+        <app-input
+          type="text"
+          name="username"
+          label="Username"
+          placeholder="your_username"
+          required
+          size="md">
+        </app-input>
+
+        <app-input
+          type="password"
+          name="password"
+          label="Password"
+          placeholder="••••••••"
+          required
+          size="md">
+        </app-input>
+
+        <app-input
+          type="password"
+          name="password_confirm"
+          label="Verify Password"
+          placeholder="••••••••"
+          required
+          size="md">
+        </app-input>
+
+        <div id="register_message_display" class="hidden">
+          <!-- Error messages will appear here as app-alert -->
         </div>
-        <div class="flex flex-col">
-          <label for="reg-username" class="mono-text text-sm uppercase tracking-wide mb-2">Username</label>
-          <input id="reg-username" name="username" type="text" required minlength="3" class="w-full px-4 py-3 border border-black rounded focus:outline-none focus:ring-2 focus:ring-black focus:border-black" placeholder="your_username">
-        </div>
-        <div class="flex flex-col">
-          <label for="reg-password" class="mono-text text-sm uppercase tracking-wide mb-2">Password</label>
-          <input id="reg-password" name="password" type="password" class="w-full px-4 py-3 border border-black rounded focus:outline-none focus:ring-2 focus:ring-black focus:border-black" placeholder="••••••••">
-        </div>
-        <div class="flex flex-col">
-          <label for="reg-password-confirm" class="mono-text text-sm uppercase tracking-wide mb-2">Verify Password</label>
-          <input id="reg-password-confirm" name="password_confirm" type="password" class="w-full px-4 py-3 border border-black rounded focus:outline-none focus:ring-2 focus:ring-black focus:border-black" placeholder="••••••••">
-        </div>
-        <div id="register_message_display" class="hidden mono-text text-sm uppercase tracking-wide border border-black bg-white text-red-500 px-4 py-3 rounded">
-          <!-- Error messages will appear here -->
-        </div>
+
         <div class="pt-4">
-          <button type="submit" class="w-full bg-black text-white px-6 py-4 uppercase tracking-wide font-medium hover:bg-white hover:text-black border border-black transition-colors">Create Account</button>
+          <app-button type="submit" variant="primary" size="lg" class="w-full">
+            CREATE ACCOUNT
+          </app-button>
         </div>
       </form>
     </div>
+
+    <!-- Right border column -->
+    <div class="col-span-1 bg-white"></div>
+
+    <!-- Empty row below content -->
+    <div class="col-span-16 bg-white"></div>
 
     <!-- Footer Section - uses display: contents -->
     <app-footer></app-footer>
 
   </div>
 
-  <!-- Email Verification Popup -->
-  <div id="emailVerificationPopup" class="fixed inset-0 flex items-center justify-center p-4 z-50 hidden">
-    <div class="bg-white border-2 border-black p-8 w-full max-w-md">
-      <div class="text-center mb-6">
-        <span class="title-black-bg">EMAIL VERIFICATION</span>
-        <p class="mono-text text-sm uppercase tracking-wide mt-4">Enter the verification code sent to your email</p>
-      </div>
-      
-      <form id="verificationForm" class="space-y-6">
-        <div class="flex flex-col">
-          <label for="verification-code" class="mono-text text-sm uppercase tracking-wide mb-2">Verification Code</label>
-          <input 
-            type="text" 
-            id="verification-code" 
-            name="verification_code"
-            class="w-full px-4 py-3 text-center text-lg tracking-widest border border-black rounded focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
-            placeholder="000000"
-            maxlength="6"
-            required
-          >
+  <!-- Email Verification Modal -->
+  <app-modal id="emailVerificationPopup" size="md">
+    <div slot="title">EMAIL VERIFICATION</div>
+    <div slot="content">
+      <p class="mono-text text-sm uppercase text-center mb-6">
+        Enter the verification code sent to your email
+      </p>
+
+      <form id="verificationForm" class="space-y-4">
+        <app-input
+          type="text"
+          name="verification_code"
+          label="Verification Code"
+          placeholder="000000"
+          required
+          size="md">
+        </app-input>
+
+        <div id="verification_message" class="hidden">
+          <!-- Verification error messages will appear here -->
         </div>
-        
-        <div id="verification_message" class="hidden mono-text text-sm uppercase tracking-wide border border-black bg-white text-red-500 px-4 py-3 rounded"></div>
-        
-        <div class="flex gap-4">
-          <button 
-            type="button" 
+
+        <div class="flex gap-3 pt-4">
+          <app-button
             id="cancelVerification"
-            class="flex-1 bg-white text-black px-6 py-4 uppercase tracking-wide font-medium border border-black hover:bg-black hover:text-white transition-colors"
-          >
-            Cancel
-          </button>
-          <button 
-            type="submit" 
-            class="flex-1 bg-black text-white px-6 py-4 uppercase tracking-wide font-medium hover:bg-white hover:text-black border border-black transition-colors"
-          >
-            Verify
-          </button>
+            variant="secondary"
+            size="md"
+            class="flex-1">
+            CANCEL
+          </app-button>
+          <app-button
+            type="submit"
+            variant="primary"
+            size="md"
+            class="flex-1">
+            VERIFY
+          </app-button>
         </div>
       </form>
-      
+
       <div class="mt-6 text-center">
-        <button id="resendCode" class="mono-text text-sm uppercase tracking-wide hover:underline cursor-pointer">
+        <button id="resendCode" class="mono-text text-sm uppercase hover:underline cursor-pointer">
           Didn't receive the code? Resend
         </button>
       </div>
     </div>
-  </div>
+  </app-modal>
 </div>

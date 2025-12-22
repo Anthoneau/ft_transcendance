@@ -11,12 +11,17 @@ class Navbar extends HTMLElement {
     connectedCallback() {
         this.render();
         this.updateActiveLink();
+        this.setupEasterEgg();
 
         // Subscribe to auth changes
         this.unsubscribe = authState.subscribe(() => {
             this.render();
             this.updateActiveLink();
+            this.setupEasterEgg();
         });
+
+        // Check if colors were inverted previously
+        this.restoreColorInversion();
     }
 
     disconnectedCallback() {
@@ -32,7 +37,7 @@ class Navbar extends HTMLElement {
         this.innerHTML = `
       <!-- HOME - Vertical text, 1 column, 2 rows -->
       <a data-navigate="/"
-         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex flex-col justify-end items-center row-span-2 cursor-pointer relative">
+         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex flex-col justify-end items-start row-span-2 cursor-pointer relative">
         <span class="vertical-text-left font-medium uppercase tracking-wide">HOME</span>
       </a>
 
@@ -43,7 +48,7 @@ class Navbar extends HTMLElement {
       </a>
 
       <!-- TITLE - Spans 6 columns and 2 rows -->
-      <div class="bg-white col-span-6 row-span-2 p-5 flex flex-col">
+      <div id="easter-egg-title" class="bg-white col-span-6 row-span-2 p-5 flex flex-col cursor-pointer">
         <h1 class="title-black-bg inline-block">BRUTALIST<br>&nbsp&nbspPONG GAME</h1>
       </div>
 
@@ -110,6 +115,33 @@ class Navbar extends HTMLElement {
                 link.classList.add('bg-white');
             }
         });
+    }
+
+    private setupEasterEgg() {
+        const title = this.querySelector('#easter-egg-title');
+        if (title) {
+            title.addEventListener('click', () => this.toggleColorInversion());
+        }
+    }
+
+    private toggleColorInversion() {
+        const html = document.documentElement;
+        const isInverted = html.style.filter === 'invert(1)';
+
+        if (isInverted) {
+            html.style.filter = '';
+            localStorage.removeItem('color-inverted');
+        } else {
+            html.style.filter = 'invert(1)';
+            localStorage.setItem('color-inverted', 'true');
+        }
+    }
+
+    private restoreColorInversion() {
+        const isInverted = localStorage.getItem('color-inverted') === 'true';
+        if (isInverted) {
+            document.documentElement.style.filter = 'invert(1)';
+        }
     }
 }
 

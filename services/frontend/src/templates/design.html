@@ -9,75 +9,69 @@
         <div class="col-span-16 bg-white"></div>
 
         <!-- Left border column spanning all content rows -->
-        <div class="col-span-1 row-span-9 bg-white"></div>
+        <div class="col-span-1 row-span-14 bg-white"></div>
 
         <!-- Text -->
         <div class="col-span-5 bg-white p-5">
-            <h2 class="title-black-bg inline-block">TEXT</h2>
+            <h3>TEXT</h3>
             <p class="mono-text text-sm">Typography samples and text styles</p>
         </div>
         <div class="col-span-9 bg-white p-5 flex flex-col gap-4">
             <div>
-                <h2 class="title-black-bg inline-block">TITLE</h2>
-                <p>Default paragraph text uses Arial.</p>
+                <h1 class="mb-2">Title h1</h1>
+                <h2>Title h2</h2>
+                <br>
+                <h3>Title h3</h3>
+                <p class="mt-2">Default paragraph text uses Arial.</p>
             </div>
             <div>
                 <p class="mono-text">Mono text for technical content.</p>
-                <p class="mono-text uppercase">Uppercase mono text.</p>
-                <p class="mono-text text-sm">Small mono text.</p>
+                <p class="mono-text uppercase">>>> Uppercase mono text >>>>>>></p>
             </div>
         </div>
 
         <!-- Right border column spanning all content rows -->
-        <div class="col-span-1 row-span-9 bg-white"></div>
+        <div class="col-span-1 row-span-14 bg-white"></div>
 
-        <!-- Decorative box -->
+        <!-- Decorative Components -->
         <div class="col-span-5 bg-white p-5">
-            <h2 class="title-black-bg inline-block">DECO BOX</h2>
-            <p class="mono-text text-sm">To add context or decoration</p>
+            <h3>DECORATIVE</h3>
+            <p class="mono-text text-sm">Web components for visual context</p>
         </div>
-        <div class="col-span-9 bg-white p-5 flex items-center gap-4">
-            <!-- Box with vertical text -->
-            <div class="border-2 border-black h-32 w-32 flex items-end justify-start p-2">
-                <span class="vertical-text-left">VERTICAL</span>
+        <div class="col-span-9 bg-white p-5 flex items-center gap-4 flex-wrap">
+            <div class="border-2 border-black w-32 h-32">
+                <app-deco-vertical text="VERTICAL" size="md" align="left-bottom"></app-deco-vertical>
             </div>
-
-            <!-- Box with number top-right and text bottom-left -->
-            <div class="border-2 border-black p-6 h-32 w-32 relative">
-                <span class="mono-number-lg absolute top-3 right-3">01</span>
-                <span class="mono-text text-xs absolute bottom-3 left-3 uppercase">PLAYER</span>
+            <div class="border-2 border-black w-32 h-32">
+                <app-deco-player number="01" label="PLAYER" size="md"></app-deco-player>
             </div>
-
-            <!-- Image box -->
-            <div class="border-2 border-black h-32 w-32 overflow-hidden">
-                <img src="/assets/images/two_kids_pong.jpg" alt="Ping Pong Players"
-                    class="w-full h-full object-cover img-brutalist">
+            <div class="border-2 border-black w-32 h-32">
+                <app-deco-image src="/assets/images/two_kids_pong.jpg" alt="Ping Pong Players"
+                    size="md"></app-deco-image>
             </div>
-
-            <!-- Box with centered "42" -->
-            <div class="border-2 border-black h-32 w-32 flex items-center justify-center">
-                <span class="mono-number-huge">42</span>
+            <div class="border-2 border-black w-32 h-32">
+                <app-deco-number value="42" size="md"></app-deco-number>
             </div>
+            <div class="border-2 border-black w-32 h-32">
+                <app-deco-giant-number value="70" size="sm"></app-deco-giant-number>
+            </div>
+            <app-deco-encircled text="17-10-2026" size="lg"></app-deco-encircled>
         </div>
 
-        <!-- Navigation Button -->
+        <!-- UI Components: Buttons -->
         <div class="col-span-5 bg-white p-5">
-            <h2 class="title-black-bg inline-block">BUTTON</h2>
-            <p class="mono-text text-sm">Two flavors</p>
+            <h3>BUTTONS</h3>
+            <p class="mono-text text-sm">Interactive button components</p>
         </div>
-        <div class="col-span-9 bg-white p-5 flex items-center gap-4">
-            <a class="btn-brutalist btn-secondary">
-                CLICK ME
-            </a>
-            <a class="btn-brutalist btn-primary">
-                PLAY GAME
-            </a>
+        <div class="col-span-9 bg-white p-5 flex items-center gap-4 flex-wrap">
+            <app-button variant="secondary" size="md">CLICK ME</app-button>
+            <app-button variant="primary" size="md">PLAY GAME</app-button>
         </div>
 
         <!-- Grid System -->
         <div class="col-span-5 bg-white p-5">
-            <h2 class="title-black-bg inline-block">16-COL GRID</h2>
-            <p class="mono-text text-sm">The bones of the layout system</p>
+            <h3>16-COL GRID</h3>
+            <p class="mono-text text-sm">The layout structure of any page</p>
         </div>
         <div class="col-span-9 bg-white p-5">
             <div class="grid grid-cols-16 gap-[2px] bg-black p-[2px] h-24">
@@ -102,126 +96,200 @@
 
         <!-- Color Palette -->
         <div class="col-span-5 bg-white p-5">
-            <h2 class="title-black-bg inline-block">COLORS</h2>
+            <h3>COLORS</h3>
             <p class="mono-text text-sm">Not so many...</p>
         </div>
         <div class="col-span-9 bg-white p-5 flex items-center gap-4">
             <div class="w-24 h-24 bg-black border-2 border-black flex items-center justify-center">
                 <span class="text-white mono-text text-xs">#000</span>
             </div>
+            <div class="w-24 h-24 border-2 border-black flex items-center justify-center"
+                style="background-color: var(--color-gray);">
+                <span class="text-black mono-text text-xs">#dddddd</span>
+            </div>
             <div class="w-24 h-24 bg-white border-2 border-black flex items-center justify-center">
                 <span class="text-black mono-text text-xs">#FFF</span>
             </div>
         </div>
 
-        <!-- Form -->
+        <!-- UI Components: Inputs -->
         <div class="col-span-5 bg-white p-5">
-            <h2 class="title-black-bg inline-block">FORM</h2>
-            <p class="mono-text text-sm">Login inputs</p>
+            <h3>INPUTS</h3>
+            <p class="mono-text text-sm">Form input components</p>
         </div>
         <div class="col-span-9 bg-white p-5 flex flex-col gap-4">
-            <div class="flex flex-col gap-2">
-                <label class="mono-text text-xs uppercase">Username</label>
-                <input type="text" placeholder="Enter username"
-                    class="border-2 border-black p-3 input-brutalist bg-white focus:outline-none focus:bg-black focus:text-white focus:placeholder-white hover:bg-black hover:text-white hover:placeholder-white transition-colors duration-200">
-            </div>
-            <div class="flex flex-col gap-2">
-                <label class="mono-text text-xs uppercase">Password</label>
-                <input type="password" placeholder="Enter password"
-                    class="border-2 border-black p-3 input-brutalist bg-white focus:outline-none focus:bg-black focus:text-white focus:placeholder-white hover:bg-black hover:text-white hover:placeholder-white transition-colors duration-200">
-            </div>
-            <button class="btn-brutalist btn-primary self-start">
-                LOGIN
-            </button>
+            <app-input type="text" label="Username" placeholder="Enter username" size="md">
+            </app-input>
+            <app-input type="password" label="Password" placeholder="Enter password" size="md">
+            </app-input>
         </div>
 
-        <!-- Checkbox -->
+        <!-- UI Components: Checkboxes -->
         <div class="col-span-5 bg-white p-5">
-            <h2 class="title-black-bg inline-block">CHECKBOX</h2>
-            <p class="mono-text text-sm">Selection options</p>
+            <h3>CHECKBOXES</h3>
+            <p class="mono-text text-sm">Selection components</p>
         </div>
         <div class="col-span-9 bg-white p-5 flex flex-col gap-3">
-            <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox">
-                <span class="mono-text uppercase">Enable 2FA</span>
-            </label>
-            <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" checked>
-                <span class="mono-text uppercase">Remember me</span>
-            </label>
-            <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox">
-                <span class="mono-text uppercase">Notifications</span>
-            </label>
+            <app-checkbox label="Enable 2FA"></app-checkbox>
+            <app-checkbox label="Notifications"></app-checkbox>
+            <app-checkbox label="Disabled option" disabled></app-checkbox>
         </div>
 
-        <!-- Table -->
+        <!-- UI Components: Select -->
         <div class="col-span-5 bg-white p-5">
-            <h2 class="title-black-bg inline-block">TABLE</h2>
-            <p class="mono-text text-sm">Leaderboard style</p>
+            <h3>SELECT</h3>
+            <p class="mono-text text-sm">Dropdown selection</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex flex-col gap-4">
+            <app-select label="Difficulty" name="difficulty" required>
+                <option value="easy">EASY</option>
+                <option value="medium" selected>MEDIUM</option>
+                <option value="hard">HARD</option>
+                <option value="impossible">IMPOSSIBLE</option>
+            </app-select>
+            <app-select label="Map" name="map">
+                <option value="classic">CLASSIC</option>
+                <option value="neon">NEON</option>
+                <option value="retro">RETRO</option>
+            </app-select>
+        </div>
+
+        <!-- UI Components: Table -->
+        <div class="col-span-5 bg-white p-5">
+            <h3>TABLE</h3>
+            <p class="mono-text text-sm">Leaderboard component</p>
         </div>
         <div class="col-span-9 bg-white p-5">
-            <table class="table-brutalist">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Player</th>
-                        <th class="text-right">Score</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>01</td>
-                        <td class="uppercase">Alice</td>
-                        <td class="text-right">42</td>
-                    </tr>
-                    <tr>
-                        <td>02</td>
-                        <td class="uppercase">Bob</td>
-                        <td class="text-right">38</td>
-                    </tr>
-                    <tr>
-                        <td>03</td>
-                        <td class="uppercase">Charlie</td>
-                        <td class="text-right">35</td>
-                    </tr>
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <td colspan="3"></td>
-                    </tr>
-                </tfoot>
-            </table>
+            <app-table>
+                <table slot="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Player</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>01</td>
+                            <td>Alice</td>
+                            <td>42</td>
+                        </tr>
+                        <tr>
+                            <td>02</td>
+                            <td>Bob</td>
+                            <td>38</td>
+                        </tr>
+                        <tr>
+                            <td>03</td>
+                            <td>Charlie</td>
+                            <td>35</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </app-table>
+        </div>
+
+        <!-- UI Components: Alerts -->
+        <div class="col-span-5 bg-white p-5">
+            <h3>ALERTS</h3>
+            <p class="mono-text text-sm">Notification components</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex flex-col gap-3">
+            <app-alert variant="success" dismissible>Game completed successfully!</app-alert>
+            <app-alert variant="error" dismissible>Connection error. Please try again.</app-alert>
+            <app-alert variant="warning">Your session will expire in 5 minutes.</app-alert>
+            <app-alert variant="info">New tournament starting soon!</app-alert>
+        </div>
+
+        <!-- UI Components: Avatars -->
+        <div class="col-span-5 bg-white p-5">
+            <h3>AVATARS</h3>
+            <p class="mono-text text-sm">User profile images</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex items-center gap-4">
+            <app-avatar size="sm"></app-avatar>
+            <app-avatar size="md"></app-avatar>
+            <app-avatar size="lg"></app-avatar>
+            <app-avatar src="/assets/images/two_kids_pong.jpg" size="md"></app-avatar>
+        </div>
+
+        <!-- UI Components: Progress -->
+        <div class="col-span-5 bg-white p-5">
+            <h3>PROGRESS</h3>
+            <p class="mono-text text-sm">Score and loading bars</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex flex-col gap-4">
+            <app-progress value="42" max="100" label="Player Score"></app-progress>
+            <app-progress value="75" max="100" label="Tournament Progress"></app-progress>
+            <app-progress value="100" max="100"></app-progress>
+        </div>
+
+        <!-- UI Components: Modal -->
+        <div class="col-span-5 bg-white p-5">
+            <h3>MODAL</h3>
+            <p class="mono-text text-sm">Dialog component</p>
+        </div>
+        <div class="col-span-9 bg-white p-5 flex items-center gap-4">
+            <app-button variant="primary" onclick="document.querySelector('#demo-modal').setAttribute('open', '')">
+                OPEN MODAL
+            </app-button>
+            <app-modal id="demo-modal" size="md">
+                <div slot="title">GAME OPTIONS</div>
+                <div slot="content">
+                    <p class="mono-text text-sm mb-4">Configure your game settings before starting:</p>
+                    <div class="flex flex-col gap-4 mb-6">
+                        <app-checkbox label="Enable sound effects" checked></app-checkbox>
+                        <app-checkbox label="Show animations" checked></app-checkbox>
+                        <app-checkbox label="Hardcore mode"></app-checkbox>
+                    </div>
+                    <div class="flex gap-3 justify-end">
+                        <app-button variant="secondary"
+                            onclick="document.querySelector('#demo-modal').removeAttribute('open')">
+                            CANCEL
+                        </app-button>
+                        <app-button variant="primary"
+                            onclick="document.querySelector('#demo-modal').removeAttribute('open')">
+                            START GAME
+                        </app-button>
+                    </div>
+                </div>
+            </app-modal>
         </div>
 
         <!-- Symbols -->
         <div class="col-span-5 bg-white p-5">
-            <h2 class="title-black-bg inline-block">SYMBOLS</h2>
+            <h3>SYMBOLS</h3>
             <p class="mono-text text-sm">Unicode decoration</p>
         </div>
         <div class="col-span-9 bg-white p-5 flex flex-wrap gap-6 items-center">
-            <span class="text-4xl">■</span>
-            <span class="text-4xl">□</span>
-            <span class="text-4xl">▲</span>
-            <span class="text-4xl">△</span>
-            <span class="text-4xl">▼</span>
-            <span class="text-4xl">▽</span>
-            <span class="text-4xl">◀</span>
-            <span class="text-4xl">▶</span>
-            <span class="text-4xl">●</span>
-            <span class="text-4xl">○</span>
-            <span class="text-4xl">◆</span>
-            <span class="text-4xl">◇</span>
-            <span class="text-4xl">┌</span>
-            <span class="text-4xl">┐</span>
-            <span class="text-4xl">└</span>
-            <span class="text-4xl">┘</span>
-            <span class="text-4xl">├</span>
-            <span class="text-4xl">┤</span>
-            <span class="text-4xl">┬</span>
-            <span class="text-4xl">┴</span>
-            <span class="text-4xl">│</span>
-            <span class="text-4xl">─</span>
+            <span class="symbol-brutalist">■</span>
+            <span class="symbol-brutalist">□</span>
+            <span class="symbol-brutalist">▲</span>
+            <span class="symbol-brutalist">△</span>
+            <span class="symbol-brutalist">▼</span>
+            <span class="symbol-brutalist">▽</span>
+            <span class="symbol-brutalist">◀</span>
+            <span class="symbol-brutalist">▶</span>
+            <span class="symbol-brutalist">●</span>
+            <span class="symbol-brutalist">○</span>
+            <span class="symbol-brutalist">◆</span>
+            <span class="symbol-brutalist">◇</span>
+            <span class="symbol-brutalist">┌</span>
+            <span class="symbol-brutalist">┐</span>
+            <span class="symbol-brutalist">└</span>
+            <span class="symbol-brutalist">┘</span>
+            <span class="symbol-brutalist">├</span>
+            <span class="symbol-brutalist">┤</span>
+            <span class="symbol-brutalist">┬</span>
+            <span class="symbol-brutalist">┴</span>
+            <span class="symbol-brutalist">│</span>
+            <span class="symbol-brutalist">─</span>
         </div>
 
         <!-- Empty row below content -->
