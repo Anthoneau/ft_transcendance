@@ -128,7 +128,7 @@ export async function tournamentListener(): Promise<void> {
                         </button>
                         ${registrations.registrations?.length >= 2 ? `
                             <button 
-                                class="bg-green-600 text-white px-4 py-2 ml-2 hover:bg-green-700"
+                                class="bg-black text-white px-4 py-2 ml-2 hover:bg-gray-800 uppercase font-bold border-2 border-black"
                                 onclick="startTournament(${tournament.id})">
                                 Start Tournament
                             </button>
@@ -140,25 +140,26 @@ export async function tournamentListener(): Promise<void> {
                     <div class="mt-6">
                         <h3 class="font-bold text-lg mb-2">Tournament Brackets</h3>
                         ${brackets.brackets.filter((b: any) => b.player2_alias !== null).map((b: any) => `
-                            <div class="border-2 border-gray-600 p-4 mb-3 ${b.winner_alias ? 'bg-gray-100' : 'bg-white'}">
-                                <p class="font-bold text-sm mb-2">Round ${b.round} - Match ${b.position + 1}</p>
+                            <div class="border-2 border-black p-4 mb-3 ${b.winner_alias ? 'bg-gray-100' : 'bg-white'}">
+                                <p class="font-bold text-sm mb-2 uppercase">Round ${b.round} - Match ${b.position + 1}</p>
                                 <div class="flex items-center justify-between">
                                     <div class="flex-1">
-                                        <p class="text-lg font-bold ${b.winner_alias === b.player1_alias ? 'text-green-600' : ''}">
+                                        <p class="text-lg font-bold uppercase ${b.winner_alias === b.player1_alias ? 'text-red-600' : ''}">
                                             ${b.player1_alias}
                                         </p>
-                                        <p class="text-sm text-gray-600 my-2">VS</p>
-                                        <p class="text-lg font-bold ${b.winner_alias === b.player2_alias ? 'text-green-600' : ''}">
+                                        <p class="text-sm text-gray-600 my-2 font-bold">VS</p>
+                                        <p class="text-lg font-bold uppercase ${b.winner_alias === b.player2_alias ? 'text-blue-600' : ''}">
                                             ${b.player2_alias}
                                         </p>
                                     </div>
                                     <div class="flex-1 text-right">
                                         ${b.winner_alias ? `
-                                            <p class="text-green-600 font-bold">Winner: ${b.winner_alias}</p>
-                                            <p class="text-xs text-gray-500">Match completed</p>
+                                            <p class="font-bold uppercase">Winner:</p>
+                                            <p class="text-xl font-bold ${b.winner_alias === b.player1_alias ? 'text-red-600' : 'text-blue-600'}">${b.winner_alias}</p>
+                                            <p class="text-xs text-gray-500 uppercase mono-text">Match completed</p>
                                         ` : `
                                             <button 
-                                                class="bg-blue-600 text-white px-6 py-3 hover:bg-blue-700 font-bold"
+                                                class="bg-black text-white px-6 py-3 hover:bg-gray-800 font-bold uppercase border-2 border-black"
                                                 onclick="prepareMatch(${tournament.id}, '${b.player1_alias}', '${b.player2_alias}', ${b.round}, ${b.position})">
                                                 PLAY MATCH
                                             </button>
@@ -305,7 +306,7 @@ export async function tournamentListener(): Promise<void> {
             if (btn) {
                 btn.disabled = true;
                 btn.textContent = '✓ READY!';
-                btn.classList.add('bg-green-600');
+                btn.classList.add('bg-black');
                 btn.classList.remove('bg-blue-600');
             }
             if (status) status.textContent = '✓ Ready to play!';
@@ -316,7 +317,7 @@ export async function tournamentListener(): Promise<void> {
             if (btn) {
                 btn.disabled = true;
                 btn.textContent = '✓ READY!';
-                btn.classList.add('bg-green-600');
+                btn.classList.add('bg-black');
                 btn.classList.remove('bg-red-600');
             }
             if (status) status.textContent = '✓ Ready to play!';
@@ -327,10 +328,10 @@ export async function tournamentListener(): Promise<void> {
             const startArea = document.getElementById('match-start-area');
             if (startArea) {
                 startArea.innerHTML = `
-                    <div class="bg-green-100 border-2 border-green-600 p-6 rounded">
-                        <p class="text-2xl font-bold text-green-600 mb-4">BOTH PLAYERS READY!</p>
+                    <div class="bg-white border-4 border-black p-6">
+                        <p class="text-2xl font-bold uppercase mb-4 font-mono">BOTH PLAYERS READY!</p>
                         <button 
-                            class="bg-green-600 text-white px-8 py-4 text-2xl hover:bg-green-700 font-bold"
+                            class="bg-black text-white px-8 py-4 text-xl hover:bg-gray-800 font-bold uppercase border-2 border-black"
                             onclick="startMatch()">
                             START MATCH NOW!
                         </button>
