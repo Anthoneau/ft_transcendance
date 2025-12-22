@@ -432,7 +432,7 @@ class GameClient {
 	}
 
 	async postTournamentResult(match: any, scoreLeft: number, scoreRight: number, winner: string, winnerName: string) {
-		const TOURNAMENT_API = 'http://localhost:3004';
+		const TOURNAMENT_API = `${window.location.protocol}//${window.location.host}/api/tournament`;
 
 		try {
 			console.log('📤 Posting match result to tournament API...');

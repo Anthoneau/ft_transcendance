@@ -1,7 +1,7 @@
 // Leaderboard page functionality
 export async function leaderboardListener() {
     console.log('Leaderboard page loaded');
-    const TOURNAMENT_API = 'http://localhost:3004';
+    const TOURNAMENT_API = `${window.location.protocol}//${window.location.host}/api/tournament`;
 
     // Load completed and ongoing tournaments
     async function loadLeaderboard() {

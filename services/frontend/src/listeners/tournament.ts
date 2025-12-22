@@ -2,7 +2,7 @@
 export async function tournamentListener(): Promise<void> {
     console.log('Tournament page loaded');
 
-    const TOURNAMENT_API = 'http://localhost:3004';
+    const TOURNAMENT_API = `${window.location.protocol}//${window.location.host}/api/tournament`;
 
     // Helper function to show notifications
     function showNotification(message: string, variant: 'success' | 'error' | 'warning' | 'info'): void {
