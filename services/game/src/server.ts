@@ -15,6 +15,11 @@ let intervalId: NodeJS.Timeout;
 let width: number;
 let height: number;
 let paused = false;
+let settings = {
+  ballSpeed: 300,
+  paddleHeight: 125,
+  paddleSpeed: 300,
+};
 
 async function start() {
   await fastify.register(websocket);
@@ -34,7 +39,6 @@ async function start() {
             state.payload.paused = paused;
           }
           socket.send(JSON.stringify(state));
-          //socket.send(JSON.stringify(gameEngine?.getState(dt)));
           lastUpdate = now;
         }, FRAME_RATE);
       }
@@ -50,13 +54,19 @@ async function start() {
       if (msg.type === 'canvas_info' && msg.payload) {
         width = msg.payload.width;
         height = msg.payload.height;
-        gameEngine = new GameEngine(height, width);
+        gameEngine = new GameEngine(height, width, settings);
         flagGameEngineReady = true;
         paused = false;
         lastUpdate = Date.now();
         paused = false;
         socket.send(JSON.stringify({ type: "paused", payload: { paused } }));
         startGameLoop();
+      }
+      else if (msg.type === "settings" && msg.payload) {
+        settings.ballSpeed = Math.max(150, Math.min(900, Number(msg.payload.ballSpeed ?? 300)));
+        settings.paddleHeight = Math.max(60, Math.min(220, Number(msg.payload.paddleHeight ?? 125)));
+        settings.paddleSpeed = Math.max(150, Math.min(900, Number(msg.payload.paddleSpeed ?? 300)));
+        gameEngine?.applySettings(msg.payload);
       }
       else if (msg.type === 'input_left' && msg.payload) {
         if (!paused) gameEngine?.getInputLeft(msg.payload);

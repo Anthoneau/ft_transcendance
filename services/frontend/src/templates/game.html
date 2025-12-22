@@ -26,6 +26,106 @@
       </div>
     </div>
 
+  <!-- Game Options -->
+  <div class="col-span-16 lg:col-span-6 bg-white p-8">
+
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="mb-1">OPTIONS</h3>
+        <p class="mono-text text-sm"> Customize your match </p>
+      </div>
+      <app-button
+        variant="secondary"
+        size="md"
+        id="reset-options">
+        RESET
+      </app-button>
+    </div>
+
+    <div class="mt-8 flex flex-col gap-6">
+
+      <div>
+        <p class="mono-text text-xs uppercase tracking-wide mb-3"> Appearance </p>
+
+        <app-select
+          label="Map / Theme"
+          name="theme"
+          id="opt-theme">
+          <option value="classic" selected>CLASSIC</option>
+          <option value="neon">NEON</option>
+          <option value="retro">RETRO</option>
+        </app-select>
+      </div>
+
+      <div>
+        <p class="mono-text text-xs uppercase tracking-wide mb-3"> Gameplay </p>
+
+        <div class="grid grid-cols-2 gap-3">
+          <app-input
+            id="opt-ballSpeed"
+            type="number"
+            label="Ball speed"
+            placeholder="300">
+          </app-input>
+
+          <app-input
+            id="opt-paddleHeight"
+            type="number"
+            label="Paddle height"
+            placeholder="125">
+          </app-input>
+
+          <app-input
+            id="opt-paddleSpeed"
+            type="number"
+            label="Paddle speed"
+            placeholder="300">
+          </app-input>
+        </div>
+      </div>
+
+      <div>
+        <p class="mono-text text-xs uppercase tracking-wide mb-3"> Visual effects </p>
+
+        <div class="flex flex-col gap-2">
+          <app-checkbox
+            id="opt-shake"
+            label="Screen shake"
+            checked>
+          </app-checkbox>
+
+          <app-checkbox
+            id="opt-flash"
+            label="Flash on score"
+            checked>
+          </app-checkbox>
+        </div>
+      </div>
+
+      <div>
+        <p class="mono-text text-xs uppercase tracking-wide mb-3"> Power ups </p>
+
+        <div class="flex flex-col gap-2">
+          <app-checkbox
+            id="opt-powerups"
+            label="Enable power-ups">
+          </app-checkbox>
+        </div>
+      </div>
+
+
+      <div class="flex items-center justify-between pt-4 border-t-2 border-black">
+        <p class="mono-text text-xs uppercase tracking-wide"> Apply = update settings </p>
+        <app-button
+          variant="primary"
+          size="md"
+          id="apply-options">
+          APPLY </app-button>
+      </div>
+
+    </div>
+  </div>
+
     <!-- Footer Section - uses display: contents -->
     <app-footer></app-footer>
 

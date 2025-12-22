@@ -1,5 +1,4 @@
 const BALL_RADIUS = 8;
-const PADDLE_HEIGHT = 125;
 const PADDLE_WIDTH = 15;
 const LOGICAL_W = 1000;
 const LOGICAL_H = 600;
@@ -7,6 +6,34 @@ const LOGICAL_H = 600;
 type InputState = {
 	up: boolean;
 	down: boolean;
+};
+
+type ThemeId = "classic" | "neon" | "retro";
+
+type GameSettings = {
+  theme: ThemeId;
+
+  ballSpeed: number;
+  paddleHeight: number;
+  paddleSpeed: number;
+
+  enableShake: boolean;
+  enableFlash: boolean;
+  enablePowerUps: boolean,
+  countdownStepMs: number;
+  goMs: number;
+};
+
+const DEFAULT_SETTINGS: GameSettings = {
+  theme: "classic",
+  ballSpeed: 300,
+  paddleHeight: 125,
+  paddleSpeed: 300,
+  enableShake: true,
+  enableFlash: true,
+  enablePowerUps: false,
+  countdownStepMs: 350,
+  goMs: 250,
 };
 
 type GameState = {
@@ -22,6 +49,8 @@ type GameState = {
 	};
 	finished: boolean;
 	winner: string | null;
+	powerUps?: { kind: "big_paddle" | "slow_ball"; x:number; y:number; r:number }[];
+	effects?: { left:{ bigPaddle:boolean }, right:{ bigPaddle:boolean }, slowBall?: boolean };
 };
 
 class GameClient {
@@ -60,11 +89,12 @@ class GameClient {
 	private startCountdown() {
 		if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
 		if (this.countdown !== null) return;
+		this.sendSettings();
 
 		this.requestPause(true);
 		this.waitingStart = false;
 		const steps = [3, 2, 1, 0];
-		const stepMs = 500;
+		const stepMs = this.settings.countdownStepMs;
 		let i = 0;
 		const advance = () => {
 			const v = steps[i++];
@@ -72,12 +102,12 @@ class GameClient {
 
 			if (v === 0) {
 				this.countdown = 0;
-				this.countdownGoUntil = performance.now() + 350;
+				this.countdownGoUntil = performance.now() + this.settings.goMs;
 				setTimeout(() => {
 					this.countdown = null;
 					this.countdownGoUntil = 0;
 					this.requestPause(false);
-				}, 350);
+				}, this.settings.goMs);
 				return;
 			}
 			this.countdown = v;
@@ -104,6 +134,77 @@ class GameClient {
 		this.shakeUntil = performance.now() + ms;
 		this.shakeMag = mag;
 	};
+	private settings: GameSettings;
+	private sendSettings() {
+		if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+		this.socket.send(JSON.stringify({ type: "settings", payload: this.settings }));
+	}
+	private readOptionsFromUI() {
+		const themeEl = document.getElementById("opt-theme") as HTMLSelectElement | null;
+		const ballSpeedEl = document.getElementById("opt-ballSpeed") as HTMLInputElement | null;
+		const paddleHeightEl = document.getElementById("opt-paddleHeight") as HTMLInputElement | null;
+		const paddleSpeedEl = document.getElementById("opt-paddleSpeed") as HTMLInputElement | null;
+		const shakeEl = document.getElementById("opt-shake") as any;
+		const flashEl = document.getElementById("opt-flash") as any;
+		const theme = (themeEl?.value || "classic") as ThemeId;
+		const powerUpsEl = document.getElementById("opt-powerups") as any;
+		const num = (v: any, fallback: number) => {
+			const n = Number(v);
+			return Number.isFinite(n) ? n : fallback;
+		};
+		const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+		const ballSpeed = clamp(num(ballSpeedEl?.value, DEFAULT_SETTINGS.ballSpeed), 50, 1200);
+		const paddleHeight = clamp(num(paddleHeightEl?.value, DEFAULT_SETTINGS.paddleHeight), 40, 260);
+		const paddleSpeed = clamp(num(paddleSpeedEl?.value, DEFAULT_SETTINGS.paddleSpeed), 50, 1200);
+		const enableShake = !!(shakeEl?.checked ?? true);
+		const enableFlash = !!(flashEl?.checked ?? true);
+		const enablePowerUps = !!(powerUpsEl?.checked ?? true);
+
+		this.settings = {
+			...this.settings,
+			theme,
+			ballSpeed,
+			paddleHeight,
+			paddleSpeed,
+			enableShake,
+			enableFlash,
+			enablePowerUps,
+		};
+	}
+	private writeOptionsToUI() {
+		const themeEl = document.getElementById("opt-theme") as HTMLSelectElement | null;
+		const ballSpeedEl = document.getElementById("opt-ballSpeed") as HTMLInputElement | null;
+		const paddleHeightEl = document.getElementById("opt-paddleHeight") as HTMLInputElement | null;
+		const paddleSpeedEl = document.getElementById("opt-paddleSpeed") as HTMLInputElement | null;
+		const shakeEl = document.getElementById("opt-shake") as any;
+		const flashEl = document.getElementById("opt-flash") as any;
+		if (themeEl) themeEl.value = this.settings.theme;
+		if (ballSpeedEl) ballSpeedEl.value = String(this.settings.ballSpeed);
+		if (paddleHeightEl) paddleHeightEl.value = String(this.settings.paddleHeight);
+		if (paddleSpeedEl) paddleSpeedEl.value = String(this.settings.paddleSpeed);
+		if (shakeEl) shakeEl.checked = this.settings.enableShake;
+		if (flashEl) flashEl.checked = this.settings.enableFlash;
+	}
+	private getThemeColors() {
+		switch (this.settings.theme) {
+			case "neon":
+			return { bg: "#050510", mid: "#39ff14", paddleL: "#00e5ff", paddleR: "#ff2bd6", ball: "#ffffff" };
+			case "retro":
+			return { bg: "#f5f1e6", mid: "#222222", paddleL: "#1f2937", paddleR: "#111827", ball: "#111827" };
+			default:
+			return { bg: "#151516", mid: "#444445", paddleL: "#ffffff", paddleR: "#ffffff", ball: "#ffffff" };
+		}
+	}
+	private getPowerUpColor(kind: "big_paddle" | "slow_ball"): string {
+		switch (kind) {
+			case "big_paddle":
+			return "#0CAD7C";
+			case "slow_ball":
+			return "#2455D4";
+			default:
+			return "#ffffff";
+		}
+	}
 
 	constructor() {
 		this.wssUrl = `wss://${window.location.host}/wss/game`;
@@ -127,6 +228,7 @@ class GameClient {
 		this.prevScore = null;
 		this.rafId = null;
 		this.lastFrameTs = performance.now();
+		this.settings = { ...DEFAULT_SETTINGS };
 	}
 
 	init() {
@@ -137,6 +239,19 @@ class GameClient {
 		document.addEventListener("visibilitychange", this.handleVisibility);
 		window.addEventListener("blur", this.handleBlur);
 		window.addEventListener("pagehide", this.handlePageHide);
+		this.settings = { ...DEFAULT_SETTINGS };
+		this.writeOptionsToUI();
+		document.getElementById("apply-options")?.addEventListener("click", () => {
+			this.readOptionsFromUI();
+			this.sendSettings();
+			this.draw();
+		});
+		document.getElementById("reset-options")?.addEventListener("click", () => {
+			this.settings = { ...DEFAULT_SETTINGS };
+			this.writeOptionsToUI();
+			this.sendSettings();
+			this.draw();
+		});
 	}
 
 	fitCanvasToContainer(canvas: HTMLCanvasElement) {
@@ -363,7 +478,7 @@ class GameClient {
 		if (!this.ctx)
 			return ;
 		this.ctx.beginPath();
-		this.ctx.fillStyle = "#151516";
+		this.ctx.fillStyle = this.getThemeColors().bg;
 		this.ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
 		this.ctx.beginPath();
@@ -371,38 +486,40 @@ class GameClient {
 		this.ctx.setLineDash([60, 30]);
 		this.ctx.moveTo(LOGICAL_W / 2, 0);
 		this.ctx.lineTo(LOGICAL_W / 2, LOGICAL_H);
-		this.ctx.strokeStyle = "#444445";
+		this.ctx.strokeStyle = this.getThemeColors().mid;
 		this.ctx.stroke();
 	}
 
 	drawLeftPaddle(){
 		if (!this.ctx || !this.gameState)
 			return ;
-		this.ctx.fillStyle = "white";
+		const leftH = (this.gameState.effects?.left.bigPaddle ? this.settings.paddleHeight * 1.8 : this.settings.paddleHeight);
+		this.ctx.fillStyle = this.getThemeColors().paddleL;
 		this.ctx.fillRect(
 			PADDLE_WIDTH,
-			this.gameState.left_paddle - (PADDLE_HEIGHT / 2),
+			this.gameState.left_paddle - (leftH / 2),
 			PADDLE_WIDTH,
-			PADDLE_HEIGHT
+			leftH
 		);
 	}
 	
 	drawRightPaddle(){
 		if (!this.ctx || !this.gameState)
 			return ;
-		this.ctx.fillStyle = "white";
+		const rightH = (this.gameState.effects?.right.bigPaddle ? this.settings.paddleHeight * 1.8 : this.settings.paddleHeight);
+		this.ctx.fillStyle = this.getThemeColors().paddleR;
 		this.ctx.fillRect(
 			LOGICAL_W - (PADDLE_WIDTH * 2),
-			this.gameState.right_paddle - (PADDLE_HEIGHT / 2),
+			this.gameState.right_paddle - (rightH / 2),
 			PADDLE_WIDTH,
-			PADDLE_HEIGHT
+			rightH
 		);
 	}
 
 	drawBall(){
 		if (!this.ctx || !this.gameState)
 			return ;
-		this.ctx.fillStyle = "white";
+		this.ctx.fillStyle = this.getThemeColors().ball;
 		this.ctx.beginPath();
 		this.ctx.arc(this.gameState.ball.x, this.gameState.ball.y, BALL_RADIUS, 0, 2 * Math.PI);
 		this.ctx.fill();
@@ -485,6 +602,31 @@ class GameClient {
 			this.ctx.fillText(String(this.countdown), LOGICAL_W / 2, LOGICAL_H / 2);
 	}
 
+	drawPowerUps() {
+		if (!this.ctx || !this.gameState?.powerUps) return;
+		const now = performance.now();
+		for (const p of this.gameState.powerUps) {
+			const base = p.r * 2;
+			const pulse = 1 + 0.08 * Math.sin(now / 180);
+			const size = base * pulse;
+			const x = p.x - size / 2;
+			const y = p.y - size / 2;
+			this.ctx.save();
+			this.ctx.lineWidth = 4;
+			this.ctx.fillStyle = this.getPowerUpColor(p.kind);
+			this.ctx.beginPath();
+			this.ctx.rect(x, y, size, size);
+			this.ctx.fill();
+			this.ctx.font = "18px 'Press Start 2P'";
+			this.ctx.textAlign = "center";
+			this.ctx.textBaseline = "middle";
+			this.ctx.fillStyle = "white";
+			const label = p.kind === "big_paddle" ? "|" : "*";
+			this.ctx.fillText(label, p.x, p.y + 1);
+			this.ctx.restore();
+		}
+	}
+
 	draw(){
 		if (!this.canvas)
 			return ;
@@ -492,7 +634,7 @@ class GameClient {
 		if (!this.ctx || !this.gameState)
 			return ;
 		this.ctx.save();
-		if (performance.now() < this.shakeUntil) {
+		if (this.settings.enableShake && performance.now() < this.shakeUntil) {
 			const mag = this.shakeMag;
 			const ox = (Math.random() * 2 - 1) * mag;
 			const oy = (Math.random() * 2 - 1) * mag;
@@ -502,13 +644,14 @@ class GameClient {
 		this.drawLeftPaddle();
 		this.drawRightPaddle();
 		this.drawBall();
+		this.drawPowerUps();
 		this.drawPlayersScore();
 		if (this.gameState.finished) this.drawWinner();
 		else if (this.waitingStart) this.drawStartMenu();
 		else if (this.paused && this.countdown === null) this.drawPauseMenu();
 		else if (this.countdown !== null) this.drawCountdown();
 
-		if (this.flashAlpha > 0) {
+		if (this.settings.enableFlash && this.flashAlpha > 0) {
 			this.ctx.fillStyle = `rgba(255,255,255,${this.flashAlpha})`;
 			this.ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 		}
