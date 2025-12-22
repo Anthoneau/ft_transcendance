@@ -21,8 +21,7 @@ import path from 'path';
 import {uploadsDir} from "./uploads_utils.js";
 import {fastifyMultipart} from "@fastify/multipart";
 import { randomUUID } from "crypto";
-
-import { registerTournamentRoutes } from "./tournament.js";
+import {sanitizeInput} from "./sanitise.js"
 
 const jwt = Jwt;
 const server: FastifyInstance = Fastify({
@@ -32,10 +31,20 @@ const server: FastifyInstance = Fastify({
 // Register multipart plugin for file uploads
 await server.register(fastifyMultipart);
 
+
 server.addHook("preHandler", async (req: any, reply: any) => {
-  req.userId = req.headers["x-user-id"]; // string
-  
-});
+       req.userId = req.headers["x-user-id"];
+       
+       // Sanitize request body
+       if (req.body) {
+         req.body = sanitizeInput(req.body);
+       }
+       
+       // Sanitize URL parameters
+       if (req.params) {
+         req.params = sanitizeInput(req.params);
+       }
+     });
 
 // Main route
 const setupRoutes = () => {
@@ -116,7 +125,7 @@ const setupRoutes = () => {
   //fetch the user data based on the email but can be expends to other key
   server.post("/users/search", async (req: any, res: any) => {
     const { email } = req.body as { email?: string };
-
+    console.log("searching user")
     if (!email) {
       return res.code(400).send({ error: "email is required" });
     }
@@ -220,8 +229,6 @@ const setupRoutes = () => {
       return reply.code(500).send({ error: "internal error" });
     }
   });
-
-  registerTournamentRoutes(server);
 };
 
 const startServer = async () => {
