@@ -35,7 +35,6 @@ class GameClient {
 	private quarter: number | null;
 	private mid: number | null;
 	private paused: boolean;
-	private pauseModal: HTMLDivElement | null;
 	private requestPause(pause: boolean) {
 		if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
 		this.socket.send(JSON.stringify({ type: "pause_set", payload: { paused: pause } }));
@@ -46,6 +45,64 @@ class GameClient {
 	private handlePageHide = () => {
 		this.requestPause(true);
 		this.disconnect();
+	};
+	private waitingStart: boolean;
+	private countdown: number | null;
+	private countdownGoUntil: number;
+	private flashAlpha: number;
+	private shakeUntil: number;
+	private shakeMag: number;
+	private prevBallX: number | null;
+	private prevDx: number | null;
+	private prevScore: { left: number; right: number } | null;
+	private rafId: number | null;
+	private lastFrameTs: number;
+	private startCountdown() {
+		if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+		if (this.countdown !== null) return;
+
+		this.requestPause(true);
+		this.waitingStart = false;
+		const steps = [3, 2, 1, 0];
+		const stepMs = 500;
+		let i = 0;
+		const advance = () => {
+			const v = steps[i++];
+			if (v === undefined) return;
+
+			if (v === 0) {
+				this.countdown = 0;
+				this.countdownGoUntil = performance.now() + 350;
+				setTimeout(() => {
+					this.countdown = null;
+					this.countdownGoUntil = 0;
+					this.requestPause(false);
+				}, 350);
+				return;
+			}
+			this.countdown = v;
+			setTimeout(advance, stepMs);
+		};
+		advance();
+	}
+	private startRenderLoop() {
+		if (this.rafId) return;
+		const loop = (ts: number) => {
+			const dt = Math.min((ts - this.lastFrameTs) / 1000, 0.05);
+			this.lastFrameTs = ts;
+			if (this.flashAlpha > 0)
+				this.flashAlpha = Math.max(0, this.flashAlpha - dt * 1.5);
+			if (this.canvas && this.gameState) this.draw();
+			this.rafId = requestAnimationFrame(loop);
+		};
+		this.rafId = requestAnimationFrame(loop);
+	};
+	private triggerFlash(strength = 0.35) {
+		this.flashAlpha = Math.max(this.flashAlpha, strength);
+	};
+	private triggerShake(ms = 140, mag = 8) {
+		this.shakeUntil = performance.now() + ms;
+		this.shakeMag = mag;
 	};
 
 	constructor() {
@@ -58,12 +115,23 @@ class GameClient {
 		this.quarter = null;
 		this.mid = null;
 		this.paused = false;
-		this.pauseModal = null;
 		this.domObserver = null;
+		this.waitingStart = true;
+		this.countdown = null;
+		this.countdownGoUntil = 0;
+		this.flashAlpha = 0;
+		this.shakeUntil = 0;
+		this.shakeMag = 0;
+		this.prevBallX = null;
+		this.prevDx = null;
+		this.prevScore = null;
+		this.rafId = null;
+		this.lastFrameTs = performance.now();
 	}
 
 	init() {
 		this.draw();
+		this.startRenderLoop();
 		document.addEventListener("keyup", this.handleKeyboardUp);
         document.addEventListener("keydown", this.handleKeyboardDown);
 		document.addEventListener("visibilitychange", this.handleVisibility);
@@ -114,6 +182,10 @@ class GameClient {
 		if (!this.canvas) { return false; }
 		if (this.canvas && this.canvas.offsetParent === null) { this.requestPause(true); }
 
+		this.canvas.addEventListener("click", () => {
+			if (this.waitingStart) this.startCountdown();
+		});
+
 		if (!this.domObserver) {
 			this.domObserver = new MutationObserver(() => {
 			const stillHere = document.getElementById("pongCanvas");
@@ -139,6 +211,10 @@ class GameClient {
 
 		this.socket = new WebSocket(this.wssUrl);
 		this.socket.addEventListener('open', () => {
+			this.waitingStart = true;
+			this.countdown = null;
+			this.paused = true;
+			this.requestPause(true);
 			this.socket.send(JSON.stringify({
 				type: "canvas_info",
 				payload: {
@@ -151,23 +227,36 @@ class GameClient {
 		this.socket.addEventListener("message", (event) => {
 			try {
 				const msg = JSON.parse(event.data);
-				//if (msg.type === "paused" && msg.payload) {
-				//	this.paused = !!msg.payload.paused;
-				//	if (this.paused)
-				//		this.showPauseMenu();
-				//	else
-				//		this.hidePauseMenu();
-				//}
 				if (msg.type === 'gameState' && msg.payload){
 					this.paused = !!msg.payload.paused;
 					const previousScore = this.gameState ? { left: this.gameState.score.left, right: this.gameState.score.right } : null;
 					this.gameState = msg.payload;
+					const scoreNow = this.gameState!.score;
+					if (this.prevScore) {
+						if (scoreNow.left !== this.prevScore.left || scoreNow.right !== this.prevScore.right) {
+							this.triggerFlash(0.45);
+							this.triggerShake(180, 10);
+						}
+					}
+					this.prevScore = { left: scoreNow.left, right: scoreNow.right };
+					const ballX = this.gameState!.ball.x;
+					if (this.prevBallX !== null) {
+						const dx = ballX - this.prevBallX;
+						const sign = Math.sign(dx);
+						if (this.prevDx !== null) {
+							const prevSign = Math.sign(this.prevDx);
+							if (sign !== 0 && prevSign !== 0 && sign !== prevSign)
+								this.triggerShake(50, 1);
+						}
+						this.prevDx = dx;
+					}
+					this.prevBallX = ballX;
 					this.draw();
 					
-					// Check if game just ended (someone just reached 10)
+					// Check if game just ended (someone just reached 5)
 					if (previousScore && this.gameState) {
-						if ((this.gameState.score.left >= 10 && previousScore.left < 10) ||
-						    (this.gameState.score.right >= 10 && previousScore.right < 10)) {
+						if ((this.gameState.score.left >= 5 && previousScore.left < 5) ||
+						    (this.gameState.score.right >= 5 && previousScore.right < 5)) {
 							this.handleGameEnd();
 						}
 					}
@@ -232,6 +321,13 @@ class GameClient {
 
 	handleKeyboardDown = (event: KeyboardEvent) => {
 		const keyName = event.key;
+		if (this.waitingStart && (event.key === "Enter" || event.key === " ")) {
+			event.preventDefault();
+			this.startCountdown();
+			return;
+		}
+		if (this.waitingStart)
+				return;
 		if (event.key === "Escape") {
 			event.preventDefault();
 			if (this.socket && this.socket.readyState === WebSocket.OPEN)
@@ -357,21 +453,66 @@ class GameClient {
 
 	hidePauseMenu() { this.paused = false; this.draw(); }
 
+	drawStartMenu() {
+		if (!this.ctx) return;
+		this.requestPause(true);
+		this.ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+		this.ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+		this.ctx.textAlign = "center";
+		this.ctx.textBaseline = "middle";
+		this.ctx.fillStyle = "white";
+		this.ctx.font = "48px 'Press Start 2P'";
+		this.ctx.fillText("PONG", LOGICAL_W / 2, LOGICAL_H / 2 - 90);
+		this.ctx.font = "28px 'Press Start 2P'";
+		this.ctx.fillText("CLICK TO PLAY", LOGICAL_W / 2, LOGICAL_H / 2);
+		this.ctx.font = "16px 'Press Start 2P'";
+		this.ctx.fillText("Enter / Space", LOGICAL_W / 2, LOGICAL_H / 2 + 60);
+	}
+
+	drawCountdown() {
+		if (!this.ctx) return;
+
+		this.ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+		this.ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+		this.ctx.textAlign = "center";
+		this.ctx.textBaseline = "middle";
+		this.ctx.fillStyle = "white";
+		this.ctx.font = "72px 'Press Start 2P'";
+		const now = performance.now();
+		if (this.countdown === 0 && now < this.countdownGoUntil)
+			this.ctx.fillText("GO!", LOGICAL_W / 2, LOGICAL_H / 2);
+		else if (this.countdown !== null)
+			this.ctx.fillText(String(this.countdown), LOGICAL_W / 2, LOGICAL_H / 2);
+	}
+
 	draw(){
 		if (!this.canvas)
 			return ;
 		this.ctx = this.canvas.getContext("2d");
 		if (!this.ctx || !this.gameState)
 			return ;
+		this.ctx.save();
+		if (performance.now() < this.shakeUntil) {
+			const mag = this.shakeMag;
+			const ox = (Math.random() * 2 - 1) * mag;
+			const oy = (Math.random() * 2 - 1) * mag;
+			this.ctx.translate(ox, oy);
+		}
 		this.draw_field();
 		this.drawLeftPaddle();
 		this.drawRightPaddle();
 		this.drawBall();
 		this.drawPlayersScore();
-		if (this.gameState.finished)
-			this.drawWinner();
-		if (this.paused)
-		    this.drawPauseMenu();
+		if (this.gameState.finished) this.drawWinner();
+		else if (this.waitingStart) this.drawStartMenu();
+		else if (this.paused && this.countdown === null) this.drawPauseMenu();
+		else if (this.countdown !== null) this.drawCountdown();
+
+		if (this.flashAlpha > 0) {
+			this.ctx.fillStyle = `rgba(255,255,255,${this.flashAlpha})`;
+			this.ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+		}
+		this.ctx.restore();
 	}
 
 	handleGameEnd() {
@@ -584,19 +725,3 @@ class GameClient {
 }
 
 export const gameClient = new GameClient();
-
-/*
-3. Petites améliorations gameplay / UX
-
-Quelques idées simples qui apportent beaucoup :
-	1.	Countdown au début
-	•	3…2…1…GO avant que la balle parte (tu peux envoyer un message spécial ou gérer ça côté client avec un timer et ne pas afficher la balle tant que le compte à rebours n’est pas fini).
-	2.	Serve alterné
-	•	Quand un point est marqué, la balle repart du côté du joueur qui a pris le point, ou tu alternes à chaque round.
-	3.	Pause / blur
-	•	Quand l’onglet perd le focus → tu peux figer le jeu (dt = 0 côté serveur tant que personne ne joue / pas d’input récent, ou ne plus envoyer d’updates).
-	4.	Léger polish visuel
-	•	Petite animation quand un point est marqué (flash du fond, ball qui “pop” au centre).
-	•	Couleurs différentes pour les paddles gauche/droite.
-	•	Une police monospace un peu plus “retro” pour le score (par exemple "Courier New", monospace ou "Lucida Console", monospace) – ça reste du standard dispo dans le navigateur.
-*/
