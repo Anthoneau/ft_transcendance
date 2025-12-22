@@ -33,7 +33,16 @@ class AppTable extends HTMLElement {
                 table.appendChild(tfoot);
             }
 
-            this.innerHTML = table.outerHTML;
+            this.innerHTML = `
+                <div class="overflow-x-auto -mx-2 sm:mx-0">
+                    ${table.outerHTML}
+                </div>
+            `;
+            // Add min-width to prevent column collapse
+            const tableElement = this.querySelector('table');
+            if (tableElement) {
+                tableElement.style.minWidth = '600px';
+            }
             return;
         }
 
@@ -52,17 +61,19 @@ class AppTable extends HTMLElement {
         const bodyRows = bodyContent.map(row => row.outerHTML).join('');
 
         this.innerHTML = `
-            <table class="table-brutalist">
-                <thead>
-                    <tr>${headerCells}</tr>
-                </thead>
-                <tbody>
-                    ${bodyRows}
-                </tbody>
-                <tfoot>
-                    <tr><td colspan="100"></td></tr>
-                </tfoot>
-            </table>
+            <div class="overflow-x-auto -mx-2 sm:mx-0">
+                <table class="table-brutalist" style="min-width: 600px;">
+                    <thead>
+                        <tr>${headerCells}</tr>
+                    </thead>
+                    <tbody>
+                        ${bodyRows}
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="100"></td></tr>
+                    </tfoot>
+                </table>
+            </div>
         `;
     }
 
@@ -74,17 +85,19 @@ class AppTable extends HTMLElement {
         ).join('');
 
         this.innerHTML = `
-            <table class="table-brutalist">
-                <thead>
-                    <tr>${headerCells}</tr>
-                </thead>
-                <tbody>
-                    ${bodyRows}
-                </tbody>
-                <tfoot>
-                    <tr><td colspan="${headers.length}"></td></tr>
-                </tfoot>
-            </table>
+            <div class="overflow-x-auto -mx-2 sm:mx-0">
+                <table class="table-brutalist" style="min-width: 600px;">
+                    <thead>
+                        <tr>${headerCells}</tr>
+                    </thead>
+                    <tbody>
+                        ${bodyRows}
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="${headers.length}"></td></tr>
+                    </tfoot>
+                </table>
+            </div>
         `;
     }
 }

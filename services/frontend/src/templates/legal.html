@@ -1,19 +1,19 @@
-<div class="min-h-screen bg-white p-10">
-  <!-- Grid Container - 16 columns with auto rows -->
-  <div class="grid grid-cols-16 auto-rows-[minmax(3rem,auto)] gap-[2px] bg-black p-[2px] min-h-[calc(100vh-5rem)]">
+<div class="min-h-screen bg-white p-4 sm:p-6 md:p-10">
+  <!-- Grid Container - Responsive 1/4/8/16 columns with auto rows -->
+  <div class="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-8 lg:grid-cols-16 auto-rows-[minmax(3rem,auto)] gap-[2px] bg-black p-[2px] min-h-[calc(100vh-2rem)] sm:min-h-[calc(100vh-3rem)] md:min-h-[calc(100vh-5rem)]">
 
     <!-- Navbar Section - uses display: contents, spans 2 rows -->
     <app-navbar></app-navbar>
 
     <!-- Empty row above content -->
-    <div class="col-span-16 bg-white"></div>
+    <div class="col-span-full lg:col-span-16 bg-white"></div>
 
     <!-- Left border column -->
-    <div class="col-span-1 bg-white"></div>
+    <div class="hidden lg:block lg:col-span-1 bg-white"></div>
 
     <!-- Main Content Area -->
-    <div class="col-span-14 bg-white p-12">
-      <h1 class="title-black-bg inline-block mb-8">LEGAL</h1>
+    <div class="col-span-full lg:col-span-14 bg-white p-4 sm:p-6 md:p-8 lg:p-12">
+      <h1 class="text-2xl sm:text-3xl md:text-4xl title-black-bg inline-block mb-8">LEGAL</h1>
       <p class="mono-text text-sm mb-12">Privacy Policy and Terms of Service</p>
 
       <!-- Privacy Policy Section -->
@@ -122,10 +122,10 @@
     </div>
 
     <!-- Right border column -->
-    <div class="col-span-1 bg-white"></div>
+    <div class="hidden lg:block lg:col-span-1 bg-white"></div>
 
     <!-- Empty row below content -->
-    <div class="col-span-16 bg-white"></div>
+    <div class="col-span-full lg:col-span-16 bg-white"></div>
 
     <!-- Footer Section - uses display: contents -->
     <app-footer></app-footer>
