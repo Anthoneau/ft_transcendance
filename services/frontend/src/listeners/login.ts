@@ -183,15 +183,15 @@ async function handleRegisterSubmit(e: Event): Promise<void> {
 
 function show2FAPopup(): void {
     const popup = document.getElementById('emailVerificationPopup') as any;
-    if (popup) {
-        popup.setAttribute('open', '');
+    if (popup && typeof popup.open === 'function') {
+        popup.open();
     }
 }
 
 function hide2FAPopup(): void {
     const popup = document.getElementById('emailVerificationPopup') as any;
-    if (popup) {
-        popup.removeAttribute('open');
+    if (popup && typeof popup.close === 'function') {
+        popup.close();
     }
 
     // Clear the verification input - find the app-input component

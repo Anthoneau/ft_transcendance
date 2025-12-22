@@ -11,6 +11,7 @@ const mailer = nodemailer.createTransport({
 });
 
 export async function send_mail(mail: string, code: string) {
+  console.log("try to send the mail")
   const htmlContent = `
   <div style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 20px; background-color: #f7f7f7; border-radius: 8px;">
     <h2 style="text-align: center; color: #4A90E2;">🔐 Verification Code</h2>
@@ -49,6 +50,7 @@ export async function send_mail(mail: string, code: string) {
   `;
 
   try {
+   
     await mailer.sendMail({
       from: process.env.SMTP_FROM,
       to: mail,

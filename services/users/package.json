@@ -2,7 +2,7 @@
   "name": "app",
   "type": "module",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "dist/index.js",
   "scripts": {
     "dev": "concurrently \"tsc --watch\" \"nodemon dist/index.js\""
   },
@@ -28,7 +28,8 @@
     "sharp": "^0.34.5",
     "sqlite": "^4.2.1",
     "sqlite3": "^5.1.7",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "validator": "^13.15.26"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
