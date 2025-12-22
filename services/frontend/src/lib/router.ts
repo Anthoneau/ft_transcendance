@@ -18,7 +18,7 @@ const listenerMap: Record<string, ListenerFunction> = {
 };
 
 // Routes that require authentication
-const protectedRoutes = new Set(['profile', 'social', 'history']);
+const protectedRoutes = new Set(['profile', 'social']);
 
 // Routes that should redirect to home if already logged in
 const guestOnlyRoutes = new Set(['login']);
