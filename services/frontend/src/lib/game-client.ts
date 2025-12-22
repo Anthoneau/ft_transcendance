@@ -499,8 +499,9 @@ class GameClient {
 				max-width: 600px;
 				width: 90%;
 				text-align: center;
+				color: black;
 			">
-				<h1 style="font-size: 36px; font-weight: bold; margin-bottom: 30px; text-transform: uppercase; font-family: 'Press Start 2P', monospace; line-height: 1.5;">GAME OVER</h1>
+				<h1 style="font-size: 36px; font-weight: bold; margin-bottom: 30px; text-transform: uppercase; font-family: 'Press Start 2P', monospace; line-height: 1.5; color: white;">GAME OVER</h1>
 				
 				<div style="
 					margin-bottom: 30px;
@@ -510,12 +511,12 @@ class GameClient {
 				">
 					<h2 style="font-size: 18px; font-weight: bold; margin-bottom: 20px; text-transform: uppercase; font-family: 'Press Start 2P', monospace;">Final Score</h2>
 					<div style="display: flex; justify-content: space-around; align-items: center; font-size: 28px; font-weight: bold; font-family: 'Press Start 2P', monospace;">
-						<div style="flex: 1; ${winnerIsLeft ? 'color: #dc2626;' : 'color: black;'}">
+						<div style="flex: 1; color: black;">
 							<p style="font-size: 14px; margin-bottom: 15px; text-transform: uppercase;">Player 1</p>
 							<p>${scoreLeft}</p>
 						</div>
 						<div style="font-size: 24px; color: black;">-</div>
-						<div style="flex: 1; ${!winnerIsLeft ? 'color: #2563eb;' : 'color: black;'}">
+						<div style="flex: 1; color: black;">
 							<p style="font-size: 14px; margin-bottom: 15px; text-transform: uppercase;">Player 2</p>
 							<p>${scoreRight}</p>
 						</div>
@@ -529,8 +530,8 @@ class GameClient {
 						background: white;
 						border: 4px solid black;
 					">
-						<h2 style="font-size: 24px; font-weight: bold; color: black; margin-bottom: 15px; text-transform: uppercase; font-family: 'Press Start 2P', monospace; line-height: 1.5;">WINNER</h2>
-						<p style="font-size: 28px; font-weight: bold; font-family: 'Press Start 2P', monospace; color: ${winnerIsLeft ? '#dc2626' : '#2563eb'};">${winnerName}</p>
+						<h2 style="font-size: 24px; font-weight: bold; color: white; margin-bottom: 15px; text-transform: uppercase; font-family: 'Press Start 2P', monospace; line-height: 1.5;">WINNER</h2>
+						<p style="font-size: 28px; font-weight: bold; font-family: 'Press Start 2P', monospace; color: black;">${winnerName}</p>
 						<p style="font-size: 10px; color: #6b7280; margin-top: 15px; font-family: monospace; text-transform: uppercase;">Match result recorded</p>
 						<p style="font-size: 10px; color: #6b7280; font-family: monospace; text-transform: uppercase;">Deploying to blockchain...</p>
 					</div>
