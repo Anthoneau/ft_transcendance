@@ -8,3 +8,4 @@ export { gameListener } from './game.js';
 export { socialListener } from './socialListener.js';
 export { tournamentListener } from './tournament.js';
 export { leaderboardListener } from './leaderboard.js';
+export { historyListener } from './history.js';
