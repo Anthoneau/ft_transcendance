@@ -4,7 +4,7 @@
 
 import { refreshSession } from '../services/auth.js';
 import { authState } from './authState.js';
-import { loginListener, profileListener, gameListener, tournamentListener, leaderboardListener } from '../listeners/index.js';
+import { loginListener, profileListener, gameListener, tournamentListener, leaderboardListener, socialListener } from '../listeners/index.js';
 
 // Map of template names to their listener functions
 type ListenerFunction = () => void | Promise<void>;
@@ -14,10 +14,11 @@ const listenerMap: Record<string, ListenerFunction> = {
     'game': gameListener,
     'tournament': tournamentListener,
     'leaderboard': leaderboardListener,
+    'social': socialListener,
 };
 
 // Routes that require authentication
-const protectedRoutes = new Set(['profile', 'social', 'history']);
+const protectedRoutes = new Set(['profile', 'social']);
 
 // Routes that should redirect to home if already logged in
 const guestOnlyRoutes = new Set(['login']);

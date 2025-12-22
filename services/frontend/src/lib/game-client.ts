@@ -64,6 +64,7 @@ class GameClient {
 	private quarter: number | null;
 	private mid: number | null;
 	private paused: boolean;
+	private autoFinishTimer: number | null;
 	private requestPause(pause: boolean) {
 		if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
 		this.socket.send(JSON.stringify({ type: "pause_set", payload: { paused: pause } }));
@@ -229,6 +230,7 @@ class GameClient {
 		this.rafId = null;
 		this.lastFrameTs = performance.now();
 		this.settings = { ...DEFAULT_SETTINGS };
+		this.autoFinishTimer = null;
 	}
 
 	init() {
@@ -345,6 +347,7 @@ class GameClient {
 				if (msg.type === 'gameState' && msg.payload){
 					this.paused = !!msg.payload.paused;
 					const previousScore = this.gameState ? { left: this.gameState.score.left, right: this.gameState.score.right } : null;
+					const wasFinished = this.gameState ? this.gameState.finished : false;
 					this.gameState = msg.payload;
 					const scoreNow = this.gameState!.score;
 					if (this.prevScore) {
@@ -368,11 +371,21 @@ class GameClient {
 					this.prevBallX = ballX;
 					this.draw();
 					
-					// Check if game just ended (someone just reached 5)
-					if (previousScore && this.gameState) {
-						if ((this.gameState.score.left >= 5 && previousScore.left < 5) ||
-						    (this.gameState.score.right >= 5 && previousScore.right < 5)) {
-							this.handleGameEnd();
+					// Check if game just finished
+					if (this.gameState && !wasFinished && this.gameState.finished) {
+						console.log('🎮 Game just finished!');
+						// Check if this is a tournament match
+						const tournamentMatch = sessionStorage.getItem('tournamentMatch');
+						console.log('🎮 Tournament match in storage?', !!tournamentMatch, tournamentMatch);
+						if (tournamentMatch) {
+							// For tournament matches, set a 3-second timer to auto-finish
+							console.log('🏆 Tournament match ended - setting 3-second auto-finish timer');
+							this.autoFinishTimer = window.setTimeout(() => {
+								console.log('⏰ 3 seconds elapsed - calling handleGameEnd()');
+								this.handleGameEnd();
+							}, 3000);
+						} else {
+							console.log('🎲 Regular game - waiting for R key');
 						}
 					}
 				}
@@ -470,6 +483,17 @@ class GameClient {
 		}
 		if (keyName === "r" && this.gameState && this.gameState.finished){
 			event.preventDefault();
+			// Check if this is a tournament match
+			const tournamentMatch = sessionStorage.getItem('tournamentMatch');
+			if (tournamentMatch) {
+				// Cancel the auto-finish timer if R is pressed during countdown
+				if (this.autoFinishTimer) {
+					console.log('❌ R pressed - cancelling auto-finish');
+					clearTimeout(this.autoFinishTimer);
+					this.autoFinishTimer = null;
+				}
+			}
+			// Allow restart for both tournament and regular games
 			this.sendInput(false, true);
 		}
 	}
@@ -537,9 +561,13 @@ class GameClient {
 		this.ctx.fillText(this.gameState.score.right.toString(), this.mid! + this.quarter!, 80);
 	}
 
-	drawWinner(){
-		if (!this.ctx || !this.gameState || !this.canvas)
-			return ;
+	drawWinner() {
+		if (!this.ctx || !this.gameState) return;
+
+		// Check if this is a tournament match
+		const tournamentMatch = sessionStorage.getItem('tournamentMatch');
+		const isTournament = !!tournamentMatch;
+
 		this.ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
 		this.ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 		this.ctx.textAlign = "center";
@@ -548,7 +576,12 @@ class GameClient {
 		this.ctx.fillStyle = "white";
 		this.ctx.fillText(winnerText, LOGICAL_W / 2, LOGICAL_H / 2);
 		this.ctx.font = "24px 'Press Start 2P'";
-		this.ctx.fillText("Click 'R' to launch a new match", LOGICAL_W / 2, (LOGICAL_H / 2) + 50);
+		
+		if (isTournament) {
+			this.ctx.fillText("Press 'R' to restart (3s)", LOGICAL_W / 2, (LOGICAL_H / 2) + 50);
+		} else {
+			this.ctx.fillText("Click 'R' to launch a new match", LOGICAL_W / 2, (LOGICAL_H / 2) + 50);
+		}
 		this.ctx.textBaseline = "middle";
 	}
 
@@ -671,7 +704,7 @@ class GameClient {
 		const tournamentMatch = sessionStorage.getItem('tournamentMatch');
 		if (tournamentMatch) {
 			const match = JSON.parse(tournamentMatch);
-			const winner = scoreLeft >= 10 ? 'left' : 'right';
+			const winner = scoreLeft >= 5 ? 'left' : 'right';
 			const winnerName = winner === 'left' ? match.player1 : match.player2;
 
 			// Post result to tournament API
@@ -683,7 +716,7 @@ class GameClient {
 	}
 
 	async postTournamentResult(match: any, scoreLeft: number, scoreRight: number, winner: string, winnerName: string) {
-		const TOURNAMENT_API = 'http://localhost:3004';
+		const TOURNAMENT_API = `${window.location.protocol}//${window.location.host}/api/tournament`;
 
 		try {
 			console.log('📤 Posting match result to tournament API...');
@@ -736,9 +769,11 @@ class GameClient {
 			align-items: center;
 			justify-content: center;
 			z-index: 10000;
+			font-family: 'Press Start 2P', monospace;
 		`;
 		
 		const isTournament = winnerName && tournamentId;
+		const winnerIsLeft = scoreLeft >= 10;
 		
 		modal.innerHTML = `
 			<div style="
@@ -748,24 +783,25 @@ class GameClient {
 				max-width: 600px;
 				width: 90%;
 				text-align: center;
+				color: black;
 			">
-				<h1 style="font-size: 48px; font-weight: bold; margin-bottom: 30px;">GAME OVER</h1>
+				<h1 style="font-size: 36px; font-weight: bold; margin-bottom: 30px; text-transform: uppercase; font-family: 'Press Start 2P', monospace; line-height: 1.5; color: white;">GAME OVER</h1>
 				
 				<div style="
 					margin-bottom: 30px;
 					padding: 20px;
-					background: #f3f4f6;
-					border: 2px solid black;
+					background: white;
+					border: 4px solid black;
 				">
-					<h2 style="font-size: 24px; font-weight: bold; margin-bottom: 15px;">Final Score</h2>
-					<div style="display: flex; justify-content: space-around; font-size: 32px; font-weight: bold;">
-						<div style="${scoreLeft >= 10 ? 'color: #16a34a;' : ''}">
-							<p style="font-size: 18px; margin-bottom: 10px;">Left Player</p>
+					<h2 style="font-size: 18px; font-weight: bold; margin-bottom: 20px; text-transform: uppercase; font-family: 'Press Start 2P', monospace;">Final Score</h2>
+					<div style="display: flex; justify-content: space-around; align-items: center; font-size: 28px; font-weight: bold; font-family: 'Press Start 2P', monospace;">
+						<div style="flex: 1; color: black;">
+							<p style="font-size: 14px; margin-bottom: 15px; text-transform: uppercase;">Player 1</p>
 							<p>${scoreLeft}</p>
 						</div>
-						<div style="font-size: 24px;">-</div>
-						<div style="${scoreRight >= 10 ? 'color: #16a34a;' : ''}">
-							<p style="font-size: 18px; margin-bottom: 10px;">Right Player</p>
+						<div style="font-size: 24px; color: black;">-</div>
+						<div style="flex: 1; color: black;">
+							<p style="font-size: 14px; margin-bottom: 15px; text-transform: uppercase;">Player 2</p>
 							<p>${scoreRight}</p>
 						</div>
 					</div>
@@ -775,39 +811,50 @@ class GameClient {
 					<div style="
 						margin-bottom: 30px;
 						padding: 20px;
-						background: #dcfce7;
-						border: 2px solid #16a34a;
+						background: white;
+						border: 4px solid black;
 					">
-						<h2 style="font-size: 28px; font-weight: bold; color: #16a34a; margin-bottom: 10px;">WINNER</h2>
-						<p style="font-size: 36px; font-weight: bold;">${winnerName}</p>
-						<p style="font-size: 14px; color: #6b7280; margin-top: 15px;">Match result recorded to tournament</p>
-						<p style="font-size: 14px; color: #6b7280;">Scores being deployed to blockchain...</p>
+						<h2 style="font-size: 24px; font-weight: bold; color: white; margin-bottom: 15px; text-transform: uppercase; font-family: 'Press Start 2P', monospace; line-height: 1.5;">WINNER</h2>
+						<p style="font-size: 28px; font-weight: bold; font-family: 'Press Start 2P', monospace; color: black;">${winnerName}</p>
+						<p style="font-size: 10px; color: #6b7280; margin-top: 15px; font-family: monospace; text-transform: uppercase;">Match result recorded</p>
+						<p style="font-size: 10px; color: #6b7280; font-family: monospace; text-transform: uppercase;">Deploying to blockchain...</p>
 					</div>
 
 					<div style="display: flex; flex-direction: column; gap: 15px;">
 						<a href="/tournament" 
 						   style="
 							   display: block;
-							   background: #2563eb;
+							   background: black;
 							   color: white;
 							   padding: 15px;
-							   font-size: 18px;
+							   font-size: 12px;
 							   font-weight: bold;
 							   text-decoration: none;
-						   ">
-							View Tournament Brackets
+							   text-transform: uppercase;
+							   font-family: 'Press Start 2P', monospace;
+							   border: 2px solid black;
+							   transition: all 0.2s;
+						   "
+						   onmouseover="this.style.background='white'; this.style.color='black';"
+						   onmouseout="this.style.background='black'; this.style.color='white';">
+							View Brackets
 						</a>
-						<a href="/tournament" 
-						   onclick="sessionStorage.setItem('viewLeaderboard', '${tournamentId}'); return true;"
+						<a href="/leaderboard" 
 						   style="
 							   display: block;
-							   background: #16a34a;
-							   color: white;
+							   background: white;
+							   color: black;
 							   padding: 15px;
-							   font-size: 18px;
+							   font-size: 12px;
 							   font-weight: bold;
 							   text-decoration: none;
-						   ">
+							   text-transform: uppercase;
+							   font-family: 'Press Start 2P', monospace;
+							   border: 2px solid black;
+							   transition: all 0.2s;
+						   "
+						   onmouseover="this.style.background='black'; this.style.color='white';"
+						   onmouseout="this.style.background='white'; this.style.color='black';">
 							View Leaderboard
 						</a>
 					</div>
@@ -816,25 +863,35 @@ class GameClient {
 						<a href="/game" 
 						   style="
 							   display: block;
-							   background: #2563eb;
+							   background: black;
 							   color: white;
 							   padding: 15px;
-							   font-size: 18px;
+							   font-size: 12px;
 							   font-weight: bold;
 							   text-decoration: none;
-						   ">
+							   text-transform: uppercase;
+							   font-family: 'Press Start 2P', monospace;
+							   border: 2px solid black;
+						   "
+						   onmouseover="this.style.background='white'; this.style.color='black';"
+						   onmouseout="this.style.background='black'; this.style.color='white';">
 							Play Again
 						</a>
 						<a href="/" 
 						   style="
 							   display: block;
-							   background: #6b7280;
-							   color: white;
+							   background: white;
+							   color: black;
 							   padding: 15px;
-							   font-size: 18px;
+							   font-size: 12px;
 							   font-weight: bold;
 							   text-decoration: none;
-						   ">
+							   text-transform: uppercase;
+							   font-family: 'Press Start 2P', monospace;
+							   border: 2px solid black;
+						   "
+						   onmouseover="this.style.background='black'; this.style.color='white';"
+						   onmouseout="this.style.background='white'; this.style.color='black';">
 							Back to Home
 						</a>
 					</div>
@@ -846,6 +903,12 @@ class GameClient {
 	}
 
 	disconnect(){
+		// Clear auto-finish timer if exists
+		if (this.autoFinishTimer) {
+			clearTimeout(this.autoFinishTimer);
+			this.autoFinishTimer = null;
+		}
+		
 		if (this.socket && this.socket.readyState == WebSocket.OPEN){
 			this.socket.close();
 		}

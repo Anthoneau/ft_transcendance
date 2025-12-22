@@ -55,9 +55,8 @@ const setupRoutes = () => {
       console.log("save code")
       await saveTwoFACode(email, code, expires);
       console.log("send mail")
-      // await send_mail(email, code);
+      await send_mail(email, code);
       console.log(`📧 [DEV] 2FA Code for ${email}: ${code}`);
-      console.log("mail sent")
       return reply
         .code(200)
         .send({twoFa: true, message: "email sent with 2FA code"});
@@ -87,7 +86,7 @@ const setupRoutes = () => {
     let code: string = generateCode(6);
     const expires = new Date(Date.now() + 5 * 60 * 1000); // expire dans 5 min
     await saveTwoFACode(email, code, expires);
-    // await send_mail(email, code);
+    await send_mail(email, code);
     console.log(`📧 [DEV] 2FA Code for ${email}: ${code}`);
     return res.code(200).send({ message: "email sent" });
   });

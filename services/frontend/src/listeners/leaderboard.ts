@@ -1,7 +1,7 @@
 // Leaderboard page functionality
 export async function leaderboardListener() {
     console.log('Leaderboard page loaded');
-    const TOURNAMENT_API = 'http://localhost:3004';
+    const TOURNAMENT_API = `${window.location.protocol}//${window.location.host}/api/tournament`;
 
     // Load completed and ongoing tournaments
     async function loadLeaderboard() {
@@ -60,8 +60,8 @@ export async function leaderboardListener() {
                                 <div>TOTAL SCORE</div>
                             </div>
                             ${sortedPlayers.map(([player, stats]: any, index: number) => `
-                                <div class="grid grid-cols-4 p-3 border-t-2 border-black ${index === 0 ? 'bg-yellow-100' : index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}">
-                                    <div class="font-bold ${index === 0 ? 'text-2xl' : ''}">${index === 0 ? '🏆' : index + 1}</div>
+                                <div class="grid grid-cols-4 p-3 border-t-2 border-black bg-white">
+                                    <div class="font-bold ${index === 0 ? 'text-xl' : ''}">${index === 0 ? '#1' : '#' + (index + 1)}</div>
                                     <div class="font-bold ${index === 0 ? 'text-lg' : ''}">${player}</div>
                                     <div>${stats.wins}</div>
                                     <div>${stats.score}</div>
@@ -103,12 +103,12 @@ export async function leaderboardListener() {
                     });
 
                 html += `
-                    <div class="border-4 border-black p-6 mb-6 bg-gray-50">
+                    <div class="border-4 border-black p-6 mb-6 bg-white">
                         <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-2xl font-bold bg-gray-700 text-white p-3">
+                            <h3 class="text-2xl font-bold bg-black text-white p-3">
                                 ${tournament.name}
                             </h3>
-                            <span class="bg-blue-600 text-white px-4 py-2 font-bold mono-text">
+                            <span class="bg-black text-white px-4 py-2 font-bold mono-text border-2 border-black">
                                 IN PROGRESS
                             </span>
                         </div>
@@ -116,15 +116,15 @@ export async function leaderboardListener() {
                             Started: ${new Date(tournament.started_at).toLocaleDateString()}
                         </p>
                         
-                        <div class="border-2 border-gray-600">
-                            <div class="grid grid-cols-4 bg-gray-700 text-white font-bold p-3">
+                        <div class="border-2 border-black">
+                            <div class="grid grid-cols-4 bg-black text-white font-bold p-3">
                                 <div>RANK</div>
                                 <div>PLAYER</div>
                                 <div>WINS</div>
                                 <div>TOTAL SCORE</div>
                             </div>
                             ${sortedPlayers.map(([player, stats]: any, index: number) => `
-                                <div class="grid grid-cols-4 p-3 border-t-2 border-gray-400 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-100'}">
+                                <div class="grid grid-cols-4 p-3 border-t-2 border-black bg-white">
                                     <div class="font-bold">${index + 1}</div>
                                     <div class="font-bold">${player}</div>
                                     <div>${stats.wins}</div>
@@ -134,7 +134,7 @@ export async function leaderboardListener() {
                         </div>
                         
                         <a href="/tournament" 
-                           class="inline-block mt-4 bg-blue-600 text-white px-4 py-2 hover:bg-blue-700 font-bold">
+                           class="inline-block mt-4 bg-black text-white px-6 py-3 hover:bg-gray-800 font-bold uppercase border-2 border-black font-mono">
                             View Tournament
                         </a>
                     </div>

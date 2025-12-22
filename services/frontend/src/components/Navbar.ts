@@ -35,38 +35,61 @@ class Navbar extends HTMLElement {
         const isLoggedIn = authState.isAuthenticated();
 
         this.innerHTML = `
+      <!-- Mobile Hamburger Menu -->
+      <div class="lg:hidden col-span-full bg-white p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold">BRUTALIST PONG</h1>
+        <button id="mobile-menu-toggle" class="text-2xl">☰</button>
+      </div>
+
+      <!-- Mobile Menu (Hidden by default) -->
+      <nav id="mobile-menu" class="lg:hidden col-span-full bg-white hidden flex-col gap-[2px] bg-black p-[2px]">
+        <a data-navigate="/" class="nav-link bg-white hover:bg-black hover:text-white p-4 block">HOME</a>
+        <a data-navigate="/tournament" class="nav-link bg-white hover:bg-black hover:text-white p-4 block">TOURNAMENT</a>
+        <a data-navigate="/history" class="nav-link bg-white hover:bg-black hover:text-white p-4 block">HISTORY</a>
+        <a data-navigate="/leaderboard" class="nav-link bg-white hover:bg-black hover:text-white p-4 block">LEADERBOARD</a>
+        <a data-navigate="/social" class="nav-link bg-white hover:bg-black hover:text-white p-4 block">SOCIAL</a>
+        <a data-navigate="/game" class="nav-link bg-white hover:bg-black hover:text-white p-4 block">PLAY</a>
+        <a data-navigate="/design" class="nav-link bg-white hover:bg-black hover:text-white p-4 block">DESIGN</a>
+        ${isLoggedIn ? `
+          <a data-navigate="/profile" class="nav-link bg-white hover:bg-black hover:text-white p-4 block">PROFILE</a>
+        ` : `
+          <a data-navigate="/login" class="nav-link bg-white hover:bg-black hover:text-white p-4 block">LOGIN</a>
+        `}
+      </nav>
+
+      <!-- Desktop Grid Navigation (Hidden on mobile) -->
       <!-- HOME - Vertical text, 1 column, 2 rows -->
       <a data-navigate="/"
-         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex flex-col justify-end items-start row-span-2 cursor-pointer relative">
+         class="hidden lg:flex nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex-col justify-end items-start row-span-2 cursor-pointer relative">
         <span class="vertical-text-left font-medium uppercase tracking-wide">HOME</span>
       </a>
 
       <!-- TOURNAMENT - 3 columns -->
       <a data-navigate="/tournament"
-         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-3">
+         class="hidden lg:flex nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 items-center cursor-pointer col-span-3">
         <span class="font-medium uppercase tracking-wide leading-tight">TOURNA-<br>MENT</span>
       </a>
 
       <!-- TITLE - Spans 6 columns and 2 rows -->
-      <div id="easter-egg-title" class="bg-white col-span-6 row-span-2 p-5 flex flex-col cursor-pointer">
+      <div id="easter-egg-title" class="hidden lg:flex bg-white col-span-6 row-span-2 p-5 flex-col cursor-pointer">
         <h1 class="title-black-bg inline-block">BRUTALIST<br>&nbsp&nbspPONG GAME</h1>
       </div>
 
       <!-- HISTORY - 2 columns -->
       <a data-navigate="/history"
-         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-2">
+         class="hidden lg:flex nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 items-center cursor-pointer col-span-2">
         <span class="font-medium uppercase tracking-wide">HISTORY</span>
       </a>
 
       <!-- LEADERBOARD - 2 columns -->
       <a data-navigate="/leaderboard"
-         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-2">
+         class="hidden lg:flex nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 items-center cursor-pointer col-span-2">
         <span class="font-medium uppercase tracking-wide leading-tight">LEADER-<br>BOARD</span>
       </a>
 
       <!-- SOCIAL - 2 columns -->
       <a data-navigate="/social"
-         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-2">
+         class="hidden lg:flex nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 items-center cursor-pointer col-span-2">
         <span class="font-medium uppercase tracking-wide">SOCIAL</span>
       </a>
 
@@ -74,13 +97,13 @@ class Navbar extends HTMLElement {
 
       <!-- PLAY - 3 columns -->
       <a data-navigate="/game"
-         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-3">
+         class="hidden lg:flex nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 items-center cursor-pointer col-span-3">
         <span class="font-medium uppercase tracking-wide">PLAY</span>
       </a>
 
       <!-- DESIGN - 2 columns -->
       <a data-navigate="/design"
-         class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-2">
+         class="hidden lg:flex nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 items-center cursor-pointer col-span-2">
         <span class="font-medium uppercase tracking-wide">DESIGN</span>
       </a>
 
@@ -88,17 +111,20 @@ class Navbar extends HTMLElement {
       ${isLoggedIn ? `
         <!-- PROFILE - 4 columns when logged in -->
         <a data-navigate="/profile"
-           class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-4">
+           class="hidden lg:flex nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 items-center cursor-pointer col-span-4">
           <span class="font-medium uppercase tracking-wide">PROFILE</span>
         </a>
       ` : `
         <!-- LOGIN - 4 columns when logged out -->
         <a data-navigate="/login"
-           class="nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 flex items-center cursor-pointer col-span-4">
+           class="hidden lg:flex nav-link bg-white hover:bg-black hover:text-white transition-colors duration-200 p-5 items-center cursor-pointer col-span-4">
           <span class="font-medium uppercase tracking-wide">LOGIN</span>
         </a>
       `}
     `;
+
+        // Setup mobile menu toggle
+        this.setupMobileMenu();
     }
 
     updateActiveLink() {
@@ -115,6 +141,27 @@ class Navbar extends HTMLElement {
                 link.classList.add('bg-white');
             }
         });
+    }
+
+    private setupMobileMenu() {
+        const toggle = this.querySelector('#mobile-menu-toggle');
+        const menu = this.querySelector('#mobile-menu');
+        
+        if (toggle && menu) {
+            toggle.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+                menu.classList.toggle('flex');
+            });
+
+            // Close menu when a link is clicked
+            const links = menu.querySelectorAll('a');
+            links.forEach(link => {
+                link.addEventListener('click', () => {
+                    menu.classList.add('hidden');
+                    menu.classList.remove('flex');
+                });
+            });
+        }
     }
 
     private setupEasterEgg() {

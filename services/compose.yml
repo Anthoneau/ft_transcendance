@@ -69,8 +69,6 @@ services:
       - blockchain/.env
     networks:
       - transcendance
-    ports:
-      - "3003:3000"
 
   tournament:
     build: tournament/.
@@ -81,8 +79,6 @@ services:
       - node_modules_tournament:/usr/src/app/tournament/node_modules
     networks: 
       - transcendance
-    ports:
-      - "3004:3000"
     depends_on:
       - blockchain
 
